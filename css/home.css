@@ -1,0 +1,165 @@
+/* Hyperlands 组织首页：樱花动态背景 + 商标 + 团队简介 + 项目卡片。只这一页，不走启动器站的 tokens.css（那套是暮色雪山）。 */
+/* 字体：Cinzel、Cormorant Garamond（@fontsource 5.2.5 的 latin 子集，SIL OFL 1.1，许可见 fonts/home/OFL-*.txt） */
+@font-face { font-family: "Cinzel"; font-weight: 400; font-display: swap; src: url(../fonts/home/cinzel-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url(../fonts/home/cormorant-garamond-latin-500-italic.woff2) format("woff2"); }
+/* WTFML 这个词照启动器站的规矩用 Dancing Script；字体文件就用 wtfml/ 下那份 */
+@font-face { font-family: "Dancing Script"; font-weight: 400; font-display: swap; src: url(../wtfml/fonts/dancing-script/dancing-script-latin-400-normal.woff2) format("woff2"); }
+
+:root {
+  --sakura: #F4B6C8;          /* 商标的樱花粉 */
+  --leaf: #8DB596;            /* 商标的叶子绿 */
+  --sky: #3D7CC9;
+  --ink: #2D2846;             /* 卡片上的深字：带一点紫，接 WTFML 的暮紫 */
+  --ink-2: #57526E;
+  --serif: "Cinzel", "Trajan Pro", Georgia, serif;
+  --italic: "Cormorant Garamond", Georgia, serif;
+  --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --enter: cubic-bezier(.16, 1, .3, 1);
+  --bloom: cubic-bezier(.33, 0, .2, 1);
+  /* 原壁纸是 3840×2160 的画布：横屏按 cover 居中铺满、两边等量裁（--s 是一个设计像素在屏上多宽，--ox/--oy 是画布左上角的偏移），
+   * 构图和原壁纸一样；各层用离自己那一角的距离来定位，竖屏只改这三个数 */
+  --s: max(calc(100vw / 3840), calc(100vh / 2160));
+  --ox: calc((100vw - var(--s) * 3840) / 2); --oy: calc((100vh - var(--s) * 2160) / 2);
+  --thumb: rgba(26, 50, 78, .22); --thumb-hover: rgba(15, 15, 15, .65); --thumb-press: rgba(15, 15, 15, .80);  /* 滚动条三档，同 app 浅色主题 */
+}
+/* 竖屏：画布按宽度收小，三根樱枝仍各占一角，中下部留给天空和字 */
+@media (max-aspect-ratio: 1/1) { :root { --s: min(calc(100vw / 1500), calc(100vh / 2600)); --ox: 0px; --oy: 0px; --f1-drop: -24vh; } }  /* 远景粉色花团往下压，商标落在天空上 */
+@media (max-aspect-ratio: 1/1) { .f1 img { -webkit-mask-image: linear-gradient(transparent, #000 32%); mask-image: linear-gradient(transparent, #000 32%); } }  /* 压下来以后图片的平直上沿会露出来，渐隐掉 */
+
+* { box-sizing: border-box; }
+html { background: #6FA3DD; color: #fff; }
+body { margin: 0; min-height: 100svh; font: 16px/1.6 var(--ui); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+html[lang="en"] .t-zh, html:not([lang="en"]) .t-en { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* 滚动条照 app（ui/Theme.hpp：粗 6、把手离边 1 → 4px 宽的胶囊，圆角 2，最短 28；槽不画底）。
+ * Chromium 121+ 设了标准属性就不再用 ::-webkit-scrollbar，所以标准属性只给 Firefox */
+::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-thumb { min-width: 28px; min-height: 28px; border: 1px solid transparent; border-radius: 3px; background: var(--thumb) padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--thumb-hover); }
+::-webkit-scrollbar-thumb:active { background-color: var(--thumb-press); }
+@supports not selector(::-webkit-scrollbar) { html { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; } }
+
+/* ================= 背景：原壁纸的图层 ================= */
+.scene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.layer { position: absolute; }
+.layer img { display: block; width: 100%; height: auto; }
+.sky { inset: -2%; }  /* 视差移动时不露边 */
+.sky { background: url(../assets/home/sky-poster.webp) center / cover; }  /* 原壁纸后处理层的虚化（Blur 0.5）已烘进视频和海报（gblur σ 2.6），运行时不再滤镜 */
+.sky video { width: 100%; height: 100%; object-fit: cover; display: block; }
+html:not(.js) .sky video { display: none; }  /* 关了 JS 的 Chromium 会给 video 强行加控件条；静态拼图只用海报 */
+/* 位置、缩放照 scene.json（换算成左上角原点）：f1 远景虚化樱枝贴右下，f2 中景垂枝贴右上，f3 近景樱枝贴左上 */
+.f1 { width: calc(var(--s) * 4193); right: calc(var(--ox) + var(--s) * -72); bottom: calc(var(--oy) + var(--s) * -47 + var(--f1-drop, 0px)); }
+.f2 { width: calc(var(--s) * 2921); right: calc(var(--ox) + var(--s) * -43); top: calc(var(--oy) + var(--s) * -314); }
+.f3 { width: calc(var(--s) * 1037); left: calc(var(--ox) + var(--s) * -46); top: calc(var(--oy) + var(--s) * -132); }
+/* 摇摆绕枝根转：远景右缘、中景右上、近景左上（home.js 按 speeduv 1.2 / 1.6 / 2.2 写 transform） */
+.f1 img { transform-origin: 100% 70%; }
+.f2 img { transform-origin: 100% 12%; }
+.f3 img { transform-origin: 0 28%; }
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* 体积光：三道暖光从右上斜下（原层 light_shafts，旋转约 18.5°），慢慢明灭。
+ * 不用 filter 模糊、不用混合模式（没有显卡加速时这两样最贵），柔边靠渐变本身拉开 */
+.shafts { position: absolute; inset: 0; }
+.shafts i { position: absolute; top: -30%; height: 160%; width: 16vmax; transform: rotate(18.5deg); transform-origin: 50% 0;
+  background: linear-gradient(90deg, rgba(255, 226, 180, 0), rgba(255, 226, 180, .10) 30%, rgba(255, 236, 205, .2) 50%, rgba(255, 226, 180, .10) 70%, rgba(255, 226, 180, 0));
+  opacity: .55; }
+.shafts i:nth-child(1) { left: 52%; }
+.shafts i:nth-child(2) { left: 64%; width: 9vmax; opacity: .4; }
+.shafts i:nth-child(3) { left: 41%; width: 11vmax; opacity: .3; }
+/* 托字：左下一团压暗的天蓝，白字落在云上也读得清；别处保持明亮 */
+.veil { position: absolute; inset: 0;
+  background: radial-gradient(62% 58% at 24% 82%, rgba(22, 58, 122, .42), rgba(22, 58, 122, 0) 100%),
+              linear-gradient(0deg, rgba(22, 58, 122, .22), rgba(22, 58, 122, 0) 34%); }
+/* 开场的幕布：白色花光退开；从启动器站回来时是深色 */
+.curtain { position: fixed; inset: 0; z-index: 10; pointer-events: none; background: #FFF7FA; opacity: 0; }
+.from-dark .curtain { background: #10121A; }
+
+/* ================= 顶栏：语言切换 + GitHub ================= */
+.top { position: fixed; top: 0; right: 0; z-index: 5; display: flex; gap: 10px; padding: 22px clamp(20px, 3vw, 44px); }
+.pill { display: inline-grid; place-items: center; height: 40px; min-width: 40px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 500 14px/1 var(--ui); letter-spacing: .06em; color: var(--ink); text-decoration: none;
+  background: rgba(255, 255, 255, .58); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 6px 20px rgba(40, 46, 96, .14), inset 0 0 0 1px rgba(255, 255, 255, .7);
+  transition: background 200ms ease, transform 260ms var(--enter); }
+.pill.icon { padding: 0; }
+.pill svg { width: 18px; height: 18px; fill: currentColor; }
+@media (hover: hover) { .pill:hover { background: rgba(255, 255, 255, .82); transform: translateY(-1px); } }
+
+/* ================= 商标、简介、项目 ================= */
+.hero { position: relative; z-index: 3; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+  padding: 120px clamp(24px, 6vw, 132px) clamp(40px, 8vh, 96px); }
+.brand, .projects { width: min(100%, max(36vw, 480px)); }  /* 跟着视口收放，字块中心总落在左下那片天空（约 24% 处） */
+.brand { text-align: center; text-shadow: 0 2px 22px rgba(18, 44, 102, .35); }
+.mark { display: block; width: clamp(150px, 13.5vw, 270px); height: auto; margin: 0 auto 6px; filter: drop-shadow(0 8px 26px rgba(18, 44, 102, .22)); }
+.name { margin: 0; font: 400 clamp(38px, 4.2vw, 86px)/1.1 var(--serif); letter-spacing: .16em; padding-left: .16em; }  /* 字距会在末尾多留一截，左边补回去才真居中 */
+.motto { margin: 12px 0 0; font: italic 500 clamp(20px, 1.65vw, 32px)/1.35 var(--italic); letter-spacing: .02em; color: rgba(255, 255, 255, .94); }
+.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 500px)); justify-content: center; gap: 16px; margin-top: clamp(28px, 4.4vh, 48px); }
+.card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 16px 20px 16px 18px; border-radius: 20px;
+  color: var(--ink); text-decoration: none; text-shadow: none;
+  background: rgba(255, 255, 255, .64); -webkit-backdrop-filter: blur(18px) saturate(1.45); backdrop-filter: blur(18px) saturate(1.45);
+  box-shadow: 0 18px 48px rgba(36, 42, 100, .20), 0 2px 8px rgba(36, 42, 100, .10), inset 0 0 0 1px rgba(255, 255, 255, .72);
+  transition: background 220ms ease, transform 320ms var(--enter), box-shadow 320ms var(--enter); }
+.card-icon { width: 48px; height: 48px; padding: 6px; border-radius: 14px; background: #1C1B30; }  /* 启动器图标原本落在暮色雪山上 */
+.card-text { display: grid; gap: 2px; min-width: 0; }
+.card-name { font: 400 30px/1.1 "Dancing Script", cursive; color: #3B3470; }
+.card-desc { font-size: 14.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.card-go { width: 22px; height: 22px; fill: none; stroke: #3B3470; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 320ms var(--enter); }
+@media (hover: hover) {
+  .card:hover { background: rgba(255, 255, 255, .80); transform: translateY(-3px); box-shadow: 0 24px 60px rgba(36, 42, 100, .26), 0 2px 8px rgba(36, 42, 100, .10), inset 0 0 0 1px rgba(255, 255, 255, .9); }
+  .card:hover .card-go { transform: translateX(4px); }
+}
+.card:active { transform: translateY(0); }
+
+/* 手机：字和卡片居中落在下半屏 */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .hero { align-items: center; padding: 96px 20px max(28px, env(safe-area-inset-bottom)); }
+  .veil { background: linear-gradient(0deg, rgba(22, 58, 122, .50), rgba(22, 58, 122, .18) 46%, rgba(22, 58, 122, 0) 72%); }
+  .top { padding: 16px 16px; }
+  .pill { height: 36px; min-width: 36px; }
+}
+@media (max-width: 420px) {
+  .name { letter-spacing: .12em; padding-left: .12em; }
+  .card { gap: 12px; padding: 14px 16px 14px 14px; }
+  .card-name { font-size: 27px; }
+}
+
+/* ================= 动效（华丽，不认 prefers-reduced-motion；只动 transform / opacity / filter） =================
+ * 隐藏态只挂在 .js 后面：JS 不跑就是一张静态拼图（天空海报 + 三层樱枝），字照常可读 */
+@keyframes h-curtain { from { opacity: 1; } to { opacity: 0; } }
+@keyframes h-f1 { from { opacity: 0; translate: 6% 5%; filter: blur(14px); } }
+@keyframes h-f2 { from { opacity: 0; translate: 5% -7%; } }
+@keyframes h-f3 { from { opacity: 0; translate: -9% -6%; } }
+@keyframes h-sky { from { scale: 1.08; } }
+@keyframes h-mark { from { opacity: 0; scale: .86; filter: blur(16px); } }
+@keyframes h-name { from { opacity: 0; letter-spacing: .6em; padding-left: .6em; filter: blur(10px); } }
+@keyframes h-rise { from { opacity: 0; translate: 0 22px; filter: blur(8px); } }
+@keyframes h-fade { from { opacity: 0; } }
+@keyframes h-shaft { 0%, 100% { opacity: .15; } 50% { opacity: .65; } }
+@keyframes h-leave { to { opacity: 0; translate: 0 -40px; filter: blur(6px); } }
+@keyframes h-dim { to { opacity: 1; } }
+
+.js:not(.is-ready) :is(.f1, .f2, .f3, .mark, .name, .motto, .projects, .top) { opacity: 0; }
+.js:not(.is-ready) .curtain { opacity: 1; }
+.is-ready .curtain { animation: h-curtain 1700ms var(--bloom) backwards; }
+.is-ready .sky { animation: h-sky 3200ms var(--enter) backwards; }
+.is-ready .f1 { animation: h-f1 2400ms var(--enter) 150ms backwards; }
+.is-ready .f2 { animation: h-f2 2200ms var(--enter) 250ms backwards; }
+.is-ready .f3 { animation: h-f3 2000ms var(--enter) 350ms backwards; }
+.is-ready .mark { animation: h-mark 1600ms var(--enter) 800ms backwards; }
+.is-ready .name { animation: h-name 1900ms var(--enter) 950ms backwards; }
+.is-ready .motto { animation: h-rise 1200ms var(--enter) 1450ms backwards; }
+.is-ready .projects { animation: h-rise 1200ms var(--enter) 1650ms backwards; }
+.is-ready .top { animation: h-fade 900ms ease 1500ms backwards; }
+.js .shafts i { animation: h-shaft 14s ease-in-out infinite; }
+.js .shafts i:nth-child(2) { animation-duration: 19s; animation-delay: -6s; }
+.js .shafts i:nth-child(3) { animation-duration: 23s; animation-delay: -13s; }
+html:not(.js) .shafts { display: none; }  /* 静态拼图不要光束 */
+/* 标签页藏起来：CSS 动画一起停（home.js 停画布、停视频） */
+.is-paused * { animation-play-state: paused !important; }
+/* 点进项目：字往上淡出，幕布换成启动器站的暮色深底，到了那边内容从下面升上来 */
+.is-leaving .hero, .is-leaving .top { animation: h-leave 480ms cubic-bezier(.5, 0, .75, 0) forwards; }
+.is-leaving .curtain { background: #10121A; animation: h-dim 520ms ease-in forwards; }
+@view-transition { navigation: auto; }

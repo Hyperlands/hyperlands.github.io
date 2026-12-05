@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hyperlands</title>
+<meta name="description" content="The Distant Utopia, our Avalon">
+<meta name="theme-color" content="#3D7CC9">
+<link rel="canonical" href="https://hyperlands.github.io/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="assets/home/hyperlands-icon-256.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/home/hyperlands-icon-256.png">
+<link rel="preload" href="fonts/home/cinzel-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // 语言：照启动器站 lang.js 的 wtfml-lang 规则——记住过就照记住的，没记住过看浏览器语言；只这一页，页内切换，不跳 /en/
+  // 动效标记：js 要动、is-ready 字体和首屏图层到了（最多等 1.2 秒）再入场；JS 不跑就一个类都没有，页面是静态拼图
+  (function () {
+    var r = document.documentElement, pref = null, nav = '', come = null;
+    try { pref = localStorage.getItem('wtfml-lang'); } catch (e) {}
+    try { nav = (navigator.languages && navigator.languages[0]) || navigator.language || ''; } catch (e) {}
+    if (pref === 'en' || (pref !== 'zh' && !/^zh/i.test(nav))) r.lang = 'en';
+    try { come = sessionStorage.getItem('wtfml-enter'); sessionStorage.removeItem('wtfml-enter'); } catch (e) {}
+    r.classList.add('js');
+    if (come) r.classList.add('from-dark');  // 从启动器站（暮色雪山）点回来：开场的幕布从深色退开，不闪白
+    var done = false;
+    function ready() { if (done) return; done = true; r.classList.add('is-ready'); document.dispatchEvent(new Event('home-ready')); }
+    setTimeout(ready, 1200);
+    document.addEventListener('DOMContentLoaded', function () {
+      var w = [];
+      if (document.fonts && document.fonts.load) w.push(document.fonts.load('400 40px Cinzel', 'HYPERLANDS'), document.fonts.load('italic 500 20px "Cormorant Garamond"', 'Avalon'));
+      document.querySelectorAll('.scene img').forEach(function (i) { if (i.decode) w.push(i.decode()); });
+      Promise.all(w).then(ready, ready);
+    });
+  })();
+</script>
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <!-- 原壁纸（Wallpaper Engine「Sakura」）的图层，从底到顶；位置和缩放照 scene.json，见 css/home.css -->
+  <div class="layer sky"><video id="sky" muted playsinline loop preload="none" disablepictureinpicture poster="assets/home/sky-poster.webp"></video></div>
+  <canvas class="fx" id="fx-back"></canvas>
+  <div class="layer f1"><img src="assets/home/flower-1.webp" width="1280" height="664" alt=""></div>
+  <!-- 首屏先下小图；页面加载完 home.js 按实际显示宽度 × 像素比从 data-hi 里挑一档，解码好再换（大档从原图导出：f2 2921 = 4K 画布上的实际宽度，f3 1498 = 原图） -->
+  <div class="layer f2"><img src="assets/home/flower-2-1280.webp" data-hi="2048 assets/home/flower-2-2048.webp, 2921 assets/home/flower-2-2921.webp" width="2921" height="2148" alt=""></div>
+  <div class="layer f3"><img src="assets/home/flower-3-560.webp" data-hi="1037 assets/home/flower-3-1037.webp, 1498 assets/home/flower-3-1498.webp" width="1498" height="2233" alt=""></div>
+  <div class="shafts"><i></i><i></i><i></i></div>
+  <canvas class="fx" id="fx-front"></canvas>
+  <div class="veil"></div>
+</div>
+<div class="curtain" aria-hidden="true"></div>
+
+<header class="top">
+  <button class="pill" type="button" data-lang-toggle><span class="t-zh" lang="en">EN</span><span class="t-en" lang="zh-CN">中文</span></button>
+  <a class="pill icon" href="https://github.com/Hyperlands" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+</header>
+
+<main class="hero">
+  <div class="brand">
+    <img class="mark" src="assets/home/hyperlands-mark.webp" width="480" height="367" alt="">
+    <h1 class="name" aria-label="Hyperlands">HYPERLANDS</h1>
+    <p class="motto" lang="en">The Distant Utopia, our Avalon</p>
+  </div>
+  <section class="projects" aria-labelledby="projects-h">
+    <h2 class="sr" id="projects-h"><span class="t-zh">项目</span><span class="t-en" lang="en">Projects</span></h2>
+    <a class="card" href="wtfml/">
+      <img class="card-icon" src="wtfml/assets/icon/wtfml.svg" width="48" height="48" alt="">
+      <span class="card-text">
+        <span class="card-name">WTFML</span>
+        <span class="card-desc"><span class="t-zh">优雅、易用、一站式的现代 Minecraft 启动器。</span><span class="t-en" lang="en">An elegant, easy-to-use, all-in-one, modern Minecraft launcher.</span></span>
+      </span>
+      <svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+    </a>
+  </section>
+</main>
+
+<script src="js/home.js" defer></script>
+</body>
+</html>
