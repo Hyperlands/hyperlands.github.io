@@ -62,6 +62,7 @@
   --glass-edge: rgba(255, 255, 255, .10);
   --glass-shadow: 0 20px 56px rgba(0, 0, 0, .46), 0 2px 10px rgba(0, 0, 0, .22);
   --scrim: rgba(8, 9, 14, .55);
+  --thumb: rgba(255, 255, 255, .20); --thumb-hover: rgba(255, 255, 255, .65); --thumb-press: rgba(255, 255, 255, .80);  /* 滚动条把手三档，同 app 暮色雪山 */
   --hero-ink: #F4F3FA;
   --hero-ink-2: rgba(236, 235, 248, .78);
   --hero-veil: 10, 11, 18;                  /* 首屏暗角色，rgb 三元组 */
@@ -72,6 +73,19 @@
 /* ================= 整页底：一层磨砂风景 ================= */
 * { box-sizing: border-box; }
 html { background: #10121A; }
+/* 滚动条照 app（ui/Theme.hpp：粗 6、把手离边 1 → 看得见的是 4px 宽的胶囊，圆角 2，最短 28；槽不画底，不要两头箭头）。
+ * Chromium / Safari 用 ::-webkit-scrollbar 画得出这个尺寸；Firefox 只认标准属性。
+ * Chromium 121+ 一旦设了 scrollbar-width / scrollbar-color 就不再用 ::-webkit-scrollbar（thin 也有 11px 上下、不圆），
+ * 所以标准属性只给不认 ::-webkit-scrollbar 的浏览器 */
+::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-thumb { min-width: 28px; min-height: 28px; border: 1px solid transparent; border-radius: 3px; background: var(--thumb) padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--thumb-hover); }
+::-webkit-scrollbar-thumb:active { background-color: var(--thumb-press); }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }
+}
 body {
   margin: 0;
   font: 16px/1.75 var(--ui);              /* 网页正文比 app（14px）大一号，长读更舒服 */
