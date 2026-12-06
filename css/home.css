@@ -69,7 +69,7 @@ html:not(.js) .sky video { display: none; }  /* 关了 JS 的 Chromium 会给 vi
 /* 托字：左下一团压暗的天蓝，白字落在云上也读得清；别处保持明亮 */
 .veil { position: absolute; inset: 0;
   background: radial-gradient(62% 58% at 24% 82%, rgba(22, 58, 122, .42), rgba(22, 58, 122, 0) 100%),
-              linear-gradient(0deg, rgba(22, 58, 122, .22), rgba(22, 58, 122, 0) 34%); }
+              linear-gradient(0deg, rgba(22, 58, 122, .32), rgba(22, 58, 122, 0) 34%); }  /* 底边那片白云上压着目录最后一行，压到 4.5 以上 */
 /* 开场的幕布：白色花光退开；从启动器站回来时是深色 */
 .curtain { position: fixed; inset: 0; z-index: 10; pointer-events: none; background: #FFF7FA; opacity: 0; }
 .from-dark .curtain { background: #10121A; }
@@ -123,20 +123,34 @@ html:not([lang="en"]) .projects-h { --ls: .5em; font: 500 clamp(13px, .72vw, 14p
   .project:hover::before { transform: translateX(5px); }
   .project:hover > span { color: #fff; }
 }
-/* 项目到三个以上：商标收小、底边让一点，整块别被顶进左上那根亮花枝 */
+/* 项目到三个以上：整块会被往上顶，商标、字号、间距一起收，让 HYPERLANDS 停在左上那团亮花的下沿以下 */
 .hero:has(.project:nth-of-type(3)) { padding-bottom: clamp(28px, 5vh, 64px); }
 .hero:has(.project:nth-of-type(3)) .mark { width: clamp(120px, 10vw, 210px); }
 .hero:has(.project:nth-of-type(3)) .project { padding-block: 10px 11px; }
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {  /* 横屏：再往右挪一点，H 离开花团的右下沿 */
+  .hero:has(.project:nth-of-type(3)) { padding-bottom: clamp(24px, 4vh, 56px); padding-left: clamp(24px, 8.5vw, 180px); }
+  .hero:has(.project:nth-of-type(3)) .mark { width: clamp(96px, 6.5vw, 150px); }
+  .hero:has(.project:nth-of-type(3)) .name { font-size: clamp(34px, 3.6vw, 74px); }
+  .hero:has(.project:nth-of-type(3)) .projects { margin-top: clamp(18px, 2.6vh, 32px); }
+}
 .project:focus-visible { outline-offset: 2px; border-radius: 2px; }
 
 /* 手机：字和目录居中落在下半屏 */
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .hero { align-items: center; padding: 96px 20px max(28px, env(safe-area-inset-bottom)); }
-  .veil { background: linear-gradient(0deg, rgba(22, 58, 122, .6), rgba(22, 58, 122, .3) 46%, rgba(22, 58, 122, 0) 76%); }  /* 竖屏的目录落在压下来的远景花团上，比横屏压得重 */
+  .veil { background: linear-gradient(0deg, rgba(22, 58, 122, .74), rgba(22, 58, 122, .58) 45%, rgba(22, 58, 122, .22) 68%, rgba(22, 58, 122, 0) 88%); }  /* 竖屏的 motto 和目录落在压下来的远景花团上：整片从底往上渐变压暗，不出边、看不出块 */
   .top { padding: 16px 16px; }
   .pill { height: 36px; min-width: 36px; }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .mark { width: 124px; } }  /* 矮手机：商标收一点，字块别被顶进上面的花枝 */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机放三个项目：整块收到一屏以内（不出滚动），品牌字也落回天空 */
+  .hero:has(.project:nth-of-type(3)) { padding-top: 72px; }
+  .hero:has(.project:nth-of-type(3)) .mark { width: 88px; }
+  .hero:has(.project:nth-of-type(3)) .name { font-size: 34px; }
+  .hero:has(.project:nth-of-type(3)) .motto { font-size: 18px; margin-top: 8px; }
+  .hero:has(.project:nth-of-type(3)) .projects { margin-top: 18px; }
+  .hero:has(.project:nth-of-type(3)) .project { padding-block: 8px 9px; }
+}
 @media (max-width: 420px) {
   .name { letter-spacing: .12em; padding-left: .12em; }
   .project { column-gap: 14px; }
