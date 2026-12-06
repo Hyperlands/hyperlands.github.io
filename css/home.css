@@ -1,16 +1,13 @@
-/* Hyperlands 组织首页：樱花动态背景 + 商标 + 团队简介 + 项目卡片。只这一页，不走启动器站的 tokens.css（那套是暮色雪山）。 */
+/* Hyperlands 组织首页：樱花动态背景 + 商标 + 团队简介 + 项目目录。只这一页，不走启动器站的 tokens.css（那套是暮色雪山）。 */
 /* 字体：Cinzel、Cormorant Garamond（@fontsource 5.2.5 的 latin 子集，SIL OFL 1.1，许可见 fonts/home/OFL-*.txt） */
 @font-face { font-family: "Cinzel"; font-weight: 400; font-display: swap; src: url(../fonts/home/cinzel-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url(../fonts/home/cormorant-garamond-latin-500-italic.woff2) format("woff2"); }
-/* WTFML 这个词照启动器站的规矩用 Dancing Script；字体文件就用 wtfml/ 下那份 */
-@font-face { font-family: "Dancing Script"; font-weight: 400; font-display: swap; src: url(../wtfml/fonts/dancing-script/dancing-script-latin-400-normal.woff2) format("woff2"); }
 
 :root {
   --sakura: #F4B6C8;          /* 商标的樱花粉 */
   --leaf: #8DB596;            /* 商标的叶子绿 */
   --sky: #3D7CC9;
-  --ink: #2D2846;             /* 卡片上的深字：带一点紫，接 WTFML 的暮紫 */
-  --ink-2: #57526E;
+  --ink: #2D2846;             /* 顶栏胶囊上的深字：带一点紫，接 WTFML 的暮紫 */
   --serif: "Cinzel", "Trajan Pro", Georgia, serif;
   --italic: "Cormorant Garamond", Georgia, serif;
   --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif;
@@ -91,39 +88,59 @@ html:not(.js) .sky video { display: none; }  /* 关了 JS 的 Chromium 会给 vi
 /* ================= 商标、简介、项目 ================= */
 .hero { position: relative; z-index: 3; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
   padding: 120px clamp(24px, 6vw, 132px) clamp(40px, 8vh, 96px); }
-.brand, .projects { width: min(100%, max(36vw, 480px)); }  /* 跟着视口收放，字块中心总落在左下那片天空（约 24% 处） */
-.brand { text-align: center; text-shadow: 0 2px 22px rgba(18, 44, 102, .35); }
+.hero { --bw: min(100%, max(36vw, 480px)); }  /* 品牌块跟着视口收放，字块中心总落在左下那片天空（约 24% 处） */
+.brand { width: var(--bw); }
+/* 跟着字走的暗晕：没有边的径向渐变，垫在品牌块和目录后面——字被挤到亮的花枝、白云上（手机、项目多的时候）也压得住；落在深蓝天上时几乎看不出 */
+.hero { overflow-x: clip; }  /* 暗晕比字块宽，手机上伸出屏幕会把移动端的布局视口撑宽（顶栏被挤出屏），在这一层剪掉 */
+.brand, .projects { position: relative; }
+.brand::before, .projects::before { content: ""; position: absolute; inset: -14% -16%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(16, 40, 96, .42), rgba(16, 40, 96, .2) 60%, rgba(16, 40, 96, 0)); }
+.brand { text-align: center; text-shadow: 0 1px 3px rgba(12, 32, 78, .4), 0 2px 22px rgba(18, 44, 102, .4); }  /* 贴字暗边：字擦到亮花枝时笔画边缘不化开 */
 .mark { display: block; width: clamp(150px, 13.5vw, 270px); height: auto; margin: 0 auto 6px; filter: drop-shadow(0 8px 26px rgba(18, 44, 102, .22)); }
 .name { margin: 0; font: 400 clamp(38px, 4.2vw, 86px)/1.1 var(--serif); letter-spacing: .16em; padding-left: .16em; }  /* 字距会在末尾多留一截，左边补回去才真居中 */
 .motto { margin: 12px 0 0; font: italic 500 clamp(20px, 1.65vw, 32px)/1.35 var(--italic); letter-spacing: .02em; color: rgba(255, 255, 255, .94); }
-.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 500px)); justify-content: center; gap: 16px; margin-top: clamp(28px, 4.4vh, 48px); }
-.card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 16px 20px 16px 18px; border-radius: 20px;
-  color: var(--ink); text-decoration: none; text-shadow: none;
-  background: rgba(255, 255, 255, .64); -webkit-backdrop-filter: blur(18px) saturate(1.45); backdrop-filter: blur(18px) saturate(1.45);
-  box-shadow: 0 18px 48px rgba(36, 42, 100, .20), 0 2px 8px rgba(36, 42, 100, .10), inset 0 0 0 1px rgba(255, 255, 255, .72);
-  transition: background 220ms ease, transform 320ms var(--enter), box-shadow 320ms var(--enter); }
-.card-icon { width: 48px; height: 48px; padding: 6px; border-radius: 14px; background: #1C1B30; }  /* 启动器图标原本落在暮色雪山上 */
-.card-text { display: grid; gap: 2px; min-width: 0; }
-.card-name { font: 400 30px/1.1 "Dancing Script", cursive; color: #3B3470; }
-.card-desc { font-size: 14.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
-.card-go { width: 22px; height: 22px; fill: none; stroke: #3B3470; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 320ms var(--enter); }
+/* 项目：不用面板，像书的目录一样直接排在场景上——细线夹着的小标题，下面每个项目一行（图标、名字、一句介绍），行与行之间一道细线。
+ * 字和品牌字同一套：名字用 Cinzel、白色；介绍用正文无衬线（中文没有可靠的衬线字体）。悬停只动字和线：底线从左扫亮、箭头前移、介绍提亮 */
+.projects { --pw: min(var(--bw), max(540px, 30vw)); width: var(--pw); margin: clamp(26px, 4vh, 44px) 0 0 calc((var(--bw) - var(--pw)) / 2);  /* 目录比品牌块窄一些（至少 540），居中在它下面 */
+  text-shadow: 0 1px 2px rgba(12, 32, 78, .5), 0 2px 18px rgba(18, 44, 102, .5); }  /* 白字压在花光和白云上：一层贴字的暗边 + 一层散开的暗晕 */
+.projects-h { --ls: .32em; display: flex; align-items: center; gap: 16px; margin: 0 0 4px; font: 400 clamp(13px, .72vw, 14px)/1 var(--serif); letter-spacing: var(--ls); text-transform: uppercase; color: rgba(255, 255, 255, .92); }
+html:not([lang="en"]) .projects-h { --ls: .5em; font: 500 clamp(13px, .72vw, 14px)/1 var(--ui); }
+.projects-h::before, .projects-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(var(--to), rgba(255, 255, 255, .6), rgba(255, 255, 255, 0)); box-shadow: 0 1px 3px rgba(12, 32, 78, .25); }
+.projects-h::before { --to: 270deg; }
+.projects-h::after { --to: 90deg; margin-left: calc(-1 * var(--ls)); }  /* 字距在末字后多留了一截，补回去两边线才等长 */
+.project { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; grid-template-rows: auto auto; column-gap: 18px; align-items: center;
+  padding: 14px 4px 15px; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .26); }
+.project img { grid-row: 1 / 3; width: 40px; height: 40px; filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(12, 32, 78, .45)); }  /* 图标描成白色剪影，和字同色 */
+.project b { font: 400 clamp(20px, 1.3vw, 25px)/1.25 var(--serif); letter-spacing: .14em; overflow-wrap: anywhere; }  /* 名字再长也只折行，不把行撑宽 */
+.project > span { grid-column: 2; font-size: clamp(14.5px, .82vw, 16px); line-height: 1.5; color: rgba(255, 255, 255, .86); text-wrap: pretty; transition: color 240ms ease; }
+.project::before { content: ""; grid-area: 1 / 3 / 3 / 4; width: 20px; height: 20px; background: currentColor;  /* 箭头：白色描线，和字一起吃暗边 */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13m-5-5 5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13m-5-5 5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(12, 32, 78, .5)); transition: transform 320ms var(--enter); }
+.project::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: #fff; transform: scaleX(0); transform-origin: 0 50%; transition: transform 520ms var(--enter); }
 @media (hover: hover) {
-  .card:hover { background: rgba(255, 255, 255, .80); transform: translateY(-3px); box-shadow: 0 24px 60px rgba(36, 42, 100, .26), 0 2px 8px rgba(36, 42, 100, .10), inset 0 0 0 1px rgba(255, 255, 255, .9); }
-  .card:hover .card-go { transform: translateX(4px); }
+  .project:hover::after { transform: scaleX(1); }
+  .project:hover::before { transform: translateX(5px); }
+  .project:hover > span { color: #fff; }
 }
-.card:active { transform: translateY(0); }
+/* 项目到三个以上：商标收小、底边让一点，整块别被顶进左上那根亮花枝 */
+.hero:has(.project:nth-of-type(3)) { padding-bottom: clamp(28px, 5vh, 64px); }
+.hero:has(.project:nth-of-type(3)) .mark { width: clamp(120px, 10vw, 210px); }
+.hero:has(.project:nth-of-type(3)) .project { padding-block: 10px 11px; }
+.project:focus-visible { outline-offset: 2px; border-radius: 2px; }
 
-/* 手机：字和卡片居中落在下半屏 */
+/* 手机：字和目录居中落在下半屏 */
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .hero { align-items: center; padding: 96px 20px max(28px, env(safe-area-inset-bottom)); }
-  .veil { background: linear-gradient(0deg, rgba(22, 58, 122, .50), rgba(22, 58, 122, .18) 46%, rgba(22, 58, 122, 0) 72%); }
+  .veil { background: linear-gradient(0deg, rgba(22, 58, 122, .6), rgba(22, 58, 122, .3) 46%, rgba(22, 58, 122, 0) 76%); }  /* 竖屏的目录落在压下来的远景花团上，比横屏压得重 */
   .top { padding: 16px 16px; }
   .pill { height: 36px; min-width: 36px; }
 }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .mark { width: 124px; } }  /* 矮手机：商标收一点，字块别被顶进上面的花枝 */
 @media (max-width: 420px) {
   .name { letter-spacing: .12em; padding-left: .12em; }
-  .card { gap: 12px; padding: 14px 16px 14px 14px; }
-  .card-name { font-size: 27px; }
+  .project { column-gap: 14px; }
+  .project b { font-size: 19px; letter-spacing: .1em; }
 }
 
 /* ================= 动效（华丽，不认 prefers-reduced-motion；只动 transform / opacity / filter） =================
@@ -163,3 +180,11 @@ html:not(.js) .shafts { display: none; }  /* 静态拼图不要光束 */
 .is-leaving .hero, .is-leaving .top { animation: h-leave 480ms cubic-bezier(.5, 0, .75, 0) forwards; }
 .is-leaving .curtain { background: #10121A; animation: h-dim 520ms ease-in forwards; }
 @view-transition { navigation: auto; }
+
+/* ================= 项目多了怎么排（方案，现在不做） =================
+ * 1–4 个：就是现在这样，一列目录，复制一行 <a class="project"> 就行；第 3 个起商标自动收小（见上面的 :has 规则）。
+ * 5–8 个：桌面（宽 ≥ 1200）目录改两列，宽度放到品牌块的约 1.6 倍、仍左对齐在左下那片天上，品牌块不动；
+ *   手机保持一列，首屏露出商标和前两三行，其余往下滚——背景是 fixed 的，滚动时场景不动、字从花下滑过；入场时按行错开 80ms 升起。
+ * 9 个以上：首屏目录只放置顶的 4 个，末行是「全部项目 / All projects」，点开在本页下方展开完整列表
+ *   （同样的行样式、多列，不另起一页、不加面板）。
+ */

@@ -17,7 +17,7 @@
 
   // —— 点进项目：字淡出、幕布换成启动器站的深底，再走；那边按「站内转场进来」从下面升起 ——
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a.card');
+    var a = e.target.closest && e.target.closest('a.project');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     try { sessionStorage.setItem('wtfml-enter', '1'); } catch (err) {}
