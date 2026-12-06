@@ -22,13 +22,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline
     radial-gradient(50% 44% at 50% 42%, rgba(var(--hero-veil), var(--hero-top)), rgba(var(--hero-veil), 0) 100%);
 }
 .topbar { display: flex; align-items: center; gap: 6px; height: 76px; max-width: 1280px; }
-.home-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 40px; min-width: 40px; padding: 0 6px; margin-left: -6px;
-  border-radius: var(--r-ctl); text-decoration: none; transition: background var(--t-fast) var(--ease); }
+.home-mark { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; height: 40px; min-width: 40px; padding: 0 6px; margin-left: -6px;
+  border-radius: var(--r-ctl); color: var(--hero-ink); text-decoration: none; }
 .home-mark img { display: block; width: auto; height: 26px; opacity: .92; filter: drop-shadow(0 1px 4px rgba(10, 11, 18, .45));
   transition: opacity var(--t-fast) var(--ease), transform 260ms var(--enter); }
-.home-mark:hover { background: var(--fill-hover); }
-.home-mark:hover img { opacity: 1; transform: translateX(-1px); }
-.home-mark:active { background: var(--fill-press); }
+.home-mark::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 5px; height: 1.5px; border-radius: 1px;
+  background: currentColor; opacity: .75; transform: scaleX(0); transition: transform 320ms var(--enter); }
+@media (hover: hover) {
+  .home-mark:hover img { opacity: 1; transform: translateX(-1px); }
+  .home-mark:hover::after { transform: scaleX(1); }
+}
+.home-mark:active img { opacity: 1; transform: translateX(-1px); }
+.home-mark:active::after, .home-mark:focus-visible::after { transform: scaleX(1); }
 .brand-sep { flex: none; width: 1px; height: 18px; margin: 0 4px; background: rgba(244, 243, 250, .24); transform: rotate(16deg); }
 .logo { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--hero-ink); text-decoration: none; border-radius: var(--r-ctl); }
 .logo .mark { width: 26px; height: 26px; flex: none; fill: var(--accent); }
@@ -206,6 +211,7 @@ main > .detail:first-child { padding-top: 72px; scroll-margin-top: -16px; }  /* 
 @media (max-width: 460px) {
   .topbar { gap: 4px; }
   .home-mark { min-width: 34px; padding: 0 4px; margin-left: -4px; }
+  .home-mark::after { left: 4px; right: 4px; }
   .home-mark img { height: 20px; }
   .brand-sep { height: 14px; margin: 0 1px; }
   .logo { gap: 6px; }
