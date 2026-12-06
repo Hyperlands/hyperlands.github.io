@@ -199,6 +199,7 @@ main > .detail:first-child { padding-top: 72px; scroll-margin-top: -16px; }  /* 
   .logo .mark { width: 20px; height: 20px; }
   .logo span { font-size: 24px; }
   .topbar .nav-item { padding: 0 8px; font-size: 15px; }
+  .topbar .nav-item::after { left: 8px; right: 8px; }
 }
 
 /* 英文页：中文用的宽字距放到拉丁字母上太散，收到 .01em；正文和按钮也收紧 */
@@ -297,9 +298,11 @@ main, .hero { overflow-x: clip; }  /* 截图滑进、风景入场放大时探出
 .topbar .social { padding: 0 11px; }  /* GitHub 与媒体用图标：方形按钮，下划线与图标同宽 */
 .topbar .social::after { left: 11px; right: 11px; }
 .topbar .social svg { width: 18px; height: 18px; fill: currentColor; }
-@media (max-width: 520px) { .topbar .social { padding: 0 7px; } .topbar .social::after { left: 7px; right: 7px; } }
-@media (max-width: 420px) { html:lang(en) .topbar .media { display: none; } }  /* 再窄放不下，只藏三个媒体图标，页脚仍有链接；英文「Features」更长，先藏 */
-@media (max-width: 380px) { .topbar .media { display: none; } }
+.topbar .lang { gap: 6px; }
+.topbar .lang svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 540px) { .topbar .social { padding: 0 7px; } .topbar .social::after { left: 7px; right: 7px; } }
+@media (max-width: 500px) { html:lang(en) .topbar .media { display: none; } }  /* 再窄放不下，只藏三个媒体图标，页脚仍有链接；英文「Features」更长，先藏 */
+@media (max-width: 470px) { .topbar .media { display: none; } }
 
 /* —— 换页像一直滚下去。磨砂风景是 body 的固定伪元素，两页同一张，全程不动，看上去是同一块玻璃上换了一页内容。
  * 首页到底继续下滑（is-pulling，随 --p）：底部从下往上加深（.next-shade），箭头沉下去淡尽，本页内容上移淡去，

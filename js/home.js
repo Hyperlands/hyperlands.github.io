@@ -7,10 +7,19 @@
   var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   // —— 语言：页内切换，记进 wtfml-lang（启动器站也照这个走） ——
+  function syncLangBtn() {
+    var tip = R.lang === 'en' ? '切换到中文' : 'Switch to English';
+    document.querySelectorAll('[data-lang-toggle]').forEach(function (b) {
+      b.title = tip;
+      b.setAttribute('aria-label', tip);
+    });
+  }
+  syncLangBtn();
   document.querySelectorAll('[data-lang-toggle]').forEach(function (b) {
     b.addEventListener('click', function () {
       var en = R.lang !== 'en';
       R.lang = en ? 'en' : 'zh-CN';
+      syncLangBtn();
       try { localStorage.setItem('wtfml-lang', en ? 'en' : 'zh'); } catch (e) {}
     });
   });
