@@ -85,6 +85,7 @@ html:not(.js) .sky video { display: none; }  /* 关了 JS 的 Chromium 会给 vi
   text-shadow: 0 0 2px rgba(255, 250, 252, .9), 0 0 10px rgba(255, 246, 250, .8); }
 .pill > span { margin-right: -.14em; }  /* 字距在末字后多留的一截，补回去才居中 */
 .pill svg { width: 20px; height: 20px; fill: currentColor; filter: drop-shadow(0 0 2px rgba(255, 250, 252, .9)) drop-shadow(0 0 6px rgba(255, 246, 250, .7)); }
+html:not(.js) [data-lang-toggle] { display: none; }  /* 切换靠 JS：没有 JS 时页面固定是中文，按钮点了没反应，不如不放；GitHub 在 .top 里排最后、靠右，原位不动 */
 .pill::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 7px; height: 1.5px; border-radius: 1px; background: currentColor; box-shadow: 0 0 4px rgba(255, 250, 252, .9);
   transform: scaleX(0); transition: transform 360ms var(--enter); }  /* 悬停：一道细线从中间展开，和目录行的底线同一种提示 */
 @media (hover: hover) { .pill:hover::after { transform: scaleX(1); } }
