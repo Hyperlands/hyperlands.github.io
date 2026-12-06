@@ -22,6 +22,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline
     radial-gradient(50% 44% at 50% 42%, rgba(var(--hero-veil), var(--hero-top)), rgba(var(--hero-veil), 0) 100%);
 }
 .topbar { display: flex; align-items: center; gap: 6px; height: 76px; max-width: 1280px; }
+.home-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 40px; min-width: 40px; padding: 0 6px; margin-left: -6px;
+  border-radius: var(--r-ctl); text-decoration: none; transition: background var(--t-fast) var(--ease); }
+.home-mark img { display: block; width: auto; height: 26px; opacity: .92; filter: drop-shadow(0 1px 4px rgba(10, 11, 18, .45));
+  transition: opacity var(--t-fast) var(--ease), transform 260ms var(--enter); }
+.home-mark:hover { background: var(--fill-hover); }
+.home-mark:hover img { opacity: 1; transform: translateX(-1px); }
+.home-mark:active { background: var(--fill-press); }
+.brand-sep { flex: none; width: 1px; height: 18px; margin: 0 4px; background: rgba(244, 243, 250, .24); transform: rotate(16deg); }
 .logo { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--hero-ink); text-decoration: none; border-radius: var(--r-ctl); }
 .logo .mark { width: 26px; height: 26px; flex: none; fill: var(--accent); }
 [data-theme="dark"] .logo .mark { fill: url(#w-dusk); }   /* 暮色雪山下 W 用原来的暮紫渐变 */
@@ -55,6 +63,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline
 @media (max-width: 860px) {
   .wrap { padding-inline: 20px; }
   .topbar { height: 64px; }
+  .home-mark img { height: 22px; }
+  .brand-sep { height: 16px; margin: 0 2px; }
   .logo span { font-size: 26px; }
   .logo .mark { width: 22px; height: 22px; }
   .intro { padding-top: 64px; }
@@ -195,11 +205,14 @@ main > .detail:first-child { padding-top: 72px; scroll-margin-top: -16px; }  /* 
 
 @media (max-width: 460px) {
   .topbar { gap: 4px; }
-  .logo { gap: 8px; }
+  .home-mark { min-width: 34px; padding: 0 4px; margin-left: -4px; }
+  .home-mark img { height: 20px; }
+  .brand-sep { height: 14px; margin: 0 1px; }
+  .logo { gap: 6px; }
   .logo .mark { width: 20px; height: 20px; }
-  .logo span { font-size: 24px; }
-  .topbar .nav-item { padding: 0 8px; font-size: 15px; }
-  .topbar .nav-item::after { left: 8px; right: 8px; }
+  .logo span { font-size: 22px; }
+  .topbar .nav-item { padding: 0 7px; font-size: 14.5px; }
+  .topbar .nav-item::after { left: 7px; right: 7px; }
 }
 
 /* 英文页：中文用的宽字距放到拉丁字母上太散，收到 .01em；正文和按钮也收紧 */
@@ -300,9 +313,9 @@ main, .hero { overflow-x: clip; }  /* 截图滑进、风景入场放大时探出
 .topbar .social svg { width: 18px; height: 18px; fill: currentColor; }
 .topbar .lang { gap: 6px; }
 .topbar .lang svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 540px) { .topbar .social { padding: 0 7px; } .topbar .social::after { left: 7px; right: 7px; } }
-@media (max-width: 500px) { html:lang(en) .topbar .media { display: none; } }  /* 再窄放不下，只藏三个媒体图标，页脚仍有链接；英文「Features」更长，先藏 */
-@media (max-width: 470px) { .topbar .media { display: none; } }
+@media (max-width: 590px) { .topbar .social { padding: 0 7px; } .topbar .social::after { left: 7px; right: 7px; } }
+@media (max-width: 560px) { html:lang(en) .topbar .media { display: none; } }  /* 再窄放不下，只藏三个媒体图标，页脚仍有链接；英文「Features」更长，先藏 */
+@media (max-width: 520px) { .topbar .media { display: none; } }
 
 /* —— 换页像一直滚下去。磨砂风景是 body 的固定伪元素，两页同一张，全程不动，看上去是同一块玻璃上换了一页内容。
  * 首页到底继续下滑（is-pulling，随 --p）：底部从下往上加深（.next-shade），箭头沉下去淡尽，本页内容上移淡去，
@@ -337,6 +350,17 @@ body > :is(header, main, .next-page, footer) { transition: transform 260ms var(-
 @keyframes arrow-write { from { stroke-dashoffset: 1; } }
 .js-reveal .next-page:not(.is-in) :is(svg, .arrow-pen) { animation-play-state: paused; }  /* 压过下面 is-arriving 的整体升入 */
 .is-leaving body > :is(header, main, .next-page, footer) { transform: translateY(-18vh); opacity: 0; transition: transform 520ms cubic-bezier(.5, 0, .75, 0), opacity 420ms ease-in; }
+/* 跨站回组织主页：内容轻柔下沉淡出（与进子站的上移方向相反），同时整页压暗到 #10121A，接上组织首页 from-dark 幕布 */
+.is-leaving-home body > :is(header, main, .next-page, footer) { transform: translateY(10vh) scale(.985); opacity: 0; filter: blur(4px);
+  transition: transform 480ms cubic-bezier(.4, 0, .75, 0), opacity 420ms ease-in, filter 420ms ease-in; }
+@keyframes m-curtain-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-curtain-out { from { opacity: 1; } to { opacity: 0; } }
+html.is-leaving-home::after { content: ""; position: fixed; inset: 0; z-index: 99; pointer-events: none; background: #10121A;
+  animation: m-curtain-in 480ms cubic-bezier(.4, 0, .85, 1) forwards; }
+/* 从组织首页正向点进来：首帧以 #10121A 幕布承接那边离场的压暗，就绪后柔和退开，不硬切到磨砂风景 */
+html.js-motion.from-home:not(.is-ready)::after { content: ""; position: fixed; inset: 0; z-index: 99; pointer-events: none; background: #10121A; opacity: 1; }
+html.is-ready.from-home::after { content: ""; position: fixed; inset: 0; z-index: 99; pointer-events: none; background: #10121A; opacity: 0;
+  animation: m-curtain-out 1100ms var(--enter) backwards; }
 @keyframes m-arrive { from { opacity: 0; transform: translateY(16vh); } }
 .is-arriving body > :is(header, main, footer) { animation: m-arrive 1100ms var(--enter) backwards; }
 /* 支持跨页视图过渡的浏览器（Chromium 126+、Safari 18.2+）里，跳转那一下的空档也交叉淡化，不闪底色 */

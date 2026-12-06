@@ -24,6 +24,7 @@
 
 * { box-sizing: border-box; }
 html { background: #6FA3DD; color: #fff; }
+html.from-dark { background: #10121A; }  /* 从启动器站回来：首帧即深底，绝不闪蓝或闪白 */
 body { margin: 0; min-height: 100svh; font: 16px/1.6 var(--ui); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 html[lang="en"] .t-zh, html:not([lang="en"]) .t-en { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -174,6 +175,7 @@ html:not(.js) [data-lang-toggle] { display: none; }  /* 切换靠 JS：没有 JS
 @keyframes h-mark { from { opacity: 0; scale: .86; filter: blur(16px); } }
 @keyframes h-name { from { opacity: 0; letter-spacing: .6em; padding-left: .6em; filter: blur(10px); } }
 @keyframes h-rise { from { opacity: 0; translate: 0 22px; filter: blur(8px); } }
+@keyframes h-drop { from { opacity: 0; translate: 0 -22px; filter: blur(8px); } }
 @keyframes h-fade { from { opacity: 0; } }
 @keyframes h-shaft { 0%, 100% { opacity: .15; } 50% { opacity: .65; } }
 @keyframes h-leave { to { opacity: 0; translate: 0 -40px; filter: blur(6px); } }
@@ -191,6 +193,13 @@ html:not(.js) [data-lang-toggle] { display: none; }  /* 切换靠 JS：没有 JS
 .is-ready .motto { animation: h-rise 1200ms var(--enter) 1450ms backwards; }
 .is-ready .projects { animation: h-rise 1200ms var(--enter) 1650ms backwards; }
 .is-ready .top { animation: h-fade 900ms ease 1500ms backwards; }
+/* 从启动器站「退回上一层」：幕布从 #10121A 退开，品牌与目录从上方柔和落回原位，节奏更利落 */
+.from-back.is-ready .curtain { animation-duration: 1350ms; }
+.from-back.is-ready .mark { animation: h-drop 1200ms var(--enter) 420ms backwards; }
+.from-back.is-ready .name { animation-duration: 1350ms; animation-delay: 540ms; }
+.from-back.is-ready .motto { animation: h-drop 1000ms var(--enter) 760ms backwards; }
+.from-back.is-ready .projects { animation: h-drop 1000ms var(--enter) 900ms backwards; }
+.from-back.is-ready .top { animation-duration: 800ms; animation-delay: 820ms; }
 .js .shafts i { animation: h-shaft 14s ease-in-out infinite; }
 .js .shafts i:nth-child(2) { animation-duration: 19s; animation-delay: -6s; }
 .js .shafts i:nth-child(3) { animation-duration: 23s; animation-delay: -13s; }
@@ -199,7 +208,7 @@ html:not(.js) .shafts { display: none; }  /* 静态拼图不要光束 */
 .is-paused * { animation-play-state: paused !important; }
 /* 点进项目：字往上淡出，幕布换成启动器站的暮色深底，到了那边内容从下面升上来 */
 .is-leaving .hero, .is-leaving .top { animation: h-leave 480ms cubic-bezier(.5, 0, .75, 0) forwards; }
-.is-leaving .curtain { background: #10121A; animation: h-dim 520ms ease-in forwards; }
+.is-leaving .curtain { background: #10121A; animation: h-dim 480ms ease-in forwards; }
 @view-transition { navigation: auto; }
 
 /* ================= 项目多了怎么排（方案，现在不做） =================

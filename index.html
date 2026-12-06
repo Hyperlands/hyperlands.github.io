@@ -15,13 +15,15 @@
   // 语言：照启动器站 lang.js 的 wtfml-lang 规则——记住过就照记住的，没记住过看浏览器语言；只这一页，页内切换，不跳 /en/
   // 动效标记：js 要动、is-ready 字体和首屏图层到了（最多等 1.2 秒）再入场；JS 不跑就一个类都没有，页面是静态拼图
   (function () {
-    var r = document.documentElement, pref = null, nav = '', come = null;
+    var r = document.documentElement, pref = null, nav = '', come = null, once = null;
+    try { once = sessionStorage.getItem('wtfml-home-lang'); sessionStorage.removeItem('wtfml-home-lang'); } catch (e) {}
     try { pref = localStorage.getItem('wtfml-lang'); } catch (e) {}
     try { nav = (navigator.languages && navigator.languages[0]) || navigator.language || ''; } catch (e) {}
-    if (pref === 'en' || (pref !== 'zh' && !/^zh/i.test(nav))) r.lang = 'en';
+    if (once === 'en' || (once !== 'zh' && (pref === 'en' || (pref !== 'zh' && !/^zh/i.test(nav))))) r.lang = 'en';
     try { come = sessionStorage.getItem('wtfml-enter'); sessionStorage.removeItem('wtfml-enter'); } catch (e) {}
     r.classList.add('js');
     if (come) r.classList.add('from-dark');  // 从启动器站（暮色雪山）点回来：开场的幕布从深色退开，不闪白
+    if (come === 'back') r.classList.add('from-back');  // 退回上一层：内容从上方柔和落回，与进子站方向相反
     var done = false;
     function ready() { if (done) return; done = true; r.classList.add('is-ready'); document.dispatchEvent(new Event('home-ready')); }
     setTimeout(ready, 1200);

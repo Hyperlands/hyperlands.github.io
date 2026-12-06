@@ -23,10 +23,21 @@
   }
 
   // 2. 站内换页（导航、了解更多、中 / EN、继续下滑）：内容上移淡出，500ms 后跳转；新页内容从下方升上来（样式见 site.css）
+  //    跨站回组织主页（顶栏樱花标、页脚 Hyperlands）：内容下沉淡出并压暗到 #10121A，经 sessionStorage 交接一次语言与来向
   var going = false;
+  var base = location.pathname.replace(/\/(?:en\/)?[^/]*$/, '/');
   function go(href, how) {
     if (going) return;
     going = true;
+    if (how === 'home') {
+      try {
+        sessionStorage.setItem('wtfml-enter', 'back');
+        sessionStorage.setItem('wtfml-home-lang', root.lang === 'en' ? 'en' : 'zh');
+      } catch (e) {}
+      root.classList.add('is-leaving-home');
+      setTimeout(function () { location.href = href; }, 520);
+      return;
+    }
     try { sessionStorage.setItem('wtfml-enter', how || '1'); } catch (e) {}
     root.classList.add('is-leaving');
     setTimeout(function () { location.href = href; }, how ? 160 : 500);  // 继续下滑过来时内容早已淡尽、下一页页头已清晰，稍停就走
@@ -36,7 +47,9 @@
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;  // 新标签打开照浏览器默认
     if (a.origin !== location.origin || (a.pathname === location.pathname && a.search === location.search)) return;  // 外链、同页锚点不拦
-    e.preventDefault(); go(a.href);
+    e.preventDefault();
+    var toHome = a.hasAttribute('data-home') || (base !== '/' && a.pathname.indexOf(base) !== 0);
+    go(a.href, toHome ? 'home' : undefined);
   });
 
   // 3. 到底继续下滑：滚动量累加成 --p，约半屏（最多 420px）蓄满。不画进度条：本页内容随 --p 上移淡去，
@@ -51,9 +64,12 @@
     root.classList.toggle('is-pulling', p > 0);
     if (p >= 1) go(hint.href, 'next');
   }
-  // 后退回来（含 bfcache 恢复）时撤掉离场和蓄力
-  addEventListener('pageshow', function () {
-    going = false; root.classList.remove('is-leaving'); set(0);
+  // 后退回来（含 bfcache 恢复）时撤掉离场和蓄力；首次进入时 persisted 为 false，不撤进场类
+  addEventListener('pageshow', function (e) {
+    going = false;
+    root.classList.remove('is-leaving', 'is-leaving-home');
+    if (e.persisted) root.classList.remove('is-arriving', 'from-home');
+    set(0);
   });
   if (!hint) return;
 
