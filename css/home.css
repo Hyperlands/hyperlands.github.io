@@ -7,7 +7,6 @@
   --sakura: #F4B6C8;          /* 商标的樱花粉 */
   --leaf: #8DB596;            /* 商标的叶子绿 */
   --sky: #3D7CC9;
-  --ink: #2D2846;             /* 顶栏胶囊上的深字：带一点紫，接 WTFML 的暮紫 */
   --serif: "Cinzel", "Trajan Pro", Georgia, serif;
   --italic: "Cormorant Garamond", Georgia, serif;
   --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif;
@@ -75,15 +74,21 @@ html:not(.js) .sky video { display: none; }  /* 关了 JS 的 Chromium 会给 vi
 .from-dark .curtain { background: #10121A; }
 
 /* ================= 顶栏：语言切换 + GitHub ================= */
-.top { position: fixed; top: 0; right: 0; z-index: 5; display: flex; gap: 10px; padding: 22px clamp(20px, 3vw, 44px); }
-.pill { display: inline-grid; place-items: center; height: 40px; min-width: 40px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
-  font: 500 14px/1 var(--ui); letter-spacing: .06em; color: var(--ink); text-decoration: none;
-  background: rgba(255, 255, 255, .58); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
-  box-shadow: 0 6px 20px rgba(40, 46, 96, .14), inset 0 0 0 1px rgba(255, 255, 255, .7);
-  transition: background 200ms ease, transform 260ms var(--enter); }
-.pill.icon { padding: 0; }
-.pill svg { width: 18px; height: 18px; fill: currentColor; }
-@media (hover: hover) { .pill:hover { background: rgba(255, 255, 255, .82); transform: translateY(-1px); } }
+/* 不要胶囊底板，字和图标直接压在场景上。右上角是全页最亮的地方（垂枝花团，白字在原场景上只有 1.1:1），
+ * 所以这里反过来用深色字：背后垫一团跟着走的无边浅色柔光，压住偶尔露出来的深色枝条和天空，落在亮花上几乎看不出来；
+ * 字和图标再带一圈浅色描边光。悬停、焦点只动线，不出底板 */
+.top { position: fixed; top: 0; right: 0; z-index: 5; display: flex; gap: 4px; padding: 22px clamp(20px, 3vw, 44px); }
+.top::before { content: ""; position: absolute; inset: -30px -50px -50px -70px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 246, 250, .62), rgba(255, 246, 250, .3) 55%, rgba(255, 246, 250, 0)); }
+.pill { position: relative; display: inline-grid; place-items: center; height: 40px; min-width: 40px; padding: 0 9px; border: 0; border-radius: 4px; cursor: pointer;
+  background: none; font: 600 14px/1 var(--ui); letter-spacing: .14em; color: #2A2545; text-decoration: none;  /* 深字带一点紫，接商标 H 和 WTFML 的暮紫 */
+  text-shadow: 0 0 2px rgba(255, 250, 252, .9), 0 0 10px rgba(255, 246, 250, .8); }
+.pill > span { margin-right: -.14em; }  /* 字距在末字后多留的一截，补回去才居中 */
+.pill svg { width: 20px; height: 20px; fill: currentColor; filter: drop-shadow(0 0 2px rgba(255, 250, 252, .9)) drop-shadow(0 0 6px rgba(255, 246, 250, .7)); }
+.pill::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 7px; height: 1.5px; border-radius: 1px; background: currentColor; box-shadow: 0 0 4px rgba(255, 250, 252, .9);
+  transform: scaleX(0); transition: transform 360ms var(--enter); }  /* 悬停：一道细线从中间展开，和目录行的底线同一种提示 */
+@media (hover: hover) { .pill:hover::after { transform: scaleX(1); } }
+.pill:focus-visible { outline: 2px solid #2A2545; outline-offset: -2px; box-shadow: 0 0 0 3px rgba(255, 250, 252, .85); }  /* 深框外再描一圈浅边，落在深色枝条上也看得见 */
 
 /* ================= 商标、简介、项目 ================= */
 .hero { position: relative; z-index: 3; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
@@ -103,11 +108,12 @@ html:not(.js) .sky video { display: none; }  /* 关了 JS 的 Chromium 会给 vi
  * 字和品牌字同一套：名字用 Cinzel、白色；介绍用正文无衬线（中文没有可靠的衬线字体）。悬停只动字和线：底线从左扫亮、箭头前移、介绍提亮 */
 .projects { --pw: min(var(--bw), max(540px, 30vw)); width: var(--pw); margin: clamp(26px, 4vh, 44px) 0 0 calc((var(--bw) - var(--pw)) / 2);  /* 目录比品牌块窄一些（至少 540），居中在它下面 */
   text-shadow: 0 1px 2px rgba(12, 32, 78, .5), 0 2px 18px rgba(18, 44, 102, .5); }  /* 白字压在花光和白云上：一层贴字的暗边 + 一层散开的暗晕 */
-.projects-h { --ls: .32em; display: flex; align-items: center; gap: 16px; margin: 0 0 4px; font: 400 clamp(13px, .72vw, 14px)/1 var(--serif); letter-spacing: var(--ls); text-transform: uppercase; color: rgba(255, 255, 255, .92); }
-html:not([lang="en"]) .projects-h { --ls: .5em; font: 500 clamp(13px, .72vw, 14px)/1 var(--ui); }
+/* 目录的题头不写「项目」这种栏目名，用一朵五瓣樱花当书里的花饰（fleuron），两边细线展开；中英文同一朵，读屏读隐藏的「项目 / Projects」 */
+.projects-h { display: flex; align-items: center; gap: 14px; margin: 0 0 4px; }
 .projects-h::before, .projects-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(var(--to), rgba(255, 255, 255, .6), rgba(255, 255, 255, 0)); box-shadow: 0 1px 3px rgba(12, 32, 78, .25); }
 .projects-h::before { --to: 270deg; }
-.projects-h::after { --to: 90deg; margin-left: calc(-1 * var(--ls)); }  /* 字距在末字后多留了一截，补回去两边线才等长 */
+.fleuron { width: 22px; height: 22px; margin-block: -5px; flex: none; filter: drop-shadow(0 1px 3px rgba(12, 32, 78, .45)); }  /* 上下各收 5px：题头仍占原来一行小字的高度，下面的目录和上面的品牌块不挪位 */
+.projects-h::after { --to: 90deg; }
 .project { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; grid-template-rows: auto auto; column-gap: 18px; align-items: center;
   padding: 14px 4px 15px; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .26); }
 .project img { grid-row: 1 / 3; width: 40px; height: 40px; filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(12, 32, 78, .45)); }  /* 图标描成白色剪影，和字同色 */
@@ -140,7 +146,6 @@ html:not([lang="en"]) .projects-h { --ls: .5em; font: 500 clamp(13px, .72vw, 14p
   .hero { align-items: center; padding: 96px 20px max(28px, env(safe-area-inset-bottom)); }
   .veil { background: linear-gradient(0deg, rgba(22, 58, 122, .74), rgba(22, 58, 122, .58) 45%, rgba(22, 58, 122, .22) 68%, rgba(22, 58, 122, 0) 88%); }  /* 竖屏的 motto 和目录落在压下来的远景花团上：整片从底往上渐变压暗，不出边、看不出块 */
   .top { padding: 16px 16px; }
-  .pill { height: 36px; min-width: 36px; }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .mark { width: 124px; } }  /* 矮手机：商标收一点，字块别被顶进上面的花枝 */
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机放三个项目：整块收到一屏以内（不出滚动），品牌字也落回天空 */
