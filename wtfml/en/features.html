@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WTFML Features</title>
-<meta name="description" content="Appearance, installation, modpacks, instances, servers, agent and toolbox in WTFML.">
+<meta name="description" content="Appearance, installation, modpacks, accounts, instances, servers, agent, HUD and toolbox in WTFML.">
 <link rel="alternate" hreflang="zh-CN" href="https://hyperlands.github.io/wtfml/features.html">
 <link rel="alternate" hreflang="en" href="https://hyperlands.github.io/wtfml/en/features.html">
 <link rel="alternate" hreflang="x-default" href="https://hyperlands.github.io/wtfml/features.html">
@@ -79,7 +79,7 @@
     <div class="g-stage">
       <figure class="g-item" data-thumb="../assets/shots/en/tour/look-home-dark-t.webp">
         <a class="g-zoom" href="../assets/shots/en/tour/look-home-dark@2x.webp"><img class="shot" src="../assets/shots/en/tour/look-home-dark.webp" alt="The home page in Alpine Dusk" width="1120" height="760"></a>
-        <figcaption>Alpine Dusk: the default theme. The home page shows the current instance, with recent and favorite instances below.</figcaption>
+        <figcaption>Alpine Dusk: the default theme. The home page shows the current instance and the Play button.</figcaption>
       </figure>
       <figure class="g-item" data-thumb="../assets/shots/en/tour/look-home-ocean-t.webp">
         <a class="g-zoom" href="../assets/shots/en/tour/look-home-ocean@2x.webp"><img class="shot" src="../assets/shots/en/tour/look-home-ocean.webp" alt="The home page in Sunset Cliffs" width="1120" height="760" loading="lazy"></a>
@@ -134,10 +134,27 @@
     </div>
   </section>
 
+  <section class="detail d-side" id="accounts" aria-labelledby="h-accounts">
+    <div class="detail-copy">
+      <h2 id="h-accounts">Accounts</h2>
+      <p class="lead">Microsoft, offline, or third-party accounts from a Yggdrasil authentication server such as LittleSkin. Keep several and switch at any time.</p>
+    </div>
+    <div class="g-stage">
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/account-manage-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/account-manage@2x.webp"><img class="shot" src="../assets/shots/en/tour/account-manage.webp" alt="Accounts and skins" width="1120" height="760" loading="lazy"></a>
+        <figcaption>Accounts and skins lists every account; Microsoft accounts can upload skins and change capes.</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/account-thirdparty-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/account-thirdparty@2x.webp"><img class="shot" src="../assets/shots/en/tour/account-thirdparty.webp" alt="Third-party sign-in" width="1120" height="760" loading="lazy"></a>
+        <figcaption>Third-party sign-in shows the resolved server address first and sends the password only after a second confirmation. The password is never stored.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="detail d-wide" id="instances" aria-labelledby="h-instances">
     <div class="detail-copy">
       <h2 id="h-instances">Instances and Upgrades</h2>
-      <p class="lead">Mods, resource packs, shaders, data packs, worlds and server lists are managed in one place. Deleting an instance takes a second confirmation and moves it to the Windows Recycle Bin.</p>
+      <p class="lead">Mods, resource packs, shaders, data packs, worlds and server lists are managed in one place. Mods can be copied or moved to another instance. Deleting an instance takes a second confirmation and moves it to the Windows Recycle Bin.</p>
     </div>
     <div class="g-stage">
       <figure class="g-item" data-thumb="../assets/shots/en/tour/inst-upgrade-t.webp">
@@ -146,7 +163,7 @@
       </figure>
       <figure class="g-item" data-thumb="../assets/shots/en/tour/inst-mods-t.webp">
         <a class="g-zoom" href="../assets/shots/en/tour/inst-mods@2x.webp"><img class="shot" src="../assets/shots/en/tour/inst-mods.webp" alt="Mods of an instance" width="1120" height="760" loading="lazy"></a>
-        <figcaption>Mods can be searched, filtered by enabled or disabled, and toggled or removed one by one.</figcaption>
+        <figcaption>Mods can be searched, filtered, and toggled or removed one by one. Mods with an update show an arrow: hover to see the new version, click to update, right-click for the changelog.</figcaption>
       </figure>
       <figure class="g-item" data-thumb="../assets/shots/en/tour/inst-saves-t.webp">
         <a class="g-zoom" href="../assets/shots/en/tour/inst-saves@2x.webp"><img class="shot" src="../assets/shots/en/tour/inst-saves.webp" alt="Worlds of an instance" width="1120" height="760" loading="lazy"></a>
@@ -158,7 +175,7 @@
   <section class="detail d-side" id="server" aria-labelledby="h-server">
     <div class="detail-copy">
       <h2 id="h-server">Servers</h2>
-      <p class="lead">The console, common settings, player lists and world backups of a server, in one place.</p>
+      <p class="lead">The console, common settings, player lists, worlds and backups of a server, in one place.</p>
     </div>
     <div class="g-stage">
       <figure class="g-item" data-thumb="../assets/shots/en/tour/server-console-t.webp">
@@ -173,26 +190,55 @@
         <a class="g-zoom" href="../assets/shots/en/tour/server-players@2x.webp"><img class="shot" src="../assets/shots/en/tour/server-players.webp" alt="Server whitelist" width="1120" height="760" loading="lazy"></a>
         <figcaption>The Players section manages the whitelist, operators and ban lists.</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="detail d-solo" id="agent" aria-labelledby="h-agent">
-    <div class="detail-copy">
-      <h2 id="h-agent">Agent</h2>
-      <p class="lead">Connects an OpenAI-compatible model to analyze the logs and crash reports of the selected instance.</p>
-    </div>
-    <div class="g-stage">
-      <figure class="g-item">
-        <a class="g-zoom" href="../assets/shots/en/tour/agent-confirm@2x.webp"><img class="shot" src="../assets/shots/en/tour/agent-confirm.webp" alt="The agent asking for approval before writing a file" width="1120" height="760" loading="lazy"></a>
-        <figcaption>Every write asks first: the target file and the change are shown, the original is saved as .bak, and the action can be denied or allowed once.</figcaption>
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/server-worlds-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/server-worlds@2x.webp"><img class="shot" src="../assets/shots/en/tour/server-worlds.webp" alt="Adding a world to a server" width="1120" height="760" loading="lazy"></a>
+        <figcaption>Add world imports a local save after checking its game version, or creates a new world that generates on the next server start.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="detail d-side flip" id="toolbox" aria-labelledby="h-toolbox">
+  <section class="detail d-side flip" id="agent" aria-labelledby="h-agent">
+    <div class="detail-copy">
+      <h2 id="h-agent">Agent</h2>
+      <p class="lead">Connects an OpenAI-compatible model, local ones included, to analyze logs and diagnose crashes for the selected instance, and to find and install mods, resource packs and shaders.</p>
+    </div>
+    <div class="g-stage">
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/agent-install-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/agent-install@2x.webp"><img class="shot" src="../assets/shots/en/tour/agent-install.webp" alt="The agent asking for approval before installing mods" width="1120" height="760" loading="lazy"></a>
+        <figcaption>Required dependencies are installed along with a mod, behind a backup that can be undone. The chat input switches between three permission tiers: Ask every time, Auto-approve and Full access.</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/agent-confirm-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/agent-confirm@2x.webp"><img class="shot" src="../assets/shots/en/tour/agent-confirm.webp" alt="The agent asking for approval before writing a file" width="1120" height="760" loading="lazy"></a>
+        <figcaption>In Ask every time, each write asks first: the target file is shown, the diff is color-coded, the original is saved as .bak, and the action can be denied or allowed once.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="detail d-wide" id="hud" aria-labelledby="h-hud">
+    <div class="detail-copy">
+      <h2 id="h-hud">HUD</h2>
+      <p class="lead">A compact window that is just an input bar and stays on top: pick an instance, launch, or ask the agent.</p>
+    </div>
+    <div class="g-stage">
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/hud-idle-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/hud-idle@2x.webp"><img class="shot" src="../assets/shots/en/tour/hud-idle.webp" alt="The HUD input bar" width="1120" height="760" loading="lazy"></a>
+        <figcaption>Switch to the HUD from the title bar, or set it to open at startup. The current instance and the Play button sit on the input bar.</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/hud-agent-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/hud-agent@2x.webp"><img class="shot" src="../assets/shots/en/tour/hud-agent.webp" alt="The agent in the HUD asking for approval before installing a game" width="1120" height="760" loading="lazy"></a>
+        <figcaption>Describe the version to play. The agent lists the instance name, game version, loader and Java, and installs only after confirmation.</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/hud-installing-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/hud-installing@2x.webp"><img class="shot" src="../assets/shots/en/tour/hud-installing.webp" alt="Install progress in the HUD" width="1120" height="760" loading="lazy"></a>
+        <figcaption>Install and launch progress appears step by step below the input bar until the game starts.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="detail d-side" id="toolbox" aria-labelledby="h-toolbox">
     <div class="detail-copy">
       <h2 id="h-toolbox">Toolbox</h2>
-      <p class="lead">Common tools for enchanting, coordinates, beacons, brewing, banners, colored text, server ping and more.</p>
+      <p class="lead">Common tools for enchanting, coordinates, beacons, brewing, banners, colored text, server ping and more. Key bindings and options saved in Game settings can be applied when downloading a new game.</p>
     </div>
     <div class="g-stage">
       <figure class="g-item" data-thumb="../assets/shots/en/tour/tool-enchant-t.webp">

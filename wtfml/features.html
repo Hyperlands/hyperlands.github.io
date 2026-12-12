@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WTFML 功能详解</title>
-<meta name="description" content="WTFML 的外观、安装、整合包、实例、服务端、智能体与工具箱。">
+<meta name="description" content="WTFML 的外观、安装、整合包、账号、实例、服务端、智能体、HUD 与工具箱。">
 <link rel="alternate" hreflang="zh-CN" href="https://hyperlands.github.io/wtfml/features.html">
 <link rel="alternate" hreflang="en" href="https://hyperlands.github.io/wtfml/en/features.html">
 <link rel="alternate" hreflang="x-default" href="https://hyperlands.github.io/wtfml/features.html">
@@ -91,7 +91,7 @@
     <div class="g-stage">
       <figure class="g-item" data-thumb="assets/shots/tour/look-home-dark-t.webp">
         <a class="g-zoom" href="assets/shots/tour/look-home-dark@2x.webp"><img class="shot" src="assets/shots/tour/look-home-dark.webp" alt="暮色雪山主题的主页" width="1120" height="760"></a>
-        <figcaption>暮色雪山：出厂默认主题，主页显示当前实例，下方列出最近与收藏的实例。</figcaption>
+        <figcaption>暮色雪山：出厂默认主题，主页显示当前实例与启动按钮。</figcaption>
       </figure>
       <figure class="g-item" data-thumb="assets/shots/tour/look-home-ocean-t.webp">
         <a class="g-zoom" href="assets/shots/tour/look-home-ocean@2x.webp"><img class="shot" src="assets/shots/tour/look-home-ocean.webp" alt="落日海崖主题的主页" width="1120" height="760" loading="lazy"></a>
@@ -146,10 +146,27 @@
     </div>
   </section>
 
+  <section class="detail d-side" id="accounts" aria-labelledby="h-accounts">
+    <div class="detail-copy">
+      <h2 id="h-accounts">账号</h2>
+      <p class="lead">微软账号、离线账号，或经 LittleSkin 等 Yggdrasil 认证服务器登录的第三方账号，可存多个，随时切换。</p>
+    </div>
+    <div class="g-stage">
+      <figure class="g-item" data-thumb="assets/shots/tour/account-manage-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/account-manage@2x.webp"><img class="shot" src="assets/shots/tour/account-manage.webp" alt="账号与皮肤页" width="1120" height="760" loading="lazy"></a>
+        <figcaption>账号与皮肤页列出全部账号；微软账号可上传皮肤、更换披风。</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="assets/shots/tour/account-thirdparty-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/account-thirdparty@2x.webp"><img class="shot" src="assets/shots/tour/account-thirdparty.webp" alt="第三方认证登录" width="1120" height="760" loading="lazy"></a>
+        <figcaption>第三方认证登录先显示解析出的服务器地址，再次确认后才发送密码；密码不保存。</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="detail d-wide" id="instances" aria-labelledby="h-instances">
     <div class="detail-copy">
       <h2 id="h-instances">实例与升级</h2>
-      <p class="lead">模组、资源包、光影、数据包、存档与服务器列表集中管理；删除实例需二次确认，并移入 Windows 回收站。</p>
+      <p class="lead">模组、资源包、光影、数据包、存档与服务器列表集中管理；模组可复制或移动到别的实例，删除实例需二次确认，并移入 Windows 回收站。</p>
     </div>
     <div class="g-stage">
       <figure class="g-item" data-thumb="assets/shots/tour/inst-upgrade-t.webp">
@@ -158,7 +175,7 @@
       </figure>
       <figure class="g-item" data-thumb="assets/shots/tour/inst-mods-t.webp">
         <a class="g-zoom" href="assets/shots/tour/inst-mods@2x.webp"><img class="shot" src="assets/shots/tour/inst-mods.webp" alt="实例的模组列表" width="1120" height="760" loading="lazy"></a>
-        <figcaption>模组可搜索，按启用或禁用筛选，逐个开关或删除。</figcaption>
+        <figcaption>模组可搜索、筛选，逐个开关或删除；可更新的模组带箭头，悬停查看新版本，单击即更新，右键查看更新日志。</figcaption>
       </figure>
       <figure class="g-item" data-thumb="assets/shots/tour/inst-saves-t.webp">
         <a class="g-zoom" href="assets/shots/tour/inst-saves@2x.webp"><img class="shot" src="assets/shots/tour/inst-saves.webp" alt="实例的存档列表" width="1120" height="760" loading="lazy"></a>
@@ -170,7 +187,7 @@
   <section class="detail d-side" id="server" aria-labelledby="h-server">
     <div class="detail-copy">
       <h2 id="h-server">服务端</h2>
-      <p class="lead">服务端的控制台、常用设置、玩家名单与世界备份集中在一处。</p>
+      <p class="lead">服务端的控制台、常用设置、玩家名单、世界与备份集中在一处。</p>
     </div>
     <div class="g-stage">
       <figure class="g-item" data-thumb="assets/shots/tour/server-console-t.webp">
@@ -185,26 +202,55 @@
         <a class="g-zoom" href="assets/shots/tour/server-players@2x.webp"><img class="shot" src="assets/shots/tour/server-players.webp" alt="服务端的白名单" width="1120" height="760" loading="lazy"></a>
         <figcaption>「玩家」一栏管理白名单、管理员与封禁名单。</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="detail d-solo" id="agent" aria-labelledby="h-agent">
-    <div class="detail-copy">
-      <h2 id="h-agent">智能体</h2>
-      <p class="lead">接入兼容 OpenAI 接口的模型，围绕所选实例分析日志与崩溃报告。</p>
-    </div>
-    <div class="g-stage">
-      <figure class="g-item">
-        <a class="g-zoom" href="assets/shots/tour/agent-confirm@2x.webp"><img class="shot" src="assets/shots/tour/agent-confirm.webp" alt="智能体写入文件前的确认卡" width="1120" height="760" loading="lazy"></a>
-        <figcaption>写入前弹出确认：列出目标文件与改动，原文件另存为 .bak，可以拒绝或只允许本次。</figcaption>
+      <figure class="g-item" data-thumb="assets/shots/tour/server-worlds-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/server-worlds@2x.webp"><img class="shot" src="assets/shots/tour/server-worlds.webp" alt="服务端的添加世界" width="1120" height="760" loading="lazy"></a>
+        <figcaption>「添加世界」可导入本地存档（先校验游戏版本），也可新建世界，下次启动服务端时生成。</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="detail d-side flip" id="toolbox" aria-labelledby="h-toolbox">
+  <section class="detail d-side flip" id="agent" aria-labelledby="h-agent">
+    <div class="detail-copy">
+      <h2 id="h-agent">智能体</h2>
+      <p class="lead">接入兼容 OpenAI 接口的模型（本地模型亦可），围绕所选实例分析日志、诊断崩溃，并搜索安装模组、资源包与光影。</p>
+    </div>
+    <div class="g-stage">
+      <figure class="g-item" data-thumb="assets/shots/tour/agent-install-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/agent-install@2x.webp"><img class="shot" src="assets/shots/tour/agent-install.webp" alt="智能体安装模组前的确认卡" width="1120" height="760" loading="lazy"></a>
+        <figcaption>安装模组时自动带上前置，安装前先备份，可以撤销。输入框左下角切换三档权限：逐项确认、自动审批、完全访问。</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="assets/shots/tour/agent-confirm-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/agent-confirm@2x.webp"><img class="shot" src="assets/shots/tour/agent-confirm.webp" alt="智能体写入文件前的确认卡" width="1120" height="760" loading="lazy"></a>
+        <figcaption>逐项确认时，每次写入都先弹出确认：列出目标文件，差异按增删着色，原文件另存为 .bak，可以拒绝或只允许本次。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="detail d-wide" id="hud" aria-labelledby="h-hud">
+    <div class="detail-copy">
+      <h2 id="h-hud">HUD</h2>
+      <p class="lead">只有一条输入条的小窗，停在其他窗口之上；选实例、启动、与智能体对话都在这里完成。</p>
+    </div>
+    <div class="g-stage">
+      <figure class="g-item" data-thumb="assets/shots/tour/hud-idle-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/hud-idle@2x.webp"><img class="shot" src="assets/shots/tour/hud-idle.webp" alt="HUD 输入条" width="1120" height="760" loading="lazy"></a>
+        <figcaption>可从标题栏切换到 HUD，也可设为启动时打开；当前实例与启动按钮都在输入条上。</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="assets/shots/tour/hud-agent-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/hud-agent@2x.webp"><img class="shot" src="assets/shots/tour/hud-agent.webp" alt="HUD 里智能体安装游戏前的确认卡" width="1120" height="760" loading="lazy"></a>
+        <figcaption>说出想玩的版本，智能体先列出实例名称、游戏版本、加载器与 Java，确认后才安装。</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="assets/shots/tour/hud-installing-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/hud-installing@2x.webp"><img class="shot" src="assets/shots/tour/hud-installing.webp" alt="HUD 显示安装进度" width="1120" height="760" loading="lazy"></a>
+        <figcaption>安装与启动的进度在输入条下方逐步显示，直到游戏启动。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="detail d-side" id="toolbox" aria-labelledby="h-toolbox">
     <div class="detail-copy">
       <h2 id="h-toolbox">工具箱</h2>
-      <p class="lead">收录附魔、坐标、信标、酿造、旗帜、彩色文本、服务器延迟等常用工具。</p>
+      <p class="lead">收录附魔、坐标、信标、酿造、旗帜、彩色文本、服务器延迟等常用工具；「游戏设置」里保存的键位与选项可在下载新游戏时套用。</p>
     </div>
     <div class="g-stage">
       <figure class="g-item" data-thumb="assets/shots/tour/tool-enchant-t.webp">
