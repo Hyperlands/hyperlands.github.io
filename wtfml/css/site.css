@@ -148,7 +148,7 @@ main > .detail:first-child { padding-top: 72px; scroll-margin-top: -16px; }  /* 
 .g-tabs { grid-area: tabs; display: grid; gap: 4px; margin-top: 28px; }
 .d-wide .g-tabs { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; }
 .g-tab { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; padding: 8px; border: 0; border-radius: 12px;
-  background: transparent; color: var(--ink-2); font: 14.5px/1.6 var(--ui); text-align: left; cursor: pointer;
+  background: transparent; color: #B2B6C6; font: 14.5px/1.6 var(--ui); text-align: left; cursor: pointer;  /* 小字图注滚到模糊风景最亮的天空处时，纯 ink-2 只有 4.49，换成 ink-2 掺 15% 正文色（写死十六进制，check.py 读不了 color-mix 的结果） */
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
 .d-wide .g-tab { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }  /* 横排四个时缩略图收小，给图注多留一点 */
 .d-wide .g-thumb { width: 88px; height: 60px; }
