@@ -7,7 +7,7 @@ html { background: #6FA3DD; color: #fff; }
 html[lang="en"] .t-zh, html:not([lang="en"]) .t-en { display: none; }
 body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 96px 20px; overflow-x: clip;
   font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif; -webkit-font-smoothing: antialiased;
-  background: radial-gradient(52% 56% at 50% 48%, rgba(16, 40, 96, .4), rgba(16, 40, 96, 0)), url(../assets/home/sky-poster.webp) center / cover fixed #6FA3DD; }
+  background: radial-gradient(52% 56% at 50% 48%, rgba(16, 40, 96, .4), rgba(16, 40, 96, 0)), url(../assets/members/sky.webp) center / cover fixed #6FA3DD; }  /* 天空图同成员目录（说明见 css/members.css） */
 body::before { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; background: #FFF7FA; opacity: 0; animation: s-curtain 1300ms cubic-bezier(.33, 0, .2, 1); }  /* 樱花白的幕布退开，接成员目录的离场 */
 a { color: inherit; }
 a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }

@@ -27,7 +27,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset:
 
 /* ================= 背景 ================= */
 .scene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.sky { position: absolute; inset: -2%; background: url(../assets/home/sky-poster.webp) center / cover; }
+/* 天空：首页海报只有 960×540 且压缩重，常驻背景会糊出色块；这里用原视频开头 2 秒 60 帧平均（压掉每帧不同的编码块）、高斯虚化 σ5、640×360 无损 WebP，放大后是均匀的虚化，不出块 */
+.sky { position: absolute; inset: -2%; background: url(../assets/members/sky.webp) center / cover; }
 .layer { position: absolute; }
 .layer img { display: block; width: 100%; height: auto; }
 .f3 { width: clamp(220px, 27vw, 560px); left: -2.5vw; top: -6vw; }          /* 近景樱枝：左上角 */
