@@ -25,15 +25,17 @@
   });
 
   // —— 点进项目：字淡出、幕布换成启动器站的深底，再走；那边按「从主页进来」从 #10121A 退开并升起 ——
+  //    点进成员目录（data-soft）：同样淡出，幕布是樱花白，那边从白幕退开
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a.project');
+    var a = e.target.closest && e.target.closest('a.project, a[data-soft]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    try { sessionStorage.setItem('wtfml-enter', 'home'); } catch (err) {}
+    if (a.hasAttribute('data-soft')) R.classList.add('is-soft');
+    else try { sessionStorage.setItem('wtfml-enter', 'home'); } catch (err) {}
     R.classList.add('is-leaving');
     setTimeout(function () { location.href = a.href; }, 500);
   });
-  addEventListener('pageshow', function (e) { if (e.persisted) R.classList.remove('is-leaving', 'from-dark', 'from-back'); });  // 后退回来（bfcache）复原
+  addEventListener('pageshow', function (e) { if (e.persisted) R.classList.remove('is-leaving', 'is-soft', 'from-dark', 'from-back'); });  // 后退回来（bfcache）复原
 
   var video = document.getElementById('sky');
   var back = document.getElementById('fx-back'), front = document.getElementById('fx-front');

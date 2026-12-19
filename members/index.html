@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>成员 · Hyperlands</title>
+<meta name="description" content="Hyperlands members">
+<meta name="theme-color" content="#3D7CC9">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../assets/home/hyperlands-icon-256.png" type="image/png">
+<link rel="preload" href="../fonts/home/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // 语言规则同首页（wtfml-lang，没记住过看浏览器语言）；js / is-ready 两个标记也同首页：JS 不跑就没有隐藏态，内容直接可见
+  (function () {
+    var r = document.documentElement, pref = null, nav = '';
+    try { pref = localStorage.getItem('wtfml-lang'); } catch (e) {}
+    try { nav = (navigator.languages && navigator.languages[0]) || navigator.language || ''; } catch (e) {}
+    if (pref === 'en' || (pref !== 'zh' && !/^zh/i.test(nav))) r.lang = 'en';
+    r.classList.add('js');
+    var done = false;
+    function ready() { if (done) return; done = true; r.classList.add('is-ready'); }
+    setTimeout(ready, 1200);
+    document.addEventListener('DOMContentLoaded', function () {
+      var w = [];
+      if (document.fonts && document.fonts.load) w.push(document.fonts.load('400 40px Cinzel', 'MEMBERS'), document.fonts.load('italic 500 20px "Cormorant Garamond"', 'Aa'));
+      document.querySelectorAll('.scene img, .member img').forEach(function (i, n) { if (n < 16 && i.decode) w.push(i.decode().catch(function () {})); });
+      Promise.all(w).then(ready, ready);
+    });
+  })();
+</script>
+<link rel="stylesheet" href="../css/members.css">
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <div class="sky"></div>
+  <div class="layer f1"><img src="../assets/home/flower-1.webp" width="1280" height="664" alt=""></div>
+  <div class="layer f3"><img src="../assets/home/flower-3-560.webp" width="560" height="835" alt=""></div>
+  <div class="veil"></div>
+  <div class="petals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div class="curtain" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="pill back" href="../" data-home><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5-5-5 5 5 5"/></svg><span>Hyperlands</span></a>
+  <button class="pill lang" type="button" data-lang-toggle title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg><span class="t-zh" lang="zh-CN">中文</span><span class="t-en" lang="en">EN</span></button>
+</header>
+
+<main class="wrap">
+  <h1 class="title"><span class="t-zh">成员</span><span class="t-en" lang="en">Members</span></h1>
+  <svg class="fleuron" viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#F7C9D6"><path id="petal" d="M0-1.2C-2.9-2.6-3.9-6.6-2.2-9.8L0-8.2 2.2-9.8C3.9-6.6 2.9-2.6 0-1.2Z"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></g><circle r="1.6" fill="#E893AD"/></svg>
+  <!-- 加一位成员就复制一张 <a class="member">：文件夹名（GitHub 名小写）、头像、GitHub 原名；介绍可选，写在 <b> 后面的 <span> 里（中英各一句用 t-zh / t-en 两个 span 包） -->
+  <ul class="members" role="list">
+    <li><a class="member" href="0x7fffff/"><img src="0x7fffff/avatar.webp" width="256" height="256" alt=""><b>0x7fffff</b></a></li>
+    <li><a class="member" href="awa108/"><img src="awa108/avatar.webp" width="256" height="256" alt=""><b>awa108</b></a></li>
+    <li><a class="member" href="loserkugua/"><img src="loserkugua/avatar.webp" width="256" height="256" alt=""><b>LoserKugua</b></a></li>
+    <li><a class="member" href="mydosu/"><img src="mydosu/avatar.webp" width="256" height="256" alt=""><b>mydosu</b></a></li>
+  </ul>
+</main>
+
+<script src="../js/members.js" defer></script>
+</body>
+</html>

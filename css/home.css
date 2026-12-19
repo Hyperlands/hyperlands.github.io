@@ -209,6 +209,7 @@ html:not(.js) .shafts { display: none; }  /* 静态拼图不要光束 */
 /* 点进项目：字往上淡出，幕布换成启动器站的暮色深底，到了那边内容从下面升上来 */
 .is-leaving .hero, .is-leaving .top { animation: h-leave 480ms cubic-bezier(.5, 0, .75, 0) forwards; }
 .is-leaving .curtain { background: #10121A; animation: h-dim 480ms ease-in forwards; }
+html.is-soft .curtain { background: #FFF7FA; }  /* 进成员目录不走深色：幕布是开场那层樱花白 */
 @view-transition { navigation: auto; }
 
 /* ================= 项目多了怎么排（方案，现在不做） =================
