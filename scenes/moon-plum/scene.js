@@ -112,6 +112,10 @@ void main(){
     float hz=exp(-max(y,0.)*5.5),fg=smoothstep(.24,.80,f)*w*(.56+.34*hz)+hz*.05;
     m=mix(m,mix(vec3(.105,.170,.255),vec3(.225,.315,.425),hz*.10+.30*f)*mix(.80,1.10,M.x),clamp(fg,0.,.8));
     m=mix(m,vec3(.030,.062,.115),smoothstep(.90,1.12,y));                                               // 图底再往下，融进墨蓝
+    if(uSk.z<.5){                                                                                         // 横屏最远那道山：不许比背后的天亮，上沿略暗，山脚化进雾里
+      vec3 far=bare(min(p.y/uSk.y,1.))*(1.-.16*smoothstep(.25,.75,abs(s.x/uR.x-.5)*1.3))*mix(.86,1.,smoothstep(.0,.8,w));
+      m=mix(m,far*min(dot(m,vec3(.3,.59,.11))/dot(far,vec3(.3,.59,.11)),1.),smoothstep(.20,.11,y));
+    }
     m=cap(m,mix(.150,.098,smoothstep(0.,.35,T)),1.);                                                     // 往下滚时整片雪地一起收暗，字落在哪儿都看得清
     c=mix(c,m,cov);
   }
