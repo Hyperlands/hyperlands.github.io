@@ -117,21 +117,19 @@ void main(){
   float dt=noise(vec2(p.x/(26.*u)+uSt.x*.5,uSt.x*.35)).x+.5*noise(vec2(p.x/(9.*u)-uSt.x*.8,uSt.x*.6)).y-.75;
   yl+=dt*.9*u;float d=(p.y-yl)/sqrt(1.+sl*sl);                                          // d：离水线多远，上负下正
   vec4 lv=noise(vec2(p.x/(150.*u)-uSt.x*.12,uSt.x*.09));float px=1./uR.z,wd=max(u*(.75+.65*lv.z),px*.8);   // 水线这一段的半宽；再细也不小于一个多像素点，高分屏和手机上不断线
-  vec3 lc=mix(vec3(.56,.77,.83),vec3(.94,.985,1.),smoothstep(.25,.75,noise(vec2(p.x/(70.*u)+uSt.x*.25,uSt.x*.2)).w));   // 水线自己的颜色，左右明暗不一
-  vec3 c;
-  if(d<0.){
+  float lw=smoothstep(.2,.8,noise(vec2(p.x/(70.*u)+uSt.x*.25,uSt.x*.2)).w);                // 沿着水线有浓有淡
+  vec3 c=vec3(0),b=c,lc=mix(vec3(.60,.80,.86),vec3(.96,.99,1.),lw);
+  if(d<px){
     vec2 q=p;
     // 刚出水：镜头上一层水往下淌，画面跟着化开又收拢
     if(uSt.w>.003){vec2 f=noise(vec2(p.x/(120.*u),p.y/(420.*u)-uSt.x*.8)).xy-.5+(noise(vec2(p.x/(48.*u),p.y/(210.*u)-uSt.x*1.3)).zw-.5)*.35;
       float hz=p.y-uL.x;q+=f*vec2(34.,46.)*u*uSt.w*smoothstep(-uR.y*.16,0.,d)*(hz>0.?smoothstep(0.,uR.y*.05,hz):smoothstep(uR.y*.05,uR.y*.13,-hz));}   // 只扭水线上方正在流走的一小片，海平线和陆地始终是直的
     if(q.y<uL.x){c=sky(q);vec4 l=land(q,-1.);c=mix(c,l.rgb,l.a);}else c=sea(q,yl);
-    c=mix(c,lc,.30*exp(d/(u*3.2)));                                                      // 往水线渐渐亮起来
-    c=mix(c,lc,exp(-pow(d/wd,2.)));
-  }else{
-    c=under(p,yl);
-    c+=vec3(.16,.36,.36)*exp(-d/(u*7.))*(.35+.5*lv.w);                                   // 光从水线折进水里，往下慢慢收
-    c=mix(c,lc,exp(-pow(d/(wd*1.25),2.)));
+    c=mix(c,lc,.13*exp(min(d,0.)/(u*2.6)));                                              // 往水线微微亮起来
   }
+  if(d>-px)b=under(p,yl)+vec3(.16,.36,.36)*exp(-max(d,0.)/(u*6.))*(.16+.26*lv.w);        // 光从水线折进水里，往下慢慢收
+  c=mix(c,b,smoothstep(-px,px,d));                                                       // 水上水下在一个多像素里接上：水线是透的，接缝会露出来
+  c=mix(c,lc,mix(.35,.70,lw)*exp(-pow(d/(d<0.?wd:wd*1.25),2.)));                         // 水线：薄薄一层水，透得出后面
   float dn=smoothstep(.56,1.,p.y/uR.y);c=mix(c,vec3(.008,.115,.235),dn*uGl.w*(1.-uSt.y));
   c=calm(clamp(c,0.,1.),p);
   o=vec4(dither(c,gl_FragCoord.xy,fract(uSt.x)),1.);
@@ -218,12 +216,12 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;vec2 p=a.xy+
       if (b.y < -40 || b.h > 26) { bub.splice(i, 1); continue; }
       push(b.x, b.y, b.r * wob, b.r * flat / wob, 1, Math.min(1, b.h * 3) * .85, b.p, 0);
     }
-    for (i = ring.length - 1; i >= 0; i--) { b = ring[i]; b.t += dt / .55; if (b.t >= 1) { ring.splice(i, 1); continue; } push(b.x, lineAt(b.x), b.r * 3.4, b.r * 1.05, 2, .7, 0, b.t); }
+    for (i = ring.length - 1; i >= 0; i--) { b = ring[i]; b.t += dt / .55; if (b.t >= 1) { ring.splice(i, 1); continue; } push(b.x, lineAt(b.x), b.r * 3.4, b.r * 1.05, 2, .55, 0, b.t); }
     hang.forEach(function (h) {
       h.t += dt; h.x += h.v * dt; if (h.t > h.l) { h.t = 0; h.l = rnd(5, 11); h.x = rnd(.02, .98); h.s = rnd(2.2, 6); h.v = rnd(-.005, .005); }
       var x = h.x * W, a = Math.min(1, h.t * 2.5, (h.l - h.t) * 4), e = 1 + .05 * Math.sin(t * 3 + h.l * 9);
-      push(x, lineAt(x) + .5 * s, h.s * s * 1.25 * e, h.s * s * .66 / e, 3, a * .9, 0, 0);
-      if (h.s > 4) push(x + h.s * s * 2.1, lineAt(x + h.s * s * 2.1) + .6 * s, h.s * s * .55, h.s * s * .36, 3, a * .8, 0, 0);
+      push(x, lineAt(x) + .5 * s, h.s * s * 1.25 * e, h.s * s * .66 / e, 3, a * .6, 0, 0);
+      if (h.s > 4) push(x + h.s * s * 2.1, lineAt(x + h.s * s * 2.1) + .6 * s, h.s * s * .55, h.s * s * .36, 3, a * .5, 0, 0);
     });
   }
 
