@@ -41,7 +41,7 @@ float veil(vec2 p,float lod){
   float h=(uQ.y-p.y)/uQ.w,e=1.+1.1*(1.-min(h,1.));vec2 a=vec2(p.x-uQ.x,p.y-uQ.y)/uR.y*vec2(1.,e),wa=a-vec2(uT.z,0.),wb=a-vec2(uT.w,0.);
   vec4 n=noise(wa*vec2(1.25,2.6)+vec2(9.,uT.x*.006));
   float d=textureLod(uCi,wa*vec2(.80,1.45)+vec2(.2,.05),lod).r*.62+textureLod(uCi,wb*vec2(.47,1.05)+vec2(.55,.42),lod).r*.55;
-  return smoothstep(0.,1.25,d-(1.00-(.40+(n.x-.5)*1.25+(n.y-.5)*.35)*.95))*smoothstep(0.,.10,h)*uVe;
+  return smoothstep(0.,1.05,d-(1.00-(.47+(n.x-.5)*1.25+(n.y-.5)*.35)*.95))*smoothstep(0.,.10,h)*uVe;
 }
 float ridge(vec2 p){vec2 u=(p-uLa.xy)/uLa.zw;if(u.y<0.||p.y>uQ.y)return p.y>uQ.y?1.:0.;return smoothstep(.03,.27,texture(uLand,clamp(u,vec2(.001),vec2(.999))).a);}
 `;
@@ -115,7 +115,7 @@ void main(){
   }
   if(p.y>uQ.y){float e=(p.y-uQ.y)/uR.y;c+=vec3(.105,.140,.150)*exp(-e/.0045)*smoothstep(0.,.0008,e)*exp(-pow((p.x/uR.x-.56)/.24,2.))*(.45+.9*noise(vec2(p.x/uR.y*7.+uT.x*.05,e*900.)).z)*mix(.2,1.,uUp);}   // 远岸脚下一线水映着天光
   c=mix(c,fog(c,p),step(-.02*uR.y,uQ.y+.12*uR.y-p.y));
-  if(p.y>uQ.y){float m=near(p,uR.y*.16);c=cap(c,.145,m*m);c=cap(c,.105,smoothstep(-.16,.10,p.y/uR.y-(1.-uT.y)));}
+  if(p.y>uQ.y){float m=near(p,uR.y*.16);c=cap(c,.175,m*m);c=cap(c,.122,smoothstep(-.16,.10,p.y/uR.y-(1.-uT.y)));}
   else{c=cap(c,.140,near(p,uR.y*.12)*step(uR.y,uR.x));if(uR.x<1000.)c=cap(c,.135,1.-smoothstep(58.,150.,p.y+uT.y*uR.y));}   // 小屏的顶栏压在银河上：整条天往上柔和收住
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(uT.x)),1.);
 }`);
@@ -167,7 +167,7 @@ void main(){
 layout(location=0) in vec4 a;layout(location=1) in vec4 b;   // a：根 x、深（屏宽、屏高），高（占深的多少），哪一片（负数是左右翻）；b：种子，明暗，种类，软硬
 uniform vec3 uR;uniform vec4 uT,uCm,uGu,uF[36];uniform float uFlip;out vec2 q,pp,lo;out vec4 k,e;   // uCm：中线 x，地平线 y，镜头走了多远，开场亮度；uGu：两阵风各自的前沿和大小
 float wind(vec2 g,float d){
-  float n=noise(vec2(g.x*2.6-(uT.x-d)*.34,g.y*9.+3.)).x,w=.05+.34*smoothstep(.36,.86,n);
+  float n=noise(vec2(g.x*2.6-(uT.x-d)*.34,g.y*9.+3.)).x,w=.04+.24*smoothstep(.36,.86,n);
   for(int i=0;i<2;i++){vec2 s=i==0?uGu.xy:uGu.zw;float u=s.x-d*.62-g.x-(noise(vec2(g.y*20.,g.x*3.)).y-.5)*.16;w+=s.y*smoothstep(0.,.16,u)*exp(-max(u,0.)*2.4);}return w;}
 void main(){
   int g=gl_VertexID/6,m=gl_VertexID%6;float up=(m==2||m==4||m==5)?1.:0.,sd=(m==1||m==2||m==4)?1.:0.,l=(float(g)+up)/float(${SEG}),z=1.-a.y*uCm.z;
@@ -175,7 +175,7 @@ void main(){
   int id=int(abs(a.w)-.5);vec4 r=uF[id*2];float ax=uF[id*2+1].x,H=a.y*a.z*uR.y*z,K=H/r.w;vec2 root=vec2(uCm.x+a.x*uR.x*z,uCm.y+a.y*uR.y*z);
   if(root.x<-H*2.5||root.x>uR.x+H*2.5||root.y-H*1.3>uR.y||(uFlip<.5?root.y<-9.:root.y+H<-9.))return;
   vec2 w=vec2(a.x+.5,a.y);float om=mix(3.1,2.1,smoothstep(.02,.16,a.y))*(.82+.4*b.x),B=0.;for(int i=0;i<8;i++){float d=.14+.30*float(i);B+=wind(w,d)*sin(om*d)*exp(-1.15*d);}B*=.30*(1.32+om*om)/om;
-  float now=wind(w,.05);B=(B*.62+.016*sin(uT.x*(1.+b.x)+b.x*40.)+.03*now*sin(uT.x*(4.6+3.*b.x)+b.x*70.))*b.w;
+  float now=wind(w,.05);B=(B*.94+.016*sin(uT.x*(1.+b.x)+b.x*40.)+.03*now*sin(uT.x*(4.6+3.*b.x)+b.x*70.))*b.w;
   float x=(sd*r.z-ax)*K*sign(a.w);vec2 p=root+vec2(x+B*pow(l,1.7)*H*1.05,H*.055-l*H*(1.-.42*B*B*l));
   if(uFlip>.5)p.y=2.*root.y-p.y;
   q=vec2(r.x+sd*r.z,r.y+(1.-l)*(r.w-1.))/uF[35].zw;pp=p;lo=vec2(sd,l);
@@ -255,7 +255,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
   var bugs = [], fled = [], lights = new Float32Array(NF * 4);
   function hatch() {
     bugs = []; var P = L.key === 'p', far = G.phone ? 20 : 40, mid = G.phone ? 9 : 17, near = P ? [[.355, .118, .95], [-.40, .115, .62], [-.31, .056, 1.15], [.27, .088, .5], [.42, .165, .9]] : [[.24, .20, .85], [.36, .26, .80], [.155, .115, .9], [-.27, .10, .9], [.31, .13, 1.1], [.43, .36, .62]];
-    function add(x, s, h, i, at) { var P = rnd(5, 9.5); bugs.push({ x: x, s: s, h: h, p: [rnd(0, 7), rnd(0, 7), rnd(0, 7), rnd(0, 7)], w: rnd(.75, 1.25), P: P, f: at ? 1 - (40 + at) / P % 1 : Math.random(), i: i, on: i < 2 ? .25 + i * .75 : i === 5 ? 3 : rnd(2.4, 6) }); }
+    function add(x, s, h, i, at) { var P = rnd(5, 9.5); bugs.push({ x: x, s: s, h: h, p: [rnd(0, 7), rnd(0, 7), rnd(0, 7), rnd(0, 7)], w: rnd(.75, 1.25), P: P, f: at ? 1 - (T0 + at) / P % 1 : Math.random(), i: i, on: i < 2 ? .25 + i * .75 : i === 5 ? 3 : rnd(1.6, 4.2) }); }
     if (P) { add(-.33, .060, .55, 0); add(.38, .098, .62, 1); } else { add(.22, .150, .55, 0); add(-.24, .090, .5, 1); }                                       // 开场先亮的两只
     near.forEach(function (n, i) { add(n[0], n[1], n[2], 5, 4.2 + i * .75); });   // 开场停下的那几秒，近处这几只先后亮着
     for (var i = 0; i < far; i++) { var side = Math.random() < (P ? .5 : .32) ? -1 : 1, c = Math.random(); add(side * (P ? .08 + .46 * Math.pow(c, .7) : .06 + .46 * Math.pow(c, .8)), rnd(.012, .034), rnd(.15, 2.0), 9); }
@@ -294,7 +294,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
   }
 
   // —— 每一帧 ——
-  var born = -1, ca = .31, cb = .12, gust = [[-9, 0, 0], [-9, 0, 0]], breath = 11, met = null, next = 0, C = {};
+  var T0 = 74, born = -1, ca = .31, cb = .12, gust = [[-9, 0, 0], [-9, 0, 0]], breath = 11, met = null, next = 0, C = {};
   function blow(m) { gust.shift(); gust.push([G.t, m]); }
   function meteor(first) {
     var P = L.key === 'p', way = first ? 0 : Math.random(), l = first ? .50 : rnd(.30, .50), a = first ? .56 : way < .5 ? rnd(.38, .85) : Math.PI - rnd(.40, .95);   // 往右下或往左下
@@ -303,7 +303,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
   }
   G.frame = function () {
     if (!set || !set.ok || set !== sets[L.key]) return;
-    var W = G.W, H = G.H, t = G.t + 40, dt = G.dt, d = L.d, v = G.v, it = opt.intro ? (born < 0 ? 0 : G.t - born) : 99, i;
+    var W = G.W, H = G.H, t = G.t + T0, dt = G.dt, d = L.d, v = G.v, it = opt.intro ? (born < 0 ? 0 : G.t - born) : 99, i;
     if (!bugs.length || L.bug !== L.key) { L.bug = L.key; hatch(); }
     var up = it > 20 ? 1 : ease((it - .7) / 3.5) * .6 + Math.max(0, Math.min(1, (it - .7) / 3.5)) * .4, page = v * .97 + G.more * .22, yH = L.yH - page * H - G.my * 3, cx = W / 2 - G.mx * 3;
     ca += dt * .0052; cb += dt * .0081;
@@ -314,7 +314,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
     var gu = gust.map(function (g) { var q = G.t - g[0]; return [-.25 + q * .62, q < 6 ? g[1] : 0]; }), big = gust[1], q = G.t - big[0], lw = L.lw, lh = lw * d.land;
     var rip = q < 4.2 ? Math.sin(Math.min(1, q / 4.2) * Math.PI) * big[1] : 0, f = 3.9 * .15 / d.near * (Math.pow(Math.min(1, v / .62), 1.35) + Math.max(0, v - .62) * 1.6 + G.more * .4), sq = 1 + .62 * ease(v) + .3 * Math.min(1, G.more), mh = Math.max(L.yH * 1.05, H * .90);
     var com = C; com.uR = [W, H, G.K]; com.uT = [t, v, ca, cb]; com.uQ = [cx + (P ? 0 : -W * .004), yH, L.S, L.yH]; com.uRo = [Math.cos(an), Math.sin(an), .85, .5]; com.uLa = [cx - lw / 2 - G.mx * 2, yH - lh, lw, lh]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH];
-    com.uUp = up; com.uVe = ease((G.t - 9) / 14); com.uGa = ga.tex; com.uCi = ci.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = G.text(); com.uCm = [cx, yH, f, .30 + .70 * up]; com.uGu = [].concat(gu[0], gu[1]);
+    com.uUp = up; com.uVe = ease((G.t - 9) / 12); com.uGa = ga.tex; com.uCi = ci.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = G.text(); com.uCm = [cx, yH, f, .30 + .70 * up]; com.uGu = [].concat(gu[0], gu[1]);
     com.uF = frames; com.uI = pl.tex; com.uFl = lights; com.uSt = [Math.max(.52, Math.min(.86, .40 + (P ? W : W * .55) / 3400)), W * 1.24 / ms, 1, W < 480 ? 262 : W < 1000 ? 330 : 400];
     swarm(t, it, v, com); water.step(t);
     // 流星飞到哪了
@@ -328,7 +328,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
     function grass(from, to, flip) { if (to <= from) return; plants.use(com); plants.use({ uFlip: flip, uDim: 1 }); slots(set.vao, set.buf, from); gl.drawArraysInstanced(gl.TRIANGLES, 0, SEG * 6, to - from); }
     function dots(from, to) { if (to <= from) return; gl.blendFunc(gl.ONE, gl.ONE); glow.use(com); slots(vao, vbo, from); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, to - from); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
     bank.bind(); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (v < .97) grass(0, set.n, 1); gl.disable(gl.BLEND); bank.mips();
-    G.screen(); main.use(com); main.use({ uMir: mir.tex[0], uMiS: mir.tex[1], uBk: bank.tex[0], uW0: water.tex[0], uSq: sq, uLk: [cx, L.F, f * L.F / H, .42], uLs: [water.size[0], water.size[1], gu[1][0], rip * 1.15], uMirR: [W / 2 - W * .62, W * 1.24, mh * sq, yH] }); G.fill();
+    G.screen(); main.use(com); main.use({ uMir: mir.tex[0], uMiS: mir.tex[1], uBk: bank.tex[0], uW0: water.tex[0], uSq: sq, uLk: [cx, L.F, f * L.F / H, .42], uLs: [water.size[0], water.size[1], gu[1][0], rip * 1.7], uMirR: [W / 2 - W * .62, W * 1.24, mh * sq, yH] }); G.fill();
     if (yH > -20) { com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; lightsky(0, set.stars); }
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, n * 8); gl.enable(gl.BLEND);
     dots(0, com.mirror);
@@ -342,7 +342,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
     start: function () { if (born < 0) born = G.t; G.start(); }, stop: G.stop, destroy: G.destroy, view: G,
     gust: function () {   // 换项目时一阵风过湖面：倒影碎开再合拢，草弯下去弹回来，草丛里惊起一小群萤火虫
       blow(1); breath = Math.max(breath, 9); var P = L.key === 'p';
-      for (var i = 0; i < (G.phone ? 8 : 14); i++) { var side = Math.random() < .42 ? -1 : 1, x = side * (P ? rnd(.26, .46) : rnd(.15, .42)); fled.push({ x: x, s: P ? (side < 0 ? rnd(.030, .066) : rnd(.040, .115)) : side < 0 ? rnd(.05, .10) : rnd(.06, .20), vx: rnd(.01, .07), vh: rnd(.5, 1.5), t: G.t + 40 + (x + .5 + .25) / .62 + rnd(0, .7), l: rnd(3.4, 5.6), q: rnd(0, 6) }); }
+      for (var i = 0; i < (G.phone ? 8 : 14); i++) { var side = Math.random() < .42 ? -1 : 1, x = side * (P ? rnd(.26, .46) : rnd(.15, .42)); fled.push({ x: x, s: P ? (side < 0 ? rnd(.030, .066) : rnd(.040, .115)) : side < 0 ? rnd(.05, .10) : rnd(.06, .20), vx: rnd(.01, .07), vh: rnd(.5, 1.5), t: G.t + T0 + (x + .5 + .25) / .62 + rnd(0, .7), l: rnd(3.4, 5.6), q: rnd(0, 6) }); }
     }
   };
 };
