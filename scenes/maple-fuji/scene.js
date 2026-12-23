@@ -8,7 +8,7 @@ homeScenes['maple-fuji'].mount = function (box, opt) {
   var gl = G.gl, X = SceneGL.glsl;
   // 图集里每一片：左、上、宽、高、挂在哪一点（sprays.avif 的像素，由 leaves.py 打印）。0～5 垂下的小枝，6～9 成片的大枝
   var FR = [[14,1067,203,368,105],[231,1067,428,367,218.2],[673,1067,356,360,251.9],[1043,1067,337,326,113.6],[1685,1067,287,316,139.4],[1394,1067,277,322,153.2],[957,14,917,519,693.5],[14,14,929,529,628.7],[909,557,931,490,241.8],[14,557,881,496,599.9]], ATLAS = [2048, 1456];
-  var CH = 0.3906;   // 云的长卷：高是宽的几倍
+  var CH = 0.5547;   // 云的长卷：高是宽的几倍
   var LF = [[188,412,153,175],[14,412,160,178],[735,215,165,180],[14,215,162,183],[570,14,167,184],[190,215,174,182],[382,14,174,186],[14,14,166,187],[378,215,163,182],[555,215,166,182],[751,14,172,184],[194,14,174,187]], LATLAS = [1024, 608];
   // 枫枝怎么挂，单位是概念图的像素（竖 1440 宽、横 1920 宽，画面顶是 0）：哪一片（负数左右翻）、挂点 x y、画多宽、转几度、第几层（0 后排暗，1 正中，2 前排小枝，3 贴着镜头虚的）、明暗
   // fly：打开时云飘到哪了（屏宽）；tip：落叶从哪些枝头松开；first：开场最后落到水上的那片 [从哪 x y，落到 x y]；still：一开始就浮着的 [x, y]
@@ -28,16 +28,16 @@ homeScenes['maple-fuji'].mount = function (box, opt) {
       tip: [[1110, 290], [980, 250], [1370, 420], [1540, 450], [1720, 400], [1850, 320], [880, 200]], first: [1370, 420, 1180, 850],
       still: [[250, 1012], [470, 1000], [505, 1024], [596, 1000], [690, 1056], [952, 1054], [1382, 958], [1420, 970], [1446, 950], [1452, 996], [1488, 988], [1552, 1000], [1706, 1034], [1630, 906], [1806, 944], [1180, 1010]] }
   };
-  // 天色：离地平线多高（第一列，地平线 0、竖屏画面顶 1）处左边、右边各是什么颜色，照概念图取样
-  var SKY = [[0, 232, 172, 146, 255, 220, 158], [.06, 224, 168, 152, 255, 228, 180], [.14, 198, 168, 174, 254, 234, 208], [.2, 172, 160, 184, 252, 228, 216], [.3, 130, 142, 188, 232, 208, 220], [.4, 107, 130, 184, 204, 182, 212], [.5, 94, 120, 180, 178, 163, 203], [.6, 82, 110, 173, 152, 144, 192], [.75, 68, 97, 160, 120, 124, 180], [.9, 58, 84, 147, 97, 112, 170], [1.05, 50, 74, 136, 82, 100, 160]];
+  // 天色：离地平线多高（第一列，地平线 0、竖屏画面顶 1）处的颜色，照概念图取样：竖屏的左边、右边，横屏的左边（自己就深、偏紫，字落在那儿）、右边
+  var SKY = [[0, 232, 172, 146, 255, 220, 158, 200, 128, 156, 255, 220, 158], [0.06, 224, 168, 152, 255, 228, 180, 184, 118, 158, 255, 228, 180], [0.14, 198, 168, 174, 254, 234, 208, 150, 104, 160, 254, 234, 208], [0.2, 172, 160, 184, 252, 228, 216, 124, 92, 154, 252, 228, 216], [0.3, 130, 142, 188, 232, 208, 220, 94, 80, 144, 232, 208, 220], [0.4, 107, 130, 184, 204, 182, 212, 76, 72, 136, 204, 182, 212], [0.5, 94, 120, 180, 178, 163, 203, 64, 67, 130, 178, 163, 203], [0.6, 82, 110, 173, 152, 144, 192, 56, 63, 125, 152, 144, 192], [0.75, 68, 97, 160, 120, 124, 180, 49, 59, 119, 120, 124, 180], [0.9, 58, 84, 147, 97, 112, 170, 44, 54, 112, 97, 112, 170], [1.05, 50, 74, 136, 82, 100, 160, 40, 50, 105, 82, 100, 160]];
   var skyT = (function () {   // 插成一条平滑的半精度贴图：没有色带，也没有折线的亮痕
-    var N = 128, d = new Float32Array(N * 2 * 4), lin = function (v) { return v / 255; };
-    for (var i = 0; i < N; i++) for (var s = 0; s < 2; s++) for (var c = 0; c < 3; c++) {
+    var N = 128, d = new Float32Array(N * 4 * 4), lin = function (v) { return v / 255; };
+    for (var i = 0; i < N; i++) for (var s = 0; s < 4; s++) for (var c = 0; c < 3; c++) {
       var h = i / (N - 1) * 1.05, j = 0; while (j < SKY.length - 2 && h > SKY[j + 1][0]) j++;
       var P = function (k) { return SKY[Math.max(0, Math.min(SKY.length - 1, k))]; }, k = 1 + s * 3 + c, a = P(j), b = P(j + 1), z = P(j - 1), y = P(j + 2), w = b[0] - a[0], u = Math.min(1, (h - a[0]) / w), m0 = (b[k] - z[k]) / (b[0] - z[0]) * w, m1 = (y[k] - a[k]) / (y[0] - a[0]) * w;
-      d[(i * 2 + s) * 4 + c] = lin((2 * u * u * u - 3 * u * u + 1) * a[k] + (u * u * u - 2 * u * u + u) * m0 + (3 * u * u - 2 * u * u * u) * b[k] + (u * u * u - u * u) * m1);
+      d[(i * 4 + s) * 4 + c] = lin((2 * u * u * u - 3 * u * u + 1) * a[k] + (u * u * u - 2 * u * u + u) * m0 + (3 * u * u - 2 * u * u * u) * b[k] + (u * u * u - u * u) * m1);
     }
-    var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 2, N, 0, gl.RGBA, gl.FLOAT, d);
+    var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 4, N, 0, gl.RGBA, gl.FLOAT, d);
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); }); return t;
   })();
 
@@ -57,27 +57,32 @@ float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
   var WORLD = VIEW + `
 // 天：没有云的底色。开场从深紫蓝亮起来，光从山后右侧漫开
 vec3 dome(float h,float x){
-  float xx=smoothstep(-.08,1.08,x+(noise(vec2(uT.x*.012,h*1.3)).x-.5)*.16);vec3 c=textureLod(uSk,vec2(.25+.5*xx,(clamp(h,0.,1.05)/1.05*127.+.5)/128.),0.).rgb;
-  c*=mix(vec3(1),mix(vec3(.655,.570,.720),vec3(1),smoothstep(-.12,.80,x)),uQ.w);                                         // 横屏：左边的天自己就深，字落在那儿
+  float xx=smoothstep(-.08,1.08,x+(noise(vec2(uT.x*.012,h*1.3)).x-.5)*.16);vec3 c=textureLod(uSk,vec2(mix(.125+.25*xx,.625+.25*pow(xx,mix(1.35,1.,h)),uQ.w),(clamp(h,0.,1.05)/1.05*127.+.5)/128.),0.).rgb;
+
   c*=mix(vec3(.96,.965,1.05),vec3(1.05,.985,.93),clamp(uMood.x+(x-.5)*.35-(h-.4)*.35,0.,1.));
+  if(uQ.w>.5)c+=vec3(.045,-.030,.030)*sin(3.1416*xx)*smoothstep(.75,.1,h);                                                // 紫和奶黄之间过一道玫瑰，不经过灰
   float d=uT.w;if(d<1.){vec3 n=mix(vec3(.115,.100,.215),vec3(.052,.058,.150),smoothstep(0.,.8,h));float r=length(vec2((x-.80)*.95,h*1.15));
     c=mix(n,c,smoothstep(0.,1.,d*2.45-r*1.25-.20));}
   return c;
 }
 // 霞云：一条头尾相接的长卷往右飘，被慢慢变的涡揉着换形；哪里浓、哪里散另由一张大噪声定
 vec4 cloud(vec2 p,float lod){
-  float h=uQ.y-p.y,H=h/uQ.z,x=p.x/uR.x;vec2 a=vec2(p.x-uQ.x,h)/uQ.z,w=(noise(a*3.1+vec2(-uT.x*.020,uT.x*.012)).xy-.5)*.085+(noise(a*8.3+vec2(uT.x*.03,-uT.x*.022)+5.).zw-.5)*.028+(noise(a*24.+vec2(-uT.x*.05,uT.x*.04)).xy-.5)*.007;
+  float h=uQ.y-p.y,H=h/uQ.z,x=p.x/uR.x;vec2 a=vec2(p.x-uQ.x,h)/uQ.z,w=(noise(a*3.1+vec2(-uT.x*.020,uT.x*.012)).xy-.5)*.060+(noise(a*8.3+vec2(uT.x*.03,-uT.x*.022)+5.).zw-.5)*.016+(noise(a*24.+vec2(-uT.x*.05,uT.x*.04)).xy-.5)*.0045;
   vec2 u=vec2((p.x-uQ.x)/uCl.x-uT.z*uR.x/uCl.x+w.x*uQ.z/uCl.x,1.-(h-uCl.z)/uCl.y+w.y*uQ.z/uCl.y*.6);if(u.y>.995||u.y<.005)return vec4(0);
-  vec3 t=textureLod(uCd,u,lod).rgb;float m=max(t.r,max(t.g,t.b)),g=noise(vec2(x*uR.x/uR.y*2.6-uT.z*2.2,H*3.4+uT.x*.007)+3.).x;
-  float th=mix(.40,.0,smoothstep(.22,.62,g)),al=smoothstep(th,th+.80,m+(noise(a*46.+vec2(-uT.x*.06,uT.x*.05)).z-.5)*.14*smoothstep(.75,.2,m))*smoothstep(.10,.20,H)*smoothstep(.995,.95,u.y)*smoothstep(.005,.05,u.y);
+  // 透明度从薄边往里收、往外长：g 小的地方云散掉，大的地方完整
+  vec4 t=textureLod(uCd,u,lod);float b=t.g,g=noise(vec2(x*uR.x/uR.y*2.6-uT.z*2.2,H*3.4+uT.x*.007)+3.).x;
+  float th=mix(.80-.25*uQ.w,-.20,smoothstep(.24-.12*uQ.w,.66-.12*uQ.w,g)),al=t.a*smoothstep(th,th+.34,b*.60+t.a*.30+.05+(noise(a*11.+vec2(-uT.x*.03,uT.x*.02)+4.).y-.5)*.26+(noise(a*37.+vec2(-uT.x*.06,uT.x*.05)).z-.5)*.13)*smoothstep(.10,.22,H)*smoothstep(.995,.95,u.y)*smoothstep(.005,.05,u.y);
   al*=1.-.93*exp(-pow((p.x-uQ.x)/uR.x/.17,2.)*mix(1.,2.2,uQ.w)-pow((h-uCl.w*1.02)/uCl.w/.42,2.));                        // 山顶前面让开
-  return vec4(m,clamp((t.r-t.b)/max(m,.08)*3.2,0.,1.),0.,al*mix(.55,1.,m));
+  // 云图三个通道是明暗、厚薄、朝右下（太阳那边）少挡了多少，见 cloud.py
+  return vec4(clamp((t.r-.38)/.46+(t.b-.5)*.55,0.,1.),b,0.,al);
 }
 vec3 sky(vec2 p,float lod){
   float h=(uQ.y-p.y)/uQ.z,x=p.x/uR.x;vec3 c=dome(h,x);vec4 k=cloud(p,lod);
-  // 云底映着地平线那边的霞光，是玫瑰色；背光的上半和左边的退成淡紫
-  float ro=clamp(k.g*.75+(x-.5)*.55+(uMood.y-.5)*.45-(h-.45)*.35-uQ.w*.45*smoothstep(.62,.1,x),0.,1.);vec3 q=mix(vec3(.60,.545,.735),vec3(.965,.690,.680),ro)*mix(.80,1.06,smoothstep(.25,.95,k.r));q=mix(q,q*dome(h*.6,x+.1)*1.25,.30)*mix(1.,.88,uQ.w*smoothstep(.80,.0,x));
-  if(uT.w<1.){float r=length(vec2((x-.80)*.95,h*1.15)),e=smoothstep(0.,1.,uT.w*2.45-r*1.05-.18);q=mix(lum(q)*vec3(.20,.18,.36),q,e);}return mix(c,q,clamp(k.a*1.10,0.,.90));
+  // 背光的厚处是淡紫灰，往亮处先到玫瑰，最亮的朝光面带一点淡金；霞光弱下去时金色先退
+  float s=k.r,go=clamp(.62+(x-.5)*.75-(h-.42)*.55+(uMood.y-.62)*.7,0.,1.);
+  vec3 q=mix(vec3(.560,.510,.675),vec3(.865,.640,.710),smoothstep(0.,.55,s));q=mix(q,mix(vec3(.945,.755,.800),vec3(1.0,.835,.735),go),smoothstep(.42,1.,s));
+  if(uQ.w>.5){float lf=smoothstep(.82,.38,x);q=mix(q,mix(vec3(.430,.395,.740),mix(vec3(.700,.545,.900),vec3(.905,.665,.930),smoothstep(.40,.95,s)),smoothstep(.05,.55,s)),lf);float lc=lum(c);q*=mix(max(1.,lc*mix(.82,1.10,s)/lum(q)),(lc+mix(-.005,.235,s*(.45+.55*s))*mix(1.,.70,smoothstep(.32,.44,lc)))/lum(q),lf);}                                      // 横屏左边：玫瑰紫，明暗都在「比背后的天亮一点」到封顶之间，起伏才不会被压平
+  if(uT.w<1.){float r=length(vec2((x-.80)*.95,h*1.15)),e=smoothstep(0.,1.,uT.w*2.45-r*1.05-.18);q=mix(lum(q)*vec3(.20,.18,.36),q,e);}return mix(c,q,clamp(k.a*mix(.96,.84,uQ.w*smoothstep(.70,.22,x)),0.,.95));
 }
 float puff(vec2 q,float s){return fbm(q*vec2(1.,2.6)+vec2(-uT.x*s,uT.x*s*.12))*.62+fbm(q*vec2(2.3,5.2)+vec2(-uT.x*s*1.7,-uT.x*s*.2)+5.)*.38;}
 vec3 world(vec2 p){
@@ -88,7 +93,7 @@ vec3 world(vec2 p){
   // 雪上的光：右坡的暖光一片亮一片淡，跟着飘过的云；左坡映着天光，也慢慢换颜色
   float sh=noise(vec2(x*3.2-uT.z*3.,up*1.2+uT.x*.013)).y,warm=clamp((m.r-m.b)*2.6,0.,1.)*smoothstep(.36,.55,up);
   m=mix(m,g*vec3(1.02,.94,1.06),warm*(1.-uMood.z)*.75);m*=1.+warm*(uMood.z*.42*smoothstep(.25,.65,sh));
-  m*=mix(vec3(1),mix(vec3(.90,.94,1.10),vec3(1.14,1.00,.98),clamp(uMood.x*.7+sh*.5,0.,1.))*1.10,snow);
+  m*=mix(vec3(1),mix(vec3(.90,.94,1.10),vec3(1.14,1.00,.98),clamp(uMood.x*.7+sh*.5,0.,1.))*(1.10+.20*uQ.w*(1.-warm)),snow);
   vec3 hz=dome(.10,x);m=mix(m,hz*vec3(.62,.60,.82),dep*(.10+.20*smoothstep(.45,.0,up)));                                  // 远山隔着空气
   m*=mix(vec3(1),vec3(.60,.62,.80),uQ.w*(1.-dep)*smoothstep(.62,-.02,x)*.8);
   if(D<1.){float a=smoothstep(0.,1.,D*3.6-.12-(1.-clamp(up,0.,1.))*1.9+(x-.5)*.6);vec3 n=g*vec3(.30,.30,.58)+vec3(.018,.018,.050);m=mix(n,m*(1.+.45*snow*(1.-D)),a);}      // 开场：雪顶先亮，再往下亮开
@@ -140,7 +145,7 @@ void main(){
   if(p.y>uQ.y-.10*uR.y&&p.y<uQ.y+.06*uR.y)c=fog(c,p);
   if(p.y<uQ.y)c*=1.-.42*smoothstep(.0065,.0005,(uQ.y-p.y)/uR.y);                                                                          // 林脚贴着水的一线暗下来
   if(p.y>uQ.y){float m=near(p,vec2(uR.x*.5,uR.y*.10));c=cap(c,.150,m*m);c=cap(c,.105,smoothstep(-.10,.16,p.y/uR.y-(1.-uGd.z)));}
-  else if(uQ.w>.5){c=cap(c,.135,1.-smoothstep(50.,190.,p.y+uGd.z*uR.y));float q=smoothstep(.76,.30,p.x/uR.x);c=cap(c,.124,q*(1.-smoothstep(.0,.30,p.y/uR.y+uGd.z-.36)));}                    // 横屏：左半边的天横着收住
+  else if(uQ.w>.5){c=cap(c,.135,1.-smoothstep(50.,190.,p.y+uGd.z*uR.y));float q=smoothstep(.62,.36,p.x/uR.x);c=cap(c,.196,q*(1.-smoothstep(.0,.16,p.y/uR.y+uGd.z-.38)));}                    // 横屏：左半边的天横着收住
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(uT.x)),1.);
 }`);
 
@@ -206,7 +211,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   [0, 1, 2, 3].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
 
   // —— 图：只下当前这套 ——
-  var sp = G.image('scenes/maple-fuji/sprays.avif', { alpha: true, mip: true, aniso: true }), lv = G.image('scenes/maple-fuji/leaves.avif', { alpha: true, mip: true }), cd = G.image('scenes/maple-fuji/cloud.avif', { mip: true, repeat: true });
+  var sp = G.image('scenes/maple-fuji/sprays.avif', { alpha: true, mip: true, aniso: true }), lv = G.image('scenes/maple-fuji/leaves.avif', { alpha: true, mip: true }), cd = G.image('scenes/maple-fuji/cloud.avif', { alpha: true, mip: true, repeat: true });
   var both = Promise.all([sp.ready, lv.ready, cd.ready]), sets = {}, frames = new Float32Array((NF + 1) * 4), axes = new Float32Array(NF * 2), lframes = new Float32Array(13 * 4);
   FR.forEach(function (f, i) { frames.set(f.slice(0, 4), i * 4); axes[i * 2] = f[4]; }); frames.set(ATLAS, NF * 4); LF.forEach(function (f, i) { lframes.set(f.slice(0, 4), i * 4); }); lframes.set(LATLAS, 48);
   function load(k) {
@@ -311,8 +316,8 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     breath -= dt; if (breath < 0) { breath = rnd(12, 20); blow(rnd(.30, .55)); }
     var gu = gust.map(function (g) { var q = G.t - g[0]; return [-.25 + q * .62, q < 7 ? g[1] : 0]; }), big = gust[1], q = G.t - big[0], rp = q < 4.2 ? Math.sin(Math.min(1, q / 4.2) * Math.PI) * big[1] : 0;
     leaves(t, dt, page, yH, rp);
-    var mh = Math.max(L.yH * 1.02, H * .94), sq = 1 + .60 * ease(v) + .3 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.35, L.yH * 1.75) : Math.max(W * 1.04, L.yH * 2.2);
-    com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [cx, yH, L.Q, P ? 0 : 1]; com.uLa = [cx - L.lw / 2 - G.mx * 2, yH - lh, L.lw, lh]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uCl = [cw, cw * CH, P ? L.yH * .15 : 0, lh * .97];
+    var mh = Math.max(L.yH * 1.02, H * .94), sq = 1 + .60 * ease(v) + .3 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.22, L.yH * 1.26) : Math.max(W * 1.04, L.yH * 2.2);
+    com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [cx, yH, L.Q, P ? 0 : 1]; com.uLa = [cx - L.lw / 2 - G.mx * 2, yH - lh, L.lw, lh]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uCl = [cw, cw * CH * (P ? .84 : .58), P ? L.yH * .17 : 0, lh * .97];
     com.uMood = [.66 + .34 * Math.sin((t - T0 - 7) * .043 + 1.0), .62 + .38 * Math.cos((t - T0 - 8) * .061), .62 + .38 * Math.cos((t - T0 - 8) * .083)];
     com.uSk = skyT; com.uCd = cd.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = bx; com.uGu = [].concat(gu[0], gu[1]); com.uCm = [L.ux, L.uy, page * H * 1.06 + G.my * 5, cx - G.mx * 5]; com.uF = frames; com.uAx = axes; com.uI = sp.tex; com.uTp = [P ? .50 : .33, W < 761 ? 104 : P ? 150 : 175, page * H, 0];
     water.step(t);
