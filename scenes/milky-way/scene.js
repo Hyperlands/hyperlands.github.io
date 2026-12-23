@@ -101,7 +101,7 @@ void main(){
   else{
     vec2 wv;float dy=max(p.y-uQ.y,.3),el=dy/uR.y;c=lake(p,vec2(0),wv);
     // 水里的星：单独一张，拉成竖着的一小段，被水纹扯碎；挨着字的地方收掉，免得看成标点
-    vec2 k=vec2((p.x-uLk.x)/uLk.y,1.);vec3 v=normalize(vec3(k.x,-dy/uLk.y,1.)),n=normalize(vec3(-wv.x*.42,1.,-wv.y*.42)),r=reflect(v,n);r.y=abs(r.y);
+    vec2 k=vec2((p.x-uLk.x)/uLk.y,1.);vec3 v=normalize(vec3(k.x,-dy/uLk.y,1.)),n=normalize(vec3(-wv.x*mix(.42,.24,uT.y),1.,-wv.y*.42)),r=reflect(v,n);r.y=abs(r.y);
     vec2 q=vec2(uLk.x+uLk.y*r.x/max(r.z,.2),uLk.y*r.y/max(r.z,.2)),st=vec2(0.,uMirR.z/float(textureSize(uMiS,0).y)*2.0);
     vec3 s=star(q,.6)*.40+(star(q+st,.8)+star(q-st,.8))*.24+(star(q+st*2.2,1.2)+star(q-st*2.2,1.2))*.12;
     float t2=smoothstep(.0,.55,uT.y),hu=near(p,uR.y*.05),sp=p.y/uR.y-(1.-uT.y);
@@ -255,11 +255,11 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
   var bugs = [], fled = [], lights = new Float32Array(NF * 4);
   function hatch() {
     bugs = []; var P = L.key === 'p', far = G.phone ? 20 : 40, mid = G.phone ? 9 : 17, near = P ? [[.355, .118, .95], [-.40, .115, .62], [-.31, .056, 1.15], [.27, .088, .5], [.42, .165, .9]] : [[.24, .20, .85], [.36, .26, .80], [.155, .115, .9], [-.27, .10, .9], [.31, .13, 1.1], [.43, .36, .62]];
-    function add(x, s, h, i, at) { var P = rnd(5, 9.5); bugs.push({ x: x, s: s, h: h, p: [rnd(0, 7), rnd(0, 7), rnd(0, 7), rnd(0, 7)], w: rnd(.75, 1.25), P: P, f: at ? 1 - (T0 + at) / P % 1 : Math.random(), i: i, on: i < 2 ? .25 + i * .75 : i === 5 ? 3 : rnd(1.6, 4.2) }); }
+    function add(x, s, h, i, at) { var P = rnd(5, 9.5); bugs.push({ x: x, s: s, h: h, p: [rnd(0, 7), rnd(0, 7), rnd(0, 7), rnd(0, 7)], w: rnd(.75, 1.25), P: P, f: at ? 1 - (T0 + at) / P % 1 : Math.random(), i: i, on: i < 2 ? .25 + i * .75 : i === 5 ? 2.6 + rnd(0, 1.8) : rnd(1.6, 4.2) }); }
     if (P) { add(-.33, .060, .55, 0); add(.38, .098, .62, 1); } else { add(.22, .150, .55, 0); add(-.24, .090, .5, 1); }                                       // 开场先亮的两只
     near.forEach(function (n, i) { add(n[0], n[1], n[2], 5, 4.2 + i * .75); });   // 开场停下的那几秒，近处这几只先后亮着
-    for (var i = 0; i < far; i++) { var side = Math.random() < (P ? .5 : .32) ? -1 : 1, c = Math.random(); add(side * (P ? .08 + .46 * Math.pow(c, .7) : .06 + .46 * Math.pow(c, .8)), rnd(.012, .034), rnd(.15, 2.0), 9); }
-    for (i = 0; i < mid; i++) { side = Math.random() < (P ? .45 : .30) ? -1 : 1; add(side * (P ? rnd(.20, .50) : rnd(.13, .50)), P ? rnd(.036, .095) : rnd(.045, .20), rnd(.35, 1.25), 9); }
+    for (var i = 0; i < far; i++) { var side = Math.random() < (P ? .5 : .32) ? -1 : 1, c = Math.random(); add(side * (P ? .08 + .46 * Math.pow(c, .7) : .06 + .46 * Math.pow(c, .8)), rnd(.012, .034), rnd(.15, 2.0), 9, i % 5 < 2 ? rnd(3.2, 6.4) : 0); }
+    for (i = 0; i < mid; i++) { side = Math.random() < (P ? .45 : .30) ? -1 : 1; add(side * (P ? rnd(.20, .50) : rnd(.13, .50)), P ? rnd(.036, .095) : rnd(.045, .20), rnd(.35, 1.25), 9, i % 5 < 2 ? rnd(3.4, 6.2) : 0); }
   }
   function blink(b, t) {   // 半秒亮起，慢慢暗下去；隔几轮歇一次
     var c = t / b.P + b.f, i = Math.floor(c), p = c - i; if (b.i > 5 && ((i * 7 + b.f * 1e3 | 0) % 5) === 0) return 0; return ease(p / .09) * Math.pow(1 - ease((p - .11) / .29), 1.4);
@@ -271,7 +271,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
       var z = 1 - s * f; if (z < .12 || a < .01) return; z = 1 / z; var S = s * z * H, X0 = cx + x * W * z, Y = y0 + S; out.push({ x: X0, y: Y - h * S, s: s * z, d: s, r: (5 + S * .115) * (.6 + .4 * u) * (big || 1), a: a * ease((1 / z - .12) / .3), m: Y + h * S * .96 });
     }
     bugs.forEach(function (b) {
-      var a = blink(b, t), k = b.w, p = b.p; if (opt.intro && it < 9) { var o = it - b.on; a = o < 0 ? 0 : b.i < 2 && o < 2.6 ? ease(o / .5) * (1 - ease((o - 1.1) / 1.5) * .8) : a * ease(o / 1.2); }
+      var a = blink(b, t), k = b.w, p = b.p; if (opt.intro && it < 13) { var o = it - b.on; if (b.i === 5) a = Math.max(a, 1 - ease((it - 8.6 - b.f * 1.5) / 2.6)); a = o < 0 ? 0 : b.i < 2 && o < 2.6 ? ease(o / .5) * (1 - ease((o - 1.1) / 1.5) * .8) : a * ease(o / 1.2); }
       if (a > .01) put(b.x + (Math.sin(t * .31 * k + p[0]) * 1.1 + Math.sin(t * .83 * k + p[1]) * .42 + Math.sin(t * 1.7 * k + p[2]) * .10) * (.012 + b.s * .20), b.s, Math.max(.06, b.h + (Math.sin(t * .43 * k + p[3]) * .20 + Math.sin(t * 1.13 * k + p[0]) * .10 + Math.sin(t * 2.3 * k + p[1]) * .03)), a);
     });
     for (var i = fled.length - 1; i >= 0; i--) {                                                     // 被风惊起来的
