@@ -77,6 +77,8 @@ html:not(.js) [data-lang-toggle] { display: none; }  /* 切换靠 JS：没有 JS
 .motto { margin: 12px 0 0; font: italic 500 clamp(20px, 1.65vw, 32px)/1.35 var(--italic); letter-spacing: .02em; color: rgba(255, 255, 255, .94); }
 /* 项目：不用面板，像书的目录一样直接排在场景上——细线夹着的小标题，下面每个项目一行（图标、名字、一句介绍），行与行之间一道细线。
  * 字和品牌字同一套：名字用 Cinzel、白色；介绍用正文无衬线（中文没有可靠的衬线字体）。悬停只动字和线：底线从左扫亮、箭头前移、介绍提亮 */
+/* 目录后面那团再深一点：1920×1080 时介绍文字正好压在白云上 */
+.projects::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .5), rgba(16, 40, 96, .26) 60%, rgba(16, 40, 96, 0)); }
 .projects { --pw: min(var(--bw), max(540px, 30vw)); width: var(--pw); margin: clamp(26px, 4vh, 44px) 0 0 calc((var(--bw) - var(--pw)) / 2);  /* 目录比品牌块窄一些（至少 540），居中在它下面 */
   text-shadow: 0 1px 2px rgba(12, 32, 78, .5), 0 2px 18px rgba(18, 44, 102, .5); }  /* 白字压在花光和白云上：一层贴字的暗边 + 一层散开的暗晕 */
 /* 目录的题头不写「项目」这种栏目名，用一朵五瓣樱花当书里的花饰（fleuron），两边细线展开；中英文同一朵，读屏读隐藏的「项目 / Projects」 */
@@ -152,11 +154,11 @@ html[lang="en"] .is-live .project .t-zh, html:not([lang="en"]) .is-live .project
 .post b { font-weight: 400; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
 .post img { align-self: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 1px 6px rgba(12, 32, 78, .4); }
 .post:focus-visible { outline-offset: 2px; border-radius: 2px; }
-.rest, .foot a { position: relative; min-height: 44px; padding: 0 10px; border: 0; background: none; font: 400 15px/44px var(--ui); letter-spacing: .1em; color: rgba(255, 255, 255, .92); text-decoration: none; text-shadow: inherit; cursor: pointer; }
+.rest, .foot a, .foot button { position: relative; white-space: nowrap; min-height: 44px; padding: 0 10px; border: 0; background: none; font: 400 15px/44px var(--ui); letter-spacing: .1em; color: rgba(255, 255, 255, .92); text-decoration: none; text-shadow: inherit; cursor: pointer; }
 .rest { display: block; margin: 10px auto 0; }
-.rest::after, .foot a::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 9px; height: 1px; background: #fff; transform: scaleX(0); transition: transform 360ms var(--enter); }
-@media (hover: hover) { :is(.rest, .foot a):hover::after { transform: scaleX(1); } }
-.foot { display: flex; justify-content: center; gap: 20px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+.rest::after, .foot a::after, .foot button::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 9px; height: 1px; background: #fff; transform: scaleX(0); transition: transform 360ms var(--enter); }
+@media (hover: hover) { :is(.rest, .foot a, .foot button):hover::after { transform: scaleX(1); } }
+.foot { display: flex; justify-content: center; gap: 0 clamp(4px, 3vw, 20px);  /* 四项在 360 宽的手机上也要排得下 */ padding-bottom: max(20px, env(safe-area-inset-bottom)); }
 
 /* 手机：字和目录居中落在下半屏 */
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
@@ -177,9 +179,23 @@ html[lang="en"] .is-live .project .t-zh, html:not([lang="en"]) .is-live .project
   .post time { font-size: 17px; }
   .post b { font-size: 19px; }
   .post img { width: 34px; height: 34px; }
-  .rest, .foot a { font-size: 17px; }
+  .rest, .foot a, .foot button { font-size: 17px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .mark { width: 124px; } }  /* 矮手机：商标收一点，字块别被顶进上面的花枝 */
+/* 竖屏：字块整体上移，落在近景花枝和远景花团之间的天上，向下提示仍在屏底。--lift 是底部留白：手机 12svh、宽一些的 20svh；
+ * 再受第二项限制（屏高 − 花枝下沿约 min(75vw, 52svh)，平板上是那根垂枝的梢 − 字块 360px），放不下就少抬或不抬，接近正方的窗口也不会顶进花里 */
+@media (max-aspect-ratio: 1/1) {
+  .hero { --lift: min(12svh, 100svh - min(75vw, 52svh) - 360px); padding-bottom: max(28px, env(safe-area-inset-bottom), var(--lift)); }
+  .has-more .hero { padding-bottom: max(68px, env(safe-area-inset-bottom) + 58px, var(--lift)); }
+  .brand::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .5), rgba(16, 40, 96, .26) 60%, rgba(16, 40, 96, 0)); }  /* 抬高以后标语离开了底边最深的那段压暗，暗晕跟着字深一点 */
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) { .hero { --lift: min(20svh, 100svh - min(75vw, 52svh) - 360px); } }
+@media (max-aspect-ratio: 1/1) and (max-height: 770px) {  /* 矮手机（含浏览器工具栏占掉一截的大屏手机）：商标收一点，字块别被顶进上面的花枝 */
+  .mark { width: 124px; }
+  .has-more .mark { width: 96px; }  /* 有向下提示时底部还要让 58px，字块内部再收紧一点 */
+  .has-more .hero { padding-bottom: max(60px, env(safe-area-inset-bottom) + 54px); }
+  .has-more .motto { margin-top: 6px; }
+  .has-more .projects { margin-top: 18px; }
+}
 @media (max-width: 420px) {
   .name { letter-spacing: .12em; padding-left: .12em; }
   .project { column-gap: 14px; }
