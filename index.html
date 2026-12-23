@@ -92,8 +92,8 @@
 
 <header class="top">
   <!-- 换场景：列表由 home.js 照 homeScenes 生成 -->
-  <button class="pill pick" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="scenes"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16.6" cy="7.4" r="3"/><path d="m2.5 19.5 6.6-9.6 4.6 6.7 2.5-3.2 5.3 6.1Z"/></svg><span class="t-zh">场景</span><span class="t-en" lang="en">Scenes</span></button>
-  <div class="scenes" id="scenes" role="menu"><div></div></div>
+  <button class="pill pick" id="pick" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="scenes"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16.6" cy="7.4" r="3"/><path d="m2.5 19.5 6.6-9.6 4.6 6.7 2.5-3.2 5.3 6.1Z"/></svg><span class="t-zh">场景</span><span class="t-en" lang="en">Scenes</span></button>
+  <div class="scenes" id="scenes" role="menu" aria-labelledby="pick"><div></div></div>
   <span class="sr" role="status"></span>
   <a class="pill" href="members/" data-soft><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.6-3.6 3.2-5.8 6.5-5.8s5.9 2.2 6.5 5.8M15.6 4.6a3.6 3.6 0 0 1 0 6.8M18 14.6c1.9.8 3.1 2.7 3.5 5.4"/></svg><span class="t-zh">成员</span><span class="t-en" lang="en">Members</span></a>
   <button class="pill lang" type="button" data-lang-toggle title="Switch to English" aria-label="Switch to English"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg><span class="t-zh" lang="zh-CN">中文</span><span class="t-en" lang="en">EN</span></button>
