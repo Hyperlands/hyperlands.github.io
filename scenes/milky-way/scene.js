@@ -38,10 +38,10 @@ vec3 galaxy(vec2 q,float lod){vec2 u=vec2(q.x+.5,1.-(q.y+.055)/1.3331);if(u.x<0.
 float shown(float h){return smoothstep(0.,.42,uUp*1.45-h*1.02);}
 // 高空薄云 0～1：照片只当丝缕的纹理，哪里有由慢慢变的一张大图定
 float veil(vec2 p,float lod){
-  float h=(uQ.y-p.y)/uQ.w,e=1.+1.1*(1.-min(h,1.));vec2 a=vec2(p.x-uQ.x,p.y-uQ.y)/uR.y*vec2(1.,e),wa=a-vec2(uT.z,0.),wb=a-vec2(uT.w,0.);
+  float h=(uQ.y-p.y)/uQ.w,m=min(h,1.);vec2 a=vec2((p.x-uQ.x)/uR.y,-(m*(2.1-.6*m)+(h-m)*.9)*uQ.w/uR.y),wa=a-vec2(uT.z,0.),wb=a-vec2(uT.w,0.);
   vec4 n=noise(wa*vec2(1.25,2.6)+vec2(9.,uT.x*.006));
   float d=textureLod(uCi,wa*vec2(.80,1.45)+vec2(.2,.05),lod).r*.62+textureLod(uCi,wb*vec2(.47,1.05)+vec2(.55,.42),lod).r*.55;
-  return smoothstep(0.,1.05,d-(1.00-(.47+(n.x-.5)*1.25+(n.y-.5)*.35)*.95))*smoothstep(0.,.10,h)*uVe;
+  return smoothstep(0.,.80,d-(1.00-(.54+(n.x-.5)*1.25+(n.y-.5)*.35)*.95))*smoothstep(0.,.10,h)*uVe;
 }
 float ridge(vec2 p){vec2 u=(p-uLa.xy)/uLa.zw;if(u.y<0.||p.y>uQ.y)return p.y>uQ.y?1.:0.;return smoothstep(.03,.27,texture(uLand,clamp(u,vec2(.001),vec2(.999))).a);}
 `;
@@ -60,8 +60,10 @@ vec3 world(vec2 p){
     vec3 e=galaxy(q,0.);float w=lum(galaxy(q,5.6)),E=lum(e),breath=.94+.12*noise(q*2.6+vec2(uT.x*.018,-uT.x*.011)).x;    // 云气一片片极慢地明暗
     c*=1.-.62*clamp((w*1.15-E)*1.5,0.,1.)*on*(1.-d*.6);                                                                       // 暗带比旁边的天还暗
     e=mix(vec3(E),e,.88)*vec3(1.,.97,1.02);e*=mix(.70,1.,smoothstep(.02,.22,h))*breath;
-    e=.98*(1.-exp(-e*1.06));c+=e*on*(1.-.72*d)*(1.-c*.35);
-    c=mix(c,sky*1.20+vec3(.034,.040,.050),d*.40);
+    e=.98*(1.-exp(-e*1.06));c+=e*on*(1.-.40*d)*(1.-c*.35);
+    // 薄云：本身是淡淡的灰蓝，朝着银河的薄边被它照亮，厚处暗一点
+    vec3 lit=galaxy(q,5.2);float to=veil(p+vec2((q.x*.2+.03)*-uR.y*.30,uR.y*.012),1.),edge=clamp(.42+(d-to)*1.9,0.,1.)*(1.-.45*d);
+    c=mix(c,sky*1.10+vec3(.034,.046,.066)+(lit*vec3(.80,.86,1.)+vec3(.050,.062,.080))*edge*1.25,d*.74*(1.-.52*smoothstep(.08,.34,w)));
   }
   if(cov>0.){
     float dep=clamp((texture(uLand,vec2(clamp(u.x,.001,.999),min(u.y+.012,.999))).a-.31)/.69,0.,1.),up=(uQ.y-p.y)/uLa.w,g=lum(l.rgb);
@@ -84,7 +86,7 @@ vec3 fog(vec3 c,vec2 p){vec2 m=mist(p);return mix(c,dome(.06,p.x/uR.x)*(.60+.42*
 `;
   var mirP = G.program(WORLD + `
 layout(location=0) out vec4 o;layout(location=1) out vec4 o1;uniform vec2 uMz;
-void main(){vec2 u=gl_FragCoord.xy/uMz,p=vec2(uMirR.x+u.x*uMirR.y,uMirR.w-u.y*uMirR.z);o=vec4(fog(world(p),p),1);o1=vec4(0,0,0,1);}`);
+void main(){vec2 u=gl_FragCoord.xy/uMz,p=vec2(uMirR.x+u.x*uMirR.y,uMirR.w-u.y*uMirR.z);o=vec4(fog(world(p),p),1);o1=vec4(0);}`);
 
   // —— 整幅：上面是景，下面是水 ——
   var main = G.program(WORLD + X.lake.replace('uniform vec4 uMirR;', '').replace(/uSt/g, 'uT') + `
@@ -94,16 +96,18 @@ uniform vec4 uTx[2];         // 字块的位置，见 gl.js 的 G.text()
 uniform float uSq;           // 往下滚时倒影压扁一点：第二屏还看得见银河
 vec3 cap(vec3 c,float top,float m){float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/top,4.),-.25);return c*mix(1.,sqrt(k/l),m);}   // 亮处柔和封顶，暗处不动
 float near(vec2 p,float r){float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d)/r));}return m;}
-vec3 star(vec2 q,float lod){vec2 u=vec2((q.x-uMirR.x)/uMirR.y,max(q.y,0.)/(uMirR.z*uSq));return textureLod(uMiS,vec2(u.x,min(u.y,.995)),lod).rgb;}
+vec4 star(vec2 q,float lod){vec2 u=vec2((q.x-uMirR.x)/uMirR.y,max(q.y,0.)/(uMirR.z*uSq));return textureLod(uMiS,vec2(u.x,min(u.y,.995)),lod);}
 void main(){
   vec2 p=at(gl_FragCoord);vec3 c;
   if(p.y<uQ.y)c=world(p);
   else{
     vec2 wv;float dy=max(p.y-uQ.y,.3),el=dy/uR.y;c=lake(p,vec2(0),wv);
     // 水里的星：单独一张，拉成竖着的一小段，被水纹扯碎；挨着字的地方收掉，免得看成标点
-    vec2 k=vec2((p.x-uLk.x)/uLk.y,1.);vec3 v=normalize(vec3(k.x,-dy/uLk.y,1.)),n=normalize(vec3(-wv.x*mix(.42,.24,uT.y),1.,-wv.y*.42)),r=reflect(v,n);r.y=abs(r.y);
-    vec2 q=vec2(uLk.x+uLk.y*r.x/max(r.z,.2),uLk.y*r.y/max(r.z,.2)),st=vec2(0.,uMirR.z/float(textureSize(uMiS,0).y)*2.0);
-    vec3 s=star(q,.6)*.40+(star(q+st,.8)+star(q-st,.8))*.24+(star(q+st*2.2,1.2)+star(q-st*2.2,1.2))*.12;
+    vec2 k=vec2((p.x-uLk.x)/uLk.y,1.);vec3 v=normalize(vec3(k.x,-dy/uLk.y,1.)),n=normalize(vec3(0.,1.,-clamp(wv.y*.34,-.012,.012))),r=reflect(v,n);r.y=abs(r.y);      // 只让水纹上下挪它，横着不挪：永远是直的，断成几截也在一条竖线上
+    vec2 q=vec2(p.x,uLk.y*r.y/max(r.z,.2)),st=vec2(0.,uMirR.z/float(textureSize(uMiS,0).y)*2.4);
+    vec3 s=(star(q,.4).rgb*.34+(star(q+st,.5).rgb+star(q-st,.5).rgb)*.26+(star(q+st*2.,.8).rgb+star(q-st*2.,.8).rgb)*.17)*(.35+1.3*smoothstep(.30,.66,noise(vec2(p.x/uR.y*26.,p.y/uR.y*230.+uT.x*.5)).x));
+    float me=0.,bl=uR.y*.0042;vec2 q0=vec2(p.x,dy+(q.y-dy)*.22);for(int i=-4;i<=4;i++)me+=star(q0+vec2(0.,float(i)*bl),3.2).a*exp(-float(i*i)*.10);     // 流星：竖着抹开成一片柔光
+    s+=vec3(.86,.95,1.)*me*.42*(.55+.75*noise(vec2(p.x/uR.y*5.,p.y/uR.y*120.+uT.x*.4)).y);
     float t2=smoothstep(.0,.55,uT.y),hu=near(p,uR.y*.05),sp=p.y/uR.y-(1.-uT.y);
     s*=1.-.96*max(hu,smoothstep(-.02,.10,sp)*(1.-smoothstep(.36,.46,abs(p.x/uR.x-.5)))*.88);
     float dk=smoothstep(.02,.46,el);
@@ -139,7 +143,7 @@ void main(){
   // 闪：每颗自己的几个快慢相乘，越靠近地平线闪得越明显、越快
   float w=mix(.8,2.4,low)*(.7+.9*s3),tw=sin(t*w*1.9+s*400.)*.5+sin(t*w*3.1+s2*300.)*.3+sin(t*w*5.3+s3*200.)*.2;
   float f=a.z*(1.+tw*mix(.16,.68,low))*mix(1.,.40,pow(1.-clamp(h,0.,1.),5.))*pow(1.-d*.94,2.)*shown(h)*uSt.z;
-  f*=1.-.85*smoothstep(uSt.w*1.3,uSt.w,uR.x-p.x)*smoothstep(uR.y*.055,uR.y*.03,p.y+uT.y*uR.y);                                               // 顶栏的字旁边不放亮星
+  f*=1.-.93*smoothstep(uSt.w+70.,uSt.w,uR.x-p.x)*smoothstep(104.,70.,p.y+uT.y*uR.y);                                               // 顶栏的字旁边不放亮星
   float sg=uSt.x*(1.+.24*max(0.,log(a.z*1.8))),rs=max(sg,uMi>.5?uSt.y*.85:.70/uR.z);f*=sg*sg/(rs*rs)*(uMi>.5?1.5:1.);if(f<.006)return;
   float ct=s3+tw*.10*low;vec3 col=ct<.55?mix(vec3(.80,.89,1.),vec3(1.,.98,.95),ct/.55):mix(vec3(1.,.98,.95),vec3(1.,.79,.58),(ct-.55)/.45);col*=mix(vec3(1),vec3(1.,.92,.80),low*.6);
   float R=f>.9?9.5:3.4;q=c*R;pp=p+c*R*rs;k=vec4(col,f);gl_Position=put(pp);
@@ -148,7 +152,7 @@ void main(){
   var shoot = G.program(VIEW + `
 in vec2 q,pp;layout(location=0) out vec4 o;layout(location=1) out vec4 o1;uniform float uMi;uniform vec4 uMb;
 void main(){float x=q.x,w=mix(.16,1.,pow(clamp(x,0.,1.),.7)),a=exp(-q.y*q.y/(w*w)*5.)*pow(clamp(x,0.,1.),2.2)*smoothstep(1.,.985,x)*uMb.x,hd=exp(-(pow((1.-x)*uMb.y,2.)+q.y*q.y*1.4)*5.)*uMb.x;
-  vec3 c=mix(vec3(.42,.72,.86),vec3(1.,.96,.88),smoothstep(.5,1.,x))*a*.85+vec3(1.,.98,.94)*hd*.8;c*=1.-ridge(pp);if(uMi>.5){o=vec4(0);o1=vec4(c*1.3,0);}else o=vec4(c,0);}`, VIEW + PUT + `
+  vec3 c=mix(vec3(.42,.72,.86),vec3(1.,.96,.88),smoothstep(.5,1.,x))*a*.85+vec3(1.,.98,.94)*hd*.8;c*=1.-ridge(pp);if(uMi>.5){o=vec4(0);o1=vec4(0,0,0,lum(c)*1.3);}else o=vec4(c,0);}`, VIEW + PUT + `
 out vec2 q,pp;uniform vec4 uMe;uniform float uMw;   // 头 x y，尾 x y（CSS 像素）；半宽
 void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1),d=normalize(uMe.xy-uMe.zw),n=vec2(-d.y,d.x);float w=uMi>.5?max(uMw,3.2*uMirR.y/900.):uMw;q=vec2(c.x*1.03,c.y*2.-1.)*vec2(1.,1.6);pp=mix(uMe.zw,uMe.xy,q.x)+n*q.y*w;gl_Position=put(pp);}`);
 
@@ -314,7 +318,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
     var gu = gust.map(function (g) { var q = G.t - g[0]; return [-.25 + q * .62, q < 6 ? g[1] : 0]; }), big = gust[1], q = G.t - big[0], lw = L.lw, lh = lw * d.land;
     var rip = q < 4.2 ? Math.sin(Math.min(1, q / 4.2) * Math.PI) * big[1] : 0, f = 3.9 * .15 / d.near * (Math.pow(Math.min(1, v / .62), 1.35) + Math.max(0, v - .62) * 1.6 + G.more * .4), sq = 1 + .62 * ease(v) + .3 * Math.min(1, G.more), mh = Math.max(L.yH * 1.05, H * .90);
     var com = C; com.uR = [W, H, G.K]; com.uT = [t, v, ca, cb]; com.uQ = [cx + (P ? 0 : -W * .004), yH, L.S, L.yH]; com.uRo = [Math.cos(an), Math.sin(an), .85, .5]; com.uLa = [cx - lw / 2 - G.mx * 2, yH - lh, lw, lh]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH];
-    com.uUp = up; com.uVe = ease((G.t - 9) / 12); com.uGa = ga.tex; com.uCi = ci.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = G.text(); com.uCm = [cx, yH, f, .30 + .70 * up]; com.uGu = [].concat(gu[0], gu[1]);
+    com.uUp = up; com.uVe = .45 * up + .55 * ease((G.t - 7) / 10); com.uGa = ga.tex; com.uCi = ci.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = G.text(); com.uCm = [cx, yH, f, .30 + .70 * up]; com.uGu = [].concat(gu[0], gu[1]);
     com.uF = frames; com.uI = pl.tex; com.uFl = lights; com.uSt = [Math.max(.52, Math.min(.86, .40 + (P ? W : W * .55) / 3400)), W * 1.24 / ms, 1, W < 480 ? 262 : W < 1000 ? 330 : 400];
     swarm(t, it, v, com); water.step(t);
     // 流星飞到哪了
