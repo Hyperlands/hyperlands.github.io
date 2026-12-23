@@ -7,8 +7,8 @@ homeScenes.sea.mount = function (box, opt) {
   if (!G) { box.classList.add('no-gl'); return { ready: Promise.resolve(), start: function () {}, stop: function () {}, destroy: function () {} }; }  // 静态图见 scene.css
   var gl = G.gl, X = SceneGL.glsl, tall = null, art = null, sizes = {
     // 天空图宽高比，挪动的最大值（工具/cloud.py 打印的），陆地条在天空图里的左上角和大小（按图宽、图高）
-    p: { asp: 1.5139, flow: [0.04666, 0.07064], land: [0, 1457 / 1543, 1491 / 2336, 86 / 1543], deep: .8627 },
-    l: { asp: 4.2324, flow: [0.01985, 0.08402], land: [0, 843 / 964, 2270 / 4080, 121 / 964], deep: .2004 }
+    p: { asp: 1.5139, flow: [0.05009, 0.07583], land: [0, 1457 / 1543, 1491 / 2336, 86 / 1543], deep: .8627 },
+    l: { asp: 4.2324, flow: [0.02255, 0.09544], land: [0, 843 / 964, 2270 / 4080, 121 / 964], deep: .2004 }
   };
   var url = {
     p: ['scenes/sea/sky-p-a.webp', 'scenes/sea/sky-p-am.webp', 'scenes/sea/sky-p-b.webp', 'scenes/sea/sky-p-bm.webp', 'scenes/sea/sky-p-c.webp', 'scenes/sea/sky-p-cm.webp', 'scenes/sea/sky-p-s.png', 'scenes/sea/land-p.webp', 'scenes/sea/deep-p.png'],
