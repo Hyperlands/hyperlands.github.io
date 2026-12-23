@@ -27,7 +27,7 @@
 /* 竖屏：叠放居中，落在光柱下面的暗处（手机照默认排版贴着屏底，商标收一点，让出水线） */
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   [data-scene="sea"] .projects { margin-inline: 0; }
-  [data-scene="sea"] .top::before { height: clamp(96px, 15svh, 360px); }
+  [data-scene="sea"] .top::before { height: clamp(112px, 15svh, 360px); }
   [data-scene="sea"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
 }
 @media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
@@ -46,10 +46,15 @@
 
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标整个落在水线以下（scene.js 里水线也跟着让） */
   .has-more[data-scene="sea"] .hero { padding-bottom: 56px; }
+  [data-scene="sea"] .top::before { background: radial-gradient(120% 100% at 100% 0, rgba(0, 50, 110, .74), rgba(0, 50, 110, .62) 40%, rgba(0, 50, 110, .30) 68%, rgba(0, 50, 110, .08) 86%, rgba(0, 50, 110, 0)); }  /* 云离顶栏近，多压一点 */
   [data-scene="sea"] .mark { width: 72px; }
   [data-scene="sea"] .motto { margin-top: 2px; }
   [data-scene="sea"] .projects { margin-top: 14px; }
   [data-scene="sea"] .hero .project { padding-block: 8px 9px; }
+}
+
+@media (max-aspect-ratio: 1/1) and (max-height: 600px) {  /* 再矮一档：云顶伸到顶栏后面，整条压深 */
+  [data-scene="sea"] .top::before { width: 100vw; background: linear-gradient(rgba(0, 50, 110, .74), rgba(0, 50, 110, .70) 46%, rgba(0, 50, 110, 0)); }
 }
 
 /* ================= 花饰页码：当前的是一颗大气泡，其余是小气泡 ================= */

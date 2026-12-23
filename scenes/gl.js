@@ -174,8 +174,8 @@ vec3 sky(vec2 p){
   // 新云从厚的地方冒出来、盖在前面；旧云从薄边往里散，露出蓝天。边界跟着云瓣的明暗走，所以是云的轮廓，不是一片白雾
   float ea=ta+((lum(a)-lum(textureLod(uSkyA,ua,5.).rgb))*.9+n*.08)*smoothstep(.22,.5,ta),eb=tb+((lum(b)-lum(textureLod(uSkyB,ub,5.).rgb))*.9+n*.08)*smoothstep(.22,.5,tb);
   float x=smoothstep(0.,1.,t),g=smoothstep(.10,.26,up),wa=mix(1.-x,smoothstep(-.09,.09,ea-(t-.34)/.66*1.4+.09),smoothstep(0.,.12,ta)*g),wb=mix(x,smoothstep(-.05,.05,eb-(1.-t/.74)*1.4+.05),smoothstep(0.,.12,tb)*g);   // 贴着海平线的云底只慢慢过渡
-  float al=max(clamp((b.r-s0.r)/max((.9-s0.r)*.92,.05),0.,1.),smoothstep(.38,.6,tb));
-  vec3 c=s0+(a-s0)*wa;c+=wb*(b-s0+al*(s0-c));
+  float al=max(clamp((b.r-s0.r)/max((.9-s0.r)*.72,.05),0.,1.),smoothstep(.38,.6,tb));
+  vec3 c=s0+(a-s0)*wa,mx=max(c,b);c=min(c+wb*(b-s0+al*(s0-c)),mx);
   float cl=smoothstep(.45,.85,c.r/max(c.b,.01));
   c*=1.+cl*(noise(q*2.2+vec2(-.09,.02)*uSkyT).z-.5)*.17;                               // 云影在云身上慢慢移
   c*=1.+(noise(vec2(q.x*.7,q.y*1.3)+vec2(-.045,.012)*uSkyT+3.).w-.5)*.10*(1.-cl);      // 天光一片片明暗
