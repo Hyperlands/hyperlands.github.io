@@ -159,7 +159,7 @@
   var t0 = 0, last = 0, raf = 0, started = false, lite = false, slow = [], prev = 0;
   function wind(t) { return 1 + .35 * Math.sin(t * .13) + .2 * Math.sin(t * .41 + 1) + 1.6 * Math.exp(-t / 2.2); }  // 开场一阵风，之后忽强忽弱
 
-  var deep = null, lastY = 0, gust = 0;  // deep：第二屏的虚化层，没有第二屏时是 null；gust：换项目时带起的一阵风
+  var deep = null, lastY = 0, lastV = -1, gust = 0;  // deep：第二屏的虚化层，没有第二屏时是 null；gust：换项目时带起的一阵风
   // 往下滚时粒子跟着往上让（近的让得多）；从上沿出去的从下沿补回来
   function rise(p, d) { p.y -= d; if (d > 0 && p.y < -60) p.y += H + 120; else if (d < 0 && p.y > H + 60) p.y -= H + 120; }
 
@@ -196,12 +196,14 @@
     // 滚到第二屏：0 → 1，花枝上移出画面、天空推近，虚化层淡入
     var Y = deep ? scrollY : 0, v = Math.min(1, Math.max(0, Y / H)), dY = Y - lastY; lastY = Y;
     sky.style.transform = 'translate3d(' + (-mx * px * .5).toFixed(2) + 'px,' + (-my * px * .3 - v * H * .05).toFixed(2) + 'px,0) scale(' + (1 + v * .12).toFixed(4) + ')';
-    if (deep) {
+    if (deep && v !== lastV) {  // 没滚就不写，静置时不多花力气
+      lastV = v;
       var f = Math.min(1, v / .45);  // 花枝在滚过半屏前就虚掉：先盖上虚的，再撤掉清楚的
       deep.sky.style.opacity = (v * .85).toFixed(3); deep.dusk.style.opacity = v.toFixed(3); veil.style.opacity = (1 - v).toFixed(3);
       // 远景：滚头 8% 先换成下沿渐隐的虚图，再往上走，边走边化进天里
       deep.soft[0].style.opacity = Math.min(1, v / .04, Math.max(0, (.75 - v) / .5)).toFixed(3); layers[0].img.style.opacity = Math.min(1, Math.max(0, 2 - v / .04)).toFixed(3);
       for (var d = 1; d < 3; d++) { deep.soft[d].style.opacity = Math.min(1, f * 2).toFixed(3); layers[d].img.style.opacity = Math.min(1, 2 - f * 2).toFixed(3); }
+      layers.forEach(function (L) { L.box.style.visibility = v < 1 ? '' : 'hidden'; });
     }
 
     // 樱枝摇摆（foliagesway：四阶正弦叠加，越近越快）+ 水波微动；只转图片，外框留给入场和视差
@@ -209,9 +211,9 @@
       var L = layers[j], depth = [2, 4, 6][j], sp = [1.2, 1.6, 2.2][j] * .55, amp = [.38, .62, .95][j];
       var a = amp * (Math.sin(t * sp + j) + .32 * Math.sin(t * sp * 2.3 + 1.7 + j) + .12 * Math.sin(t * sp * 4.1 + .4));
       var wy = Math.sin(t * 1.25 * .6 + j * 2) * 2.2 * U;
-      if (deep) { L.box.style.visibility = v < 1 ? '' : 'hidden'; if (v === 1) continue; }
+      if (v === 1) continue;  // 花枝都出画面了
       L.img.style.transform = 'rotate(' + a.toFixed(3) + 'deg) translate3d(0,' + wy.toFixed(2) + 'px,0)';
-      if (deep) deep.soft[j].style.transform = L.img.style.transform;
+      if (v) deep.soft[j].style.transform = L.img.style.transform;
       L.box.style.transform = 'translate3d(' + (-mx * px * depth).toFixed(2) + 'px,' + (-my * px * depth * .6 - (j ? v : Math.max(0, v - .08) / .92) * lift[j]).toFixed(2) + 'px,0)';
     }
 
