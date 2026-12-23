@@ -41,7 +41,7 @@
 
 <div class="scene" aria-hidden="true">
   <!-- 原壁纸（Wallpaper Engine「Sakura」）的图层，从底到顶；位置和缩放照 scene.json，见 css/home.css -->
-  <div class="layer sky"><video id="sky" muted playsinline loop preload="none" disablepictureinpicture poster="assets/home/sky-poster.webp"></video></div>
+  <div class="layer sky"><video id="sky" muted playsinline loop preload="none" disablepictureinpicture poster="assets/home/sky-poster.webp"></video><canvas id="sky-canvas" width="960" height="540"></canvas></div>
   <canvas class="fx" id="fx-back"></canvas>
   <div class="layer f1"><img src="assets/home/flower-1.webp" width="1280" height="664" alt=""></div>
   <!-- 首屏先下小图；页面加载完 home.js 按实际显示宽度 × 像素比从 data-hi 里挑一档，解码好再换（大档从原图导出：f2 2921 = 4K 画布上的实际宽度，f3 1498 = 原图） -->

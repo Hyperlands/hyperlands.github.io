@@ -40,6 +40,13 @@
   var video = document.getElementById('sky');
   var back = document.getElementById('fx-back'), front = document.getElementById('fx-front');
   if (!back.getContext) return;
+  // 天空：视频有新帧（30fps）才画一次；暂停、标签页藏起、加载失败时自然不画。
+  // 画布别设 alpha:false / desynchronized：带透明通道的画布在花枝底下不会被浏览器垫进硬件叠加层（见 css/home.css .sky）
+  var skyCanvas = document.getElementById('sky-canvas'), skyG = skyCanvas.getContext('2d');
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(function paintSky() {
+    skyG.drawImage(video, 0, 0, skyCanvas.width, skyCanvas.height);
+    video.requestVideoFrameCallback(paintSky);
+  });
   var bc = back.getContext('2d'), fc = front.getContext('2d');
   var layers = ['f1', 'f2', 'f3'].map(function (k) { var el = document.querySelector('.' + k); return { box: el, img: el.querySelector('img') }; });
   var sky = document.querySelector('.layer.sky');
