@@ -13,7 +13,7 @@ homeScenes['maple-fuji'].mount = function (box, opt) {
   // 枫枝怎么挂，单位是概念图的像素（竖 1440 宽、横 1920 宽，画面顶是 0）：哪一片（负数左右翻）、挂点 x y、画多宽、转几度、第几层（0 后排暗，1 正中，2 前排小枝，3 贴着镜头虚的）、明暗
   // fly：打开时云飘到哪了（屏宽）；tip：落叶从哪些枝头松开；first：开场最后落到水上的那片 [从哪 x y，落到 x y]；still：一开始就浮着的 [x, y]
   var sizes = {
-    p: { w: 1440, h: 2560, hz: 1395, fly: .22, land: .20956, boughs: [
+    p: { w: 1440, h: 2560, hz: 1395, fly: .1, land: .20956, boughs: [
       [-7, 420, -210, 900, 0, 0, .9], [7, 1290, -230, 900, -4, 0, .9], [8, 30, 120, 760, 34, 0, .9],
       [8, 90, -150, 940, 26, 1, 1], [-6, -90, 190, 860, 34, 1, .95], [7, 1010, -110, 940, -8, 1, 1], [6, 1420, -190, 760, 4, 1, 1], [-9, 560, 60, 720, 14, 1, 1.05],
       [0, 330, 470, 176, 5, 2, 1], [-2, 150, 420, 240, -6, 2, .92], [5, 640, 350, 236, 6, 2, 1], [1, 760, 330, 300, -4, 2, 1.05], [-5, 940, 270, 190, -4, 2, 1], [4, 30, 500, 200, 8, 2, .9], [0, 520, 330, 140, -4, 2, .9],
@@ -71,7 +71,7 @@ vec4 cloud(vec2 p,float lod){
   vec2 u=vec2((p.x-uQ.x)/uCl.x-uT.z*uR.x/uCl.x+w.x*uQ.z/uCl.x,1.-(h-uCl.z)/uCl.y+w.y*uQ.z/uCl.y*.6);if(u.y>.995||u.y<.005)return vec4(0);
   // 透明度从薄边往里收、往外长：g 小的地方云散掉，大的地方完整
   vec4 t=textureLod(uCd,u,lod);float b=t.g,g=noise(vec2(x*uR.x/uR.y*2.6-uT.z*2.2,H*3.4+uT.x*.007)+3.).x;
-  float th=mix(.80-.25*uQ.w,-.20,smoothstep(.24-.12*uQ.w,.66-.12*uQ.w,g)),al=t.a*smoothstep(th,th+.34,b*.60+t.a*.30+.05+(noise(a*11.+vec2(-uT.x*.03,uT.x*.02)+4.).y-.5)*.26+(noise(a*37.+vec2(-uT.x*.06,uT.x*.05)).z-.5)*.13)*smoothstep(.10,.22,H)*smoothstep(.995,.95,u.y)*smoothstep(.005,.05,u.y);
+  float th=mix(.80-.25*uQ.w,-.20,smoothstep(.24-.12*uQ.w,.66-.12*uQ.w,g)),al=t.a*smoothstep(th,th+.34,b*.60+t.a*.30+.05+(noise(a*vec2(4.2,13.)+vec2(-uT.x*.02,uT.x*.015)+4.).y-.5)*.20+(noise(a*vec2(14.,34.)+vec2(-uT.x*.05,uT.x*.04)).z-.5)*.10)*smoothstep(.10,.22,H)*smoothstep(.995,.95,u.y)*smoothstep(.005,.05,u.y);
   al*=1.-.93*exp(-pow((p.x-uQ.x)/uR.x/.17,2.)*mix(1.,2.2,uQ.w)-pow((h-uCl.w*1.02)/uCl.w/.42,2.));                        // 山顶前面让开
   // 云图三个通道是明暗、厚薄、朝右下（太阳那边）少挡了多少，见 cloud.py
   return vec4(clamp((t.r-.38)/.46+(t.b-.5)*.55,0.,1.),b,0.,al);
