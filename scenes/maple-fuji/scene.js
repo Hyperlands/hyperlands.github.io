@@ -88,7 +88,7 @@ vec3 world(vec2 p){
   // 雪上的光：右坡的暖光一片亮一片淡，跟着飘过的云；左坡映着天光，也慢慢换颜色
   float sh=noise(vec2(x*3.2-uT.z*3.,up*1.2+uT.x*.013)).y,warm=clamp((m.r-m.b)*2.6,0.,1.)*smoothstep(.36,.55,up);
   m=mix(m,g*vec3(1.02,.94,1.06),warm*(1.-uMood.z)*.75);m*=1.+warm*(uMood.z*.42*smoothstep(.25,.65,sh));
-  m*=mix(vec3(1),mix(vec3(.90,.94,1.10),vec3(1.14,1.00,.98),clamp(uMood.x*.7+sh*.5,0.,1.)),snow);
+  m*=mix(vec3(1),mix(vec3(.90,.94,1.10),vec3(1.14,1.00,.98),clamp(uMood.x*.7+sh*.5,0.,1.))*1.10,snow);
   vec3 hz=dome(.10,x);m=mix(m,hz*vec3(.62,.60,.82),dep*(.10+.20*smoothstep(.45,.0,up)));                                  // 远山隔着空气
   m*=mix(vec3(1),vec3(.60,.62,.80),uQ.w*(1.-dep)*smoothstep(.62,-.02,x)*.8);
   if(D<1.){float a=smoothstep(0.,1.,D*3.6-.12-(1.-clamp(up,0.,1.))*1.9+(x-.5)*.6);vec3 n=g*vec3(.30,.30,.58)+vec3(.018,.018,.050);m=mix(n,m*(1.+.45*snow*(1.-D)),a);}      // 开场：雪顶先亮，再往下亮开
@@ -140,7 +140,7 @@ void main(){
   if(p.y>uQ.y-.10*uR.y&&p.y<uQ.y+.06*uR.y)c=fog(c,p);
   if(p.y<uQ.y)c*=1.-.42*smoothstep(.0065,.0005,(uQ.y-p.y)/uR.y);                                                                          // 林脚贴着水的一线暗下来
   if(p.y>uQ.y){float m=near(p,vec2(uR.x*.5,uR.y*.10));c=cap(c,.150,m*m);c=cap(c,.105,smoothstep(-.10,.16,p.y/uR.y-(1.-uGd.z)));}
-  else if(uQ.w>.5){float q=smoothstep(.72,.10,p.x/uR.x);c=cap(c,.122,q*q*(1.-smoothstep(.0,.30,p.y/uR.y+uGd.z-.36)));}                    // 横屏：左半边的天横着收住
+  else if(uQ.w>.5){c=cap(c,.135,1.-smoothstep(50.,190.,p.y+uGd.z*uR.y));float q=smoothstep(.76,.30,p.x/uR.x);c=cap(c,.124,q*(1.-smoothstep(.0,.30,p.y/uR.y+uGd.z-.36)));}                    // 横屏：左半边的天横着收住
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(uT.x)),1.);
 }`);
 
@@ -314,7 +314,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     var mh = Math.max(L.yH * 1.02, H * .94), sq = 1 + .60 * ease(v) + .3 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.35, L.yH * 1.75) : Math.max(W * 1.04, L.yH * 2.2);
     com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [cx, yH, L.Q, P ? 0 : 1]; com.uLa = [cx - L.lw / 2 - G.mx * 2, yH - lh, L.lw, lh]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uCl = [cw, cw * CH, P ? L.yH * .15 : 0, lh * .97];
     com.uMood = [.66 + .34 * Math.sin((t - T0 - 7) * .043 + 1.0), .62 + .38 * Math.cos((t - T0 - 8) * .061), .62 + .38 * Math.cos((t - T0 - 8) * .083)];
-    com.uSk = skyT; com.uCd = cd.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = bx; com.uGu = [].concat(gu[0], gu[1]); com.uCm = [L.ux, L.uy, page * H * 1.06 + G.my * 5, cx - G.mx * 5]; com.uF = frames; com.uAx = axes; com.uI = sp.tex; com.uTp = [P ? .50 : .40, W < 761 ? 104 : P ? 150 : 165, page * H, 0];
+    com.uSk = skyT; com.uCd = cd.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = bx; com.uGu = [].concat(gu[0], gu[1]); com.uCm = [L.ux, L.uy, page * H * 1.06 + G.my * 5, cx - G.mx * 5]; com.uF = frames; com.uAx = axes; com.uI = sp.tex; com.uTp = [P ? .50 : .33, W < 761 ? 104 : P ? 150 : 175, page * H, 0];
     water.step(t);
     function boughs(mi) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); maple.use(com); maple.use({ uMi: mi }); gl.bindVertexArray(set.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, NX * NY * 6, mi ? set.back : set.n); gl.bindVertexArray(null); gl.disable(gl.BLEND); }
     gl.disable(gl.BLEND); mir.bind(); mirP.use(com); mirP.use({ uMz: [ms, ms] }); G.fill(); boughs(1); mir.mips();
