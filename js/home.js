@@ -65,12 +65,12 @@
       return Promise.all(w);
     }).then(function () { return s; });
   }
-  // 字在屏上的实际位置（不算 transform 动画）：左上角和行高
+  // 字在屏上的位置：名字和题词量字本身（两边的留白各场景不同），商标和目录量整块
   function spots() {
     return TEXT.map(function (q) {
       var el = document.querySelector(q), r = document.createRange(), t;
-      if (/name|motto/.test(q)) r.selectNodeContents(el); else r.selectNode(el);
-      t = r.getBoundingClientRect(); return { el: el, x: t.left, y: t.top, w: t.width, h: t.height };
+      r.selectNodeContents(el);
+      t = (/name|motto/.test(q) ? r : el).getBoundingClientRect(); return { el: el, x: t.left, y: t.top, w: t.width, h: t.height };
     });
   }
   // 垫在字后面的晕是各场景自己的 ::before：换的时候旧的照原样留一份淡出，新的淡入
@@ -121,7 +121,7 @@
     next.start(); scene = next;
     R.classList.add('is-turning'); R.dataset.scene = next.name; S.tint(next.name);
     spots().forEach(function (b, i) {  // 新排版已生效：从旧位置、旧字号滑过来
-      var a = from[i], k = /name|motto|mark/.test(TEXT[i]) ? a.h / b.h : 1, e = b.el.getBoundingClientRect();
+      var a = from[i], k = /projects/.test(TEXT[i]) ? a.w / b.w : a.h / b.h, e = b.el.getBoundingClientRect();
       b.el.style.transformOrigin = '0 0';
       b.el.animate([{ transform: 'translate(' + (a.x - e.left - k * (b.x - e.left)) + 'px,' + (a.y - e.top - k * (b.y - e.top)) + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.45, 0, .15, 1)' })
         .finished.then(function () { b.el.style.transformOrigin = ''; });
