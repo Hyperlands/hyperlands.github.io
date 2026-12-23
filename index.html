@@ -27,8 +27,9 @@
     var done = false;
     function ready() { if (done) return; done = true; r.classList.add('is-ready'); document.dispatchEvent(new Event('home-ready')); }
     setTimeout(ready, 1200);
+    window.homePosts = fetch('blog/posts.json').then(function (x) { return x.ok ? x.json() : []; }).catch(function () { return []; });  // 组织日志：有没有第二屏要在入场前定下来
     document.addEventListener('DOMContentLoaded', function () {
-      var w = [];
+      var w = [window.homePosts];
       if (document.fonts && document.fonts.load) w.push(document.fonts.load('400 40px Cinzel', 'HYPERLANDS'), document.fonts.load('italic 500 20px "Cormorant Garamond"', 'Avalon'));
       document.querySelectorAll('.scene img').forEach(function (i) { if (i.decode) w.push(i.decode()); });
       Promise.all(w).then(ready, ready);
@@ -65,12 +66,32 @@
     <h1 class="name" aria-label="Hyperlands">HYPERLANDS</h1>
     <p class="motto" lang="en">The Distant Utopia, our Avalon</p>
   </div>
-  <!-- 项目目录：加一个项目就复制一行 <a class="project">（图标、名字、一句介绍），排版自己撑开；项目多了怎么排见 css/home.css 末尾 -->
+  <!-- 项目目录：加一个项目就复制一行 <a class="project">（图标、名字、一句介绍），只写这一处。
+       两个以上时 home.js 让它一次只显示一行、轮着换，并照这几行生成第二屏的「全部项目」；没有 JS 时逐行列出 -->
   <section class="projects" aria-labelledby="projects-h">
-    <h2 class="projects-h" id="projects-h"><span class="sr"><span class="t-zh">项目</span><span class="t-en" lang="en">Projects</span></span><svg class="fleuron" viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#F7C9D6"><path id="petal" d="M0-1.2C-2.9-2.6-3.9-6.6-2.2-9.8L0-8.2 2.2-9.8C3.9-6.6 2.9-2.6 0-1.2Z"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></g><circle r="1.6" fill="#E893AD"/></svg></h2>
+    <div class="projects-h"><h2 class="sr" id="projects-h"><span class="t-zh">项目</span><span class="t-en" lang="en">Projects</span></h2><svg class="fleuron" viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#F7C9D6"><path id="petal" d="M0-1.2C-2.9-2.6-3.9-6.6-2.2-9.8L0-8.2 2.2-9.8C3.9-6.6 2.9-2.6 0-1.2Z"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></g><circle r="1.6" fill="#E893AD"/></svg></div>
     <a class="project" href="wtfml/"><img src="wtfml/assets/icon/wtfml.svg" width="40" height="40" alt=""><b>WTFML</b><span><span class="t-zh">优雅、易用、一站式的现代 Minecraft 启动器。</span><span class="t-en" lang="en">An elegant, easy-to-use, all-in-one, modern Minecraft launcher.</span></span></a>
   </section>
+  <button class="hint" type="button" hidden><span class="sr"><span class="t-zh">查看全部项目与日志</span><span class="t-en" lang="en">All projects and posts</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 8 7 8-7"/></svg></button>
 </main>
+
+<!-- 第二屏：有第二个项目或第一篇日志（blog/posts.json）时由 home.js 填好再显示，否则整段不出现 -->
+<section class="more" id="more" hidden>
+  <section class="all" aria-labelledby="all-h">
+    <h2 class="rule" id="all-h"><span class="t-zh">全部项目</span><span class="t-en" lang="en">All Projects</span></h2>
+    <div class="list"></div>
+  </section>
+  <section class="log" aria-labelledby="log-h" hidden>
+    <h2 class="rule" id="log-h"><span class="t-zh">组织日志</span><span class="t-en" lang="en">Blog</span></h2>
+    <ol class="posts" role="list"></ol>
+    <button class="rest" type="button" hidden><span class="t-zh">全部日志</span><span class="t-en" lang="en">All Posts</span></button>
+  </section>
+  <footer class="foot">
+    <a href="members/" data-soft><span class="t-zh">成员</span><span class="t-en" lang="en">Members</span></a>
+    <a href="https://github.com/Hyperlands">GitHub</a>
+    <a href="https://discord.gg/FUWDcnDGVp">Discord</a>
+  </footer>
+</section>
 
 <script src="js/home.js" defer></script>
 </body>

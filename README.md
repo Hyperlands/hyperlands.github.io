@@ -2,6 +2,18 @@
 
 Hyperlands 组织官网。根目录是组织首页，`wtfml/` 是 WTFML 启动器站，`members/` 是成员空间。
 
+## 组织首页
+
+- 加一个项目：在 `index.html` 的项目目录里复制一行 `<a class="project">`，改图标、名字、一句介绍（中英各一句）和链接。只写这一处：两个以上时首页自动轮换，第二屏的「全部项目」也由它生成。
+- 加一篇日志：在 `blog/posts.json` 的数组里加一条，顺序不限，页面按日期排列：
+
+  ```json
+  { "title": { "zh": "中文标题", "en": "English title" }, "date": "2026-12-23", "author": "GitHub 用户名", "link": "blog/<名>/" }
+  ```
+
+  `author` 用来取 `members/<用户名小写>/avatar.webp` 作头像；`link` 可以指向 `blog/<名>/`，也可以指向成员空间里的文章。
+- 只有一个项目且没有日志时，首页只有第一屏。
+
 ## 成员空间
 
 每位成员在 `members/` 下有一个自己的文件夹，文件夹名是 GitHub 用户名的小写形式：

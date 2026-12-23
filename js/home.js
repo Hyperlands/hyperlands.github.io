@@ -1,4 +1,4 @@
-// Hyperlands 组织首页：语言切换、樱枝摇摆与视差、画布粒子（花瓣 / 飞鸟 / 散景 / 浮尘）、天空视频、标签页隐藏时全停、点进项目的转场
+// Hyperlands 组织首页：项目轮换、第二屏、语言切换、樱枝摇摆与视差、画布粒子（花瓣 / 飞鸟 / 散景 / 浮尘）、天空视频、标签页隐藏时全停、点进项目的转场
 // 参数照原壁纸 scene.json（见 官网/素材/sakura-web/场景说明.md），换算到 1920×1080 的屏上
 (function () {
   var R = document.documentElement;
@@ -41,7 +41,7 @@
   var back = document.getElementById('fx-back'), front = document.getElementById('fx-front');
   if (!back.getContext) return;
   // 天空：视频有新帧（30fps）才画一次；暂停、标签页藏起、加载失败时自然不画。
-  // 画布别设 alpha:false / desynchronized：带透明通道的画布在花枝底下不会被浏览器垫进硬件叠加层（见 css/home.css .sky）
+  // 视频不直接上屏的缘由见 css/home.css .sky。画布别设 alpha:false / desynchronized：没验证过，可能重新出现黑影
   var skyCanvas = document.getElementById('sky-canvas'), skyG = skyCanvas.getContext('2d');
   if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(function paintSky() {
     skyG.drawImage(video, 0, 0, skyCanvas.width, skyCanvas.height);
@@ -49,7 +49,7 @@
   });
   var bc = back.getContext('2d'), fc = front.getContext('2d');
   var layers = ['f1', 'f2', 'f3'].map(function (k) { var el = document.querySelector('.' + k); return { box: el, img: el.querySelector('img') }; });
-  var sky = document.querySelector('.layer.sky');
+  var sky = document.querySelector('.layer.sky'), veil = document.querySelector('.veil');
 
   // 天空视频、高分屏用的大樱枝都等页面加载完再取（首屏只要海报图和小图）
   addEventListener('load', function () {
@@ -75,12 +75,14 @@
   }
 
   // —— 尺寸 ——
-  var W, H, DPR, U;
+  var W, H, DPR, U, lift;
   function resize() {
     W = innerWidth; H = innerHeight;
     DPR = Math.min(devicePixelRatio || 1, small ? 1.25 : 1.5);
     [back, front].forEach(function (c) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
     U = Math.min(2, Math.max(.62, Math.sqrt(W * H / 2073600)));  // 相对 1920×1080 的尺度
+    // 滚完一屏，各层往上走多远：近的快、远的慢，至少走到整枝出画面
+    lift = layers.map(function (L, i) { return Math.max(H * [1, 1.25, 1.5][i], L.box.offsetTop + L.box.offsetHeight + H * .04); });
   }
   resize();
   addEventListener('resize', resize);
@@ -157,6 +159,10 @@
   var t0 = 0, last = 0, raf = 0, started = false, lite = false, slow = [], prev = 0;
   function wind(t) { return 1 + .35 * Math.sin(t * .13) + .2 * Math.sin(t * .41 + 1) + 1.6 * Math.exp(-t / 2.2); }  // 开场一阵风，之后忽强忽弱
 
+  var deep = null, lastY = 0, gust = 0;  // deep：第二屏的虚化层，没有第二屏时是 null；gust：换项目时带起的一阵风
+  // 往下滚时粒子跟着往上让（近的让得多）；从上沿出去的从下沿补回来
+  function rise(p, d) { p.y -= d; if (d > 0 && p.y < -60) p.y += H + 120; else if (d < 0 && p.y > H + 60) p.y -= H + 120; }
+
   function drawPetal(g, p, t, dt, k) {
     p.x += (p.vx * k + Math.sin(t * .9 + p.ph) * 26 * U) * dt;
     p.y += (p.vy + Math.cos(t * .7 + p.ph) * 14 * U) * dt;
@@ -187,18 +193,34 @@
     var e = 1 - Math.exp(-dt / .7);
     mx += (tx - mx) * e; my += (ty - my) * e;
     var px = 4 * U;
-    sky.style.transform = 'translate3d(' + (-mx * px * .5).toFixed(2) + 'px,' + (-my * px * .3).toFixed(2) + 'px,0)';
+    // 滚到第二屏：0 → 1，花枝上移出画面、天空推近，虚化层淡入
+    var Y = deep ? scrollY : 0, v = Math.min(1, Math.max(0, Y / H)), dY = Y - lastY; lastY = Y;
+    sky.style.transform = 'translate3d(' + (-mx * px * .5).toFixed(2) + 'px,' + (-my * px * .3 - v * H * .05).toFixed(2) + 'px,0) scale(' + (1 + v * .12).toFixed(4) + ')';
+    if (deep) {
+      var f = Math.min(1, v / .45);  // 花枝在滚过半屏前就虚掉：先盖上虚的，再撤掉清楚的
+      deep.sky.style.opacity = (v * .85).toFixed(3); deep.dusk.style.opacity = v.toFixed(3); veil.style.opacity = (1 - v).toFixed(3);
+      // 远景：滚头 8% 先换成下沿渐隐的虚图，再往上走，边走边化进天里
+      deep.soft[0].style.opacity = Math.min(1, v / .04, Math.max(0, (.75 - v) / .5)).toFixed(3); layers[0].img.style.opacity = Math.min(1, Math.max(0, 2 - v / .04)).toFixed(3);
+      for (var d = 1; d < 3; d++) { deep.soft[d].style.opacity = Math.min(1, f * 2).toFixed(3); layers[d].img.style.opacity = Math.min(1, 2 - f * 2).toFixed(3); }
+    }
 
     // 樱枝摇摆（foliagesway：四阶正弦叠加，越近越快）+ 水波微动；只转图片，外框留给入场和视差
     for (var j = 0; j < 3; j++) {
       var L = layers[j], depth = [2, 4, 6][j], sp = [1.2, 1.6, 2.2][j] * .55, amp = [.38, .62, .95][j];
       var a = amp * (Math.sin(t * sp + j) + .32 * Math.sin(t * sp * 2.3 + 1.7 + j) + .12 * Math.sin(t * sp * 4.1 + .4));
       var wy = Math.sin(t * 1.25 * .6 + j * 2) * 2.2 * U;
+      if (deep) { L.box.style.visibility = v < 1 ? '' : 'hidden'; if (v === 1) continue; }
       L.img.style.transform = 'rotate(' + a.toFixed(3) + 'deg) translate3d(0,' + wy.toFixed(2) + 'px,0)';
-      L.box.style.transform = 'translate3d(' + (-mx * px * depth).toFixed(2) + 'px,' + (-my * px * depth * .6).toFixed(2) + 'px,0)';
+      if (deep) deep.soft[j].style.transform = L.img.style.transform;
+      L.box.style.transform = 'translate3d(' + (-mx * px * depth).toFixed(2) + 'px,' + (-my * px * depth * .6 - (j ? v : Math.max(0, v - .08) / .92) * lift[j]).toFixed(2) + 'px,0)';
     }
 
-    var k = wind(t);
+    gust *= Math.exp(-dt / .8);
+    var k = wind(t) + 1.8 * gust;
+    if (dY) {
+      backP.concat(flock).forEach(function (p) { rise(p, dY * .25); });
+      frontP.concat(glows).forEach(function (p) { rise(p, dY * .5); });
+    }
     // 后层：飞鸟 + 远景花瓣（在樱枝后面）
     bc.setTransform(1, 0, 0, 1, 0, 0); bc.clearRect(0, 0, back.width, back.height);
     if (birds.complete && birds.naturalWidth) {
@@ -243,6 +265,91 @@
     if (document.hidden) { stop(); video.pause(); R.classList.add('is-paused'); }
     else { R.classList.remove('is-paused'); if (video.src) video.play().catch(function () {}); if (started) start(); }
   });
+  // —— 项目轮换：两个以上才开。一行走完 7 秒（CSS 里底线那条 p-fill 动画）换下一行，悬停、键盘焦点、滚走、标签页藏起都由 CSS 停住那条动画 ——
+  var dir = document.querySelector('.projects'), rows = [].slice.call(dir.querySelectorAll('.project'));
+  var list = rows.map(function (a) { return a.cloneNode(true); });  // 第二屏「全部项目」
+  function pair(zh, en) {
+    return [['t-zh', zh], ['t-en', en]].map(function (x) { var s = document.createElement('span'); s.className = x[0]; s.textContent = x[1]; if (x[0] === 't-en') s.lang = 'en'; return s; });
+  }
+  if (rows.length > 1) {
+    var cur = 0, fleuron = dir.querySelector('.fleuron'), petalD = fleuron.querySelector('path').getAttribute('d'), box = document.createElement('div'), from = null;
+    box.className = 'buds'; box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'projects-h');
+    var buds = rows.map(function (a, i) {
+      var b = document.createElement('button'), sr = document.createElement('span'), name = a.querySelector('b').textContent;
+      b.type = 'button'; b.className = 'bud'; sr.className = 'sr'; sr.append.apply(sr, pair('显示 ' + name, 'Show ' + name));
+      b.innerHTML = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><g>' + [-2, 2, -1, 1, 0].map(function (k) { return '<path class="p" style="--k:' + k + '" d="' + petalD + '"/>'; }).join('') +
+        '<path class="c" d="M0 0C-4.6-1.4-4.8-6.4 0-11 4.8-6.4 4.6-1.4 0 0Z"/><path class="s" d="M0 .8C-3 .4-3.6-2-3.3-4.4-2-3.7-.9-3 0-1.8.9-3 2-3.7 3.3-4.4 3.6-2 3 .4 0 .8ZM-.45.4h.9v3.4h-.9Z"/><circle r="1.6"/></g></svg>';
+      b.appendChild(sr); b.addEventListener('click', function () { turn(i); });
+      box.appendChild(b); return b;
+    });
+    fleuron.replaceWith(box);
+    var show = function () {
+      rows.forEach(function (a, i) { a.classList.toggle('is-on', i === cur); a.inert = i !== cur; });
+      buds.forEach(function (b, i) { if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    };
+    var turn = function (n, right) {
+      n = (n + rows.length) % rows.length;
+      if (n === cur) return;
+      var old = rows[cur];
+      old.style.setProperty('--at', new DOMMatrix(getComputedStyle(old, '::after').transform).a);  // 没走完就被点走：底线停在原处淡掉
+      dir.style.setProperty('--blow', right ? 1 : -1);
+      rows.forEach(function (a) { a.classList.toggle('is-out', a === old); });
+      dir.classList.add('is-turned');
+      cur = n; gust = right ? 0 : 1; show();
+    };
+    dir.addEventListener('animationend', function (e) {
+      if (e.animationName === 'p-fill') turn(cur + 1);
+      else if (e.animationName === 'p-gone') e.target.classList.remove('is-out');
+    });
+    // 手机左右滑：竖着滑时浏览器接管滚动并发 pointercancel，不会走到这里
+    dir.addEventListener('pointerdown', function (e) { from = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY }; });
+    dir.addEventListener('pointermove', function (e) {
+      var dx = from ? e.clientX - from.x : 0;
+      if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(e.clientY - from.y) * 1.5) return;
+      from = null; turn(cur + (dx < 0 ? 1 : -1), dx > 0);
+    });
+    ['pointerup', 'pointercancel'].forEach(function (k) { dir.addEventListener(k, function () { from = null; }); });
+    new IntersectionObserver(function (es) { dir.classList.toggle('is-away', es[es.length - 1].intersectionRatio < .5); }, { threshold: .5 }).observe(dir);
+    dir.classList.add('is-live'); show();
+    openMore();
+  }
+
+  // —— 第二屏：有第二个项目或第一篇日志才打开 ——
+  function openMore() {
+    if (deep) return;
+    var more = document.getElementById('more'), hint = document.querySelector('.hint');
+    var el = function (tag, cls, to) { var x = document.createElement(tag); x.className = cls; to.appendChild(x); return x; };
+    deep = { sky: el('i', '', sky), dusk: el('div', 'dusk', sky), soft: ['assets/home/flower-1-soft.webp', 'assets/home/flower-2-soft.webp', 'assets/home/flower-3-soft.webp'].map(function (u, i) {
+      var m = el('img', 'soft', layers[i].box); m.alt = ''; m.src = u; return m;
+    }) };
+    list.forEach(function (a, i) { a.style.setProperty('--i', i + 1); more.querySelector('.list').appendChild(a); });
+    more.hidden = hint.hidden = false;
+    R.classList.add('has-more');
+    hint.addEventListener('click', function () { more.scrollIntoView({ behavior: 'smooth' }); });
+    new IntersectionObserver(function (es, io) { if (es[es.length - 1].isIntersecting) { more.classList.add('is-in'); io.disconnect(); } }, { rootMargin: '0px 0px -25% 0px' }).observe(more);
+  }
+  window.homePosts.then(function (posts) {
+    if (!posts.length) return;
+    openMore();
+    var log = document.querySelector('.log'), ol = log.querySelector('.posts'), rest = log.querySelector('.rest');
+    posts.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var items = posts.map(function (p, i) {
+      var li = document.createElement('li'), a = document.createElement('a'), t = document.createElement('time'), b = document.createElement('b'), m = document.createElement('img');
+      a.className = 'post'; a.href = p.link; if (a.origin === location.origin) a.setAttribute('data-soft', '');
+      a.style.setProperty('--i', i < 5 ? i + 3 : i - 5);
+      t.dateTime = p.date; t.textContent = p.date.replace(/-/g, '.');
+      b.append.apply(b, pair(p.title.zh, p.title.en));
+      m.src = 'members/' + p.author.toLowerCase() + '/avatar.webp'; m.width = m.height = 28; m.alt = m.title = p.author;
+      a.append(t, b, m); li.appendChild(a); li.hidden = i >= 5; ol.appendChild(li); return li;
+    });
+    log.hidden = false; rest.hidden = items.length <= 5;
+    rest.addEventListener('click', function () {
+      items.forEach(function (li) { li.hidden = false; });
+      rest.hidden = true;
+      items[5].firstChild.focus({ preventScroll: true });  // 按钮没了，焦点交给展开的第一篇
+    });
+  });
+
   function go() { if (started) return; started = true; start(); }
   if (R.classList.contains('is-ready')) go(); else document.addEventListener('home-ready', go);
 })();
