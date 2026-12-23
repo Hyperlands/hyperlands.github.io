@@ -4,7 +4,7 @@
 @media (max-aspect-ratio: 1/1) { .s-peak.no-gl { background: url(still-p.webp) 50% 57% / cover; } }
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
-[data-scene="pink-peak"] { --deep: 14, 20, 44; }
+[data-scene="pink-peak"] { --deep: 14, 20, 44; --dusk: 24, 32, 74; }
 [data-scene="pink-peak"] :is(.brand, .projects, .more) { text-shadow: 0 1px 3px rgba(var(--deep), .6), 0 2px 24px rgba(var(--deep), .55); }
 [data-scene="pink-peak"] .mark { filter: drop-shadow(0 2px 10px rgba(var(--deep), .55)) drop-shadow(0 8px 26px rgba(var(--deep), .35)); }
 [data-scene="pink-peak"] :is(.brand, .projects)::before { display: none; }  /* 压暗画在画面里（scene.js），不用再垫暗晕 */

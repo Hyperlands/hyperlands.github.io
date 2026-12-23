@@ -36,7 +36,7 @@
 
   // —— 场景：一个场景占一层 .stage；切换时新的一层淡入盖住旧的，字从原来的位置滑到新排版的位置 ——
   var S = window.homeScenes, stage = document.querySelector('.scene');
-  var scene = null, playing = false, moreOpen = false, TEXT = ['.mark', '.name', '.motto', '.projects'];
+  var scene = null, drawn = false, playing = false, moreOpen = false, TEXT = ['.mark', '.name', '.motto', '.projects'];
   function mount(name, intro) {
     var def = S[name], box = document.createElement('div'), s;
     box.className = 'stage'; stage.appendChild(box);
@@ -72,6 +72,18 @@
       r.selectNodeContents(el);
       t = (/name|motto/.test(q) ? r : el).getBoundingClientRect(); return { el: el, x: t.left, y: t.top, w: t.width, h: t.height };
     });
+  }
+  // 一起滑过去时谁会和别的字叠上：沿途取 40 个位置看，撞上的先让商标淡，再让目录淡，名字和题词总在
+  function crossing(from, to) {
+    var out = [];
+    function at(i, p) { var a = from[i], b = to[i], f = function (k) { return a[k] + (b[k] - a[k]) * p; }; return { l: f('x') + 4, t: f('y') + 4, r: f('x') + f('w') - 4, b: f('y') + f('h') - 4 }; }
+    [0, 3].forEach(function (i) {
+      for (var n = 1; n < 40 && !out[i]; n++) for (var k = 0; k < 4; k++) {
+        var a = at(i, n / 40), b = at(k, n / 40);
+        if (k !== i && !out[k] && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) out[i] = true;
+      }
+    });
+    return out;
   }
   // 垫在字后面的晕是各场景自己的 ::before：换的时候旧的照原样留一份淡出，新的淡入
   function halos() {
@@ -118,12 +130,15 @@
   }
   function swap(next) {
     var old = scene, from = spots(), fade = halos();
-    next.start(); scene = next;
+    next.start(); scene = next; drawn = true;
     R.classList.add('is-turning'); R.dataset.scene = next.name; S.tint(next.name);
-    spots().forEach(function (b, i) {  // 新排版已生效：从旧位置、旧字号滑过来
+    var to = spots(), out = crossing(from, to);
+    to.forEach(function (b, i) {  // 新排版已生效：从旧位置、旧字号滑过来；会撞上别的字的，原地淡掉、到了新位置再现出来
       var a = from[i], k = /projects/.test(TEXT[i]) ? a.w / b.w : a.h / b.h, e = b.el.getBoundingClientRect();
+      var start = 'translate(' + (a.x - e.left - k * (b.x - e.left)) + 'px,' + (a.y - e.top - k * (b.y - e.top)) + 'px) scale(' + k + ')';
       b.el.style.transformOrigin = '0 0';
-      b.el.animate([{ transform: 'translate(' + (a.x - e.left - k * (b.x - e.left)) + 'px,' + (a.y - e.top - k * (b.y - e.top)) + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.45, 0, .15, 1)' })
+      b.el.animate(out[i] ? [{ transform: start, opacity: 1, easing: 'ease-out' }, { transform: start, opacity: 0, offset: .22 }, { transform: 'none', opacity: 0, offset: .7, easing: 'ease-in-out' }, { transform: 'none', opacity: 1 }] : [{ transform: start }, { transform: 'none' }],
+        { duration: 1500, easing: out[i] ? 'linear' : 'cubic-bezier(.45, 0, .15, 1)' })
         .finished.then(function () { b.el.style.transformOrigin = ''; });
     });
     fade(); dress(next.def, true);
@@ -161,7 +176,15 @@
     list.forEach(function (n) { g.appendChild(item(n, 'menuitemradio', [el('span', 'scene-name', S[n].zh, S[n].en), el('span', 'scene-time', TIMES[S[n].time][0], TIMES[S[n].time][1])])); });
     menu.firstChild.appendChild(g);
   });
-  function say(text) { said.replaceChildren.apply(said, text); }  // 只给读屏
+  var shown = null;
+  function say(text) {  // 读屏都读；没换成的那句也显示在入口下方，约 4 秒后淡出
+    said.replaceChildren.apply(said, text);
+    if (shown) shown.cancel();
+    said.classList.toggle('sr', !fail);
+    if (!fail) return;
+    shown = said.animate([{ opacity: 0 }, { opacity: 1, offset: .07 }, { opacity: 1, offset: .87 }, { opacity: 0 }], 4600);
+    shown.onfinish = function () { said.classList.add('sr'); };
+  }
   function mark() {
     items.forEach(function (i) { i.el.setAttribute('aria-checked', i.name ? i.name === (scene ? scene.name : R.dataset.scene) : S.auto); });
     pick.removeAttribute('aria-busy');
@@ -189,7 +212,7 @@
   // 标签页藏起来：场景和 CSS 动画全停；回来接着动，时间不跳
   document.addEventListener('visibilitychange', function () {
     R.classList.toggle('is-paused', document.hidden);
-    if (scene && playing) scene[document.hidden ? 'stop' : 'start']();
+    if (drawn && playing) scene[document.hidden ? 'stop' : 'start']();
   });
   // —— 项目轮换：两个以上才开。一行走完 7 秒（CSS 里底线那条 p-fill 动画）换下一行，悬停、键盘焦点、滚走、标签页藏起都由 CSS 停住那条动画 ——
   var dir = document.querySelector('.projects'), rows = [].slice.call(dir.querySelectorAll('.project'));
@@ -273,13 +296,12 @@
     });
   });
 
-  function go() { if (playing) return; playing = true; if (scene) scene.start(); }
+  function go() { if (playing) return; playing = true; if (drawn) scene.start(); }
   // 第一个场景：index.html 开头已经在下它的文件；画出第一帧后入场（window.homeFirst，和字体一起等）
   first = window.homeFirst = S.load(R.dataset.scene).then(function () {
     scene = mount(R.dataset.scene, true); mark();
     dress(scene.def);
-    if (playing) scene.start();
     return scene.ready;
-  });
+  }).then(function () { drawn = true; if (playing) scene.start(); });  // 第一帧没画好之前不能动：着色器还在编
   if (R.classList.contains('is-ready')) go(); else document.addEventListener('home-ready', go);
 })();

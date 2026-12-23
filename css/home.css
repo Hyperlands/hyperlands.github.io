@@ -62,7 +62,7 @@ html:not(.js) :is([data-lang-toggle], .pick, .scenes) { display: none; }  /* 切
 .pill:focus-visible { outline: 2px solid #2A2545; outline-offset: -2px; box-shadow: 0 0 0 3px rgba(255, 250, 252, .85); }  /* 深框外再描一圈浅边，落在深色枝条上也看得见 */
 
 /* ================= 换场景：顶栏的「场景」和它展开的列表 =================
- * 不用面板：角上的光暗下来一片（边缘化开，颜色取场景的 --deep），字像书的目录一样直接排在上面 */
+ * 不用面板：角上的光暗下来一片（边缘化开，），字像书的目录一样直接排在上面 */
 .pill, .pill svg { transition: color 350ms ease, text-shadow 350ms ease, filter 350ms ease; }
 .is-turning :is(.pill, .pill svg) { transition-duration: 1500ms; }  /* 换场景时跟着画面一起变色 */
 .top::before { transition: opacity 350ms ease; }
@@ -78,7 +78,8 @@ html:not(.js) :is([data-lang-toggle], .pick, .scenes) { display: none; }  /* 切
 .scenes { --row: 44px; position: absolute; top: calc(100% - 12px); right: clamp(20px, 3vw, 44px); width: max-content; max-width: calc(100vw - 40px); font-size: 15px; color: #fff;
   text-shadow: 0 1px 2px rgba(var(--deep, 18, 44, 102), .6); visibility: hidden; opacity: 0; transition: opacity 260ms ease, visibility 0s 260ms; }
 .pick[aria-expanded="true"] + .scenes { visibility: visible; opacity: 1; transition: opacity 420ms ease; }
-.scenes::before { content: ""; position: absolute; z-index: -1; inset: -260px -260px -180px -220px; pointer-events: none; border-bottom-left-radius: 50%; background: rgba(var(--deep, 18, 44, 102), .72); filter: blur(90px); }
+/* 过渡放得很宽，像天色自己深下去；颜色取场景的 --dusk，没写就用 --deep。高度不超过一屏，只有一屏的页面不会被它撑出滚动条 */
+.scenes::before { content: ""; position: absolute; z-index: -1; top: -430px; right: -400px; width: calc(100% + 800px); height: min(calc(100% + 770px), calc(100svh + 350px)); pointer-events: none; border-bottom-left-radius: 50%; background: rgba(var(--dusk, var(--deep, 18, 44, 102)), .72); filter: blur(180px); }
 .scenes > div { max-height: calc(100svh - 84px); padding: 4px 9px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .scene-item { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px; width: 100%; min-height: var(--row); padding: 0; border: 0; background: none; font: 400 1em/1.35 var(--ui); letter-spacing: .06em; text-align: left; color: rgba(255, 255, 255, .94); text-shadow: inherit; cursor: pointer; }
 .scene-name { position: relative; padding: 5px 0; }
@@ -95,6 +96,15 @@ html[lang="en"] .scene-item { gap: 16px; letter-spacing: .01em; }
 html[lang="en"] .season { padding-left: 4.5em; }
 html[lang="en"] .season-name { font: italic 500 1.27em/var(--row) var(--italic); }
 .pick[aria-expanded="true"] + .scenes :is(.scene-item, .season-name) { animation: p-rise 620ms var(--enter) backwards; }
+
+/* 没换成时入口下方的一行小字，平时只给读屏（.sr）。字色跟顶栏，背后垫一团软晕：写了 --deep 的是白字垫深色，深字的垫浅色 */
+.note { position: absolute; z-index: -1; }
+.note.sr { height: 1px; min-width: 0; padding: 0; }
+.note:not(.sr) { top: calc(100% - 14px); right: clamp(20px, 3vw, 44px); display: block; width: max-content; max-width: calc(100vw - 32px); height: auto; padding: 4px 9px; line-height: 1.5; letter-spacing: .06em; text-align: right; text-wrap: balance; pointer-events: none; }
+.note > span { margin: 0; }
+.note:not(.sr)::before { content: ""; position: absolute; z-index: -1; inset: -30px -60px -24px -50px; border-radius: 40px; background: rgba(var(--dusk, var(--deep, 255, 246, 250)), .66); filter: blur(28px); opacity: .7; }
+.note::after { display: none; }
+.top:has([aria-expanded="true"]) .note { visibility: hidden; }
 
 /* ================= 商标、简介、项目 ================= */
 .hero { position: relative; z-index: 3; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
@@ -198,7 +208,9 @@ html[lang="en"] .is-live .project .t-zh, html:not([lang="en"]) .is-live .project
   .hero { align-items: center; padding: 96px 20px max(28px, env(safe-area-inset-bottom)); }
   .top { padding: 16px 16px; }
   .scenes { right: 16px; max-width: calc(100vw - 32px); }
-  .scenes::before { left: -100vw; bottom: -64px; border-radius: 0; filter: blur(36px); }  /* 小屏：整条天一起暗，不留左边那道边 */
+  .note:not(.sr) { right: 16px; }
+  .note:not(.sr)::before { opacity: 1; }  /* 小屏上这行字常压着亮云 */
+  .scenes::before { top: -260px; right: -260px; width: calc(100% + 260px + 100vw); height: min(calc(100% + 324px), calc(100svh + 200px)); border-radius: 0; filter: blur(36px); }  /* 小屏：整条天一起暗，不留左边那道边 */
   .has-more .hero { padding-bottom: max(68px, calc(env(safe-area-inset-bottom) + 58px)); }  /* 给向下提示让出位置 */
   .list { grid-template-columns: minmax(0, 1fr); }
   .more { width: min(100%, 860px); }
@@ -210,7 +222,7 @@ html[lang="en"] .is-live .project .t-zh, html:not([lang="en"]) .is-live .project
 @media (max-aspect-ratio: 1/1) and (min-width: 1000px) {  /* 竖过来的大屏：第二屏的字和行距放大一档 */
   .more { width: min(100%, 1040px); gap: 120px; }
   .scenes { --row: 54px; right: 30px; font-size: 18px; }
-  .scenes::before { left: -240px; bottom: -220px; border-bottom-left-radius: 50%; filter: blur(100px); }
+  .scenes::before { top: -470px; right: -440px; width: calc(100% + 920px); height: calc(100% + 880px); border-bottom-left-radius: 50%; filter: blur(200px); }
   .rule { font-size: 21px; margin-bottom: 16px; }
   .rule > .t-en { font-size: 30px; }
   .list .project { padding-block: 24px 25px; }

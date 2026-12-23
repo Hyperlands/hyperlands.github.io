@@ -4,7 +4,7 @@
 @media (max-aspect-ratio: 1/1) { .s-sea.no-gl { background: url(still-p.webp) 50% 38% / cover; } }
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
-[data-scene="sea"] { --deep: 2, 34, 68; }
+[data-scene="sea"] { --deep: 2, 34, 68; --dusk: 0, 44, 98; }
 [data-scene="sea"] :is(.brand, .projects, .more) { text-shadow: 0 1px 3px rgba(var(--deep), .55), 0 2px 24px rgba(var(--deep), .55); }
 [data-scene="sea"] :is(.brand, .projects)::before { display: none; }  /* 字落在暗处，不用垫暗晕 */
 [data-scene="sea"] .project > span { color: rgba(255, 255, 255, .92); }
