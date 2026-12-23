@@ -16,6 +16,7 @@
 [data-scene="rain-hills"] .pill { color: #10222A; text-shadow: 0 0 2px rgba(244, 249, 251, .85), 0 0 10px rgba(240, 247, 250, .7); }
 [data-scene="rain-hills"] .pill svg { filter: drop-shadow(0 0 2px rgba(244, 249, 251, .85)) drop-shadow(0 0 6px rgba(240, 247, 250, .6)); }
 [data-scene="rain-hills"] .pill:focus-visible { outline-color: #10222A; }
+[data-scene="rain-hills"] .note:not(.sr)::before { background: rgba(244, 249, 251, .8); opacity: 1; }  /* 没换成的提示是深字，垫浅色；--dusk 只给展开的列表用 */
 [data-scene="rain-hills"] .top:has([aria-expanded="true"]) .pill { color: #fff; text-shadow: 0 1px 3px rgba(var(--lake), .6); }
 [data-scene="rain-hills"] .top:has([aria-expanded="true"]) .pill svg { filter: drop-shadow(0 1px 3px rgba(var(--lake), .6)); }
 

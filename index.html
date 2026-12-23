@@ -7,9 +7,9 @@
 <meta name="description" content="The Distant Utopia, our Avalon">
 <meta name="theme-color" content="#3D7CC9">
 <link rel="canonical" href="https://hyperlands.github.io/">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="assets/home/hyperlands-icon-256.png" type="image/png">
-<link rel="apple-touch-icon" href="assets/home/hyperlands-icon-256.png">
+<link rel="icon" href="favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="assets/home/hyperlands-icon-256.png" type="image/png" sizes="256x256">
+<link rel="apple-touch-icon" href="assets/home/apple-touch-icon.png">
 <link rel="preload" href="fonts/home/cinzel-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   // 语言：照启动器站 lang.js 的 wtfml-lang 规则——记住过就照记住的，没记住过看浏览器语言；只这一页，页内切换，不跳 /en/
@@ -60,11 +60,13 @@
       document.querySelector('meta[name="theme-color"]').content = S[n].bar;
       try { sessionStorage.setItem('home-curtain', S[n].curtain); } catch (e) {}
     };
+    // 商标：四季各一张，按场景的 season 取，四张里 H 的位置逐像素相同
+    S.mark = function (n) { var i = new Image(720, 551); i.alt = ''; i.src = 'assets/home/hyperlands-mark-' + S[n].season + '.webp'; return i; };
     // 只在打开页面时定一次：这次访问手动选过就照选的，没有就跟随时节
     try { pick = sessionStorage.getItem('home-scene'); } catch (e) {}
     S.auto = names.indexOf(pick) < 0;
     r.dataset.scene = pick = S.auto ? S.now() : pick;
-    S.tint(pick);
+    S.tint(pick); S.first = S.mark(pick);
     var done = false, files = S.load(pick);
     function ready() { if (done) return; done = true; r.classList.add('is-ready'); document.dispatchEvent(new Event('home-ready')); }
     setTimeout(function () { files.then(ready, ready); }, 1200);
@@ -72,7 +74,7 @@
     document.addEventListener('DOMContentLoaded', function () {
       var w = [window.homePosts];
       if (document.fonts && document.fonts.load) w.push(document.fonts.load('400 40px Cinzel', 'HYPERLANDS'), document.fonts.load('italic 500 20px "Cormorant Garamond"', 'Avalon'));
-      w.push(window.homeFirst);
+      w.push(window.homeFirst, S.first.decode().catch(function () {}));
       Promise.all(w).then(ready, ready);
     });
   })();
@@ -107,7 +109,8 @@
 
 <main class="hero">
   <div class="brand">
-    <img class="mark" src="assets/home/hyperlands-mark.webp" width="480" height="367" alt="">
+    <!-- 商标由上面的 S.mark 按季节取；没有 JS 时场景是樱花，配春季版 -->
+    <div class="mark"><script>document.currentScript.replaceWith(homeScenes.first)</script><noscript><img src="assets/home/hyperlands-mark-spring.webp" width="720" height="551" alt=""></noscript></div>
     <h1 class="name" aria-label="Hyperlands">HYPERLANDS</h1>
     <p class="motto" lang="en">The Distant Utopia, our Avalon</p>
   </div>

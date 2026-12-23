@@ -9,7 +9,7 @@ homeScenes['rain-hills'].mount = function (box, opt) {
     // 都按底图的像素记。w 宽，hz 水边；hill 山图的 左 上 宽 高；sky 云带的 一圈宽、高；sun 太阳（在云后）；fall 瀑布的 中线 x、顶、底、半宽；cx 屏幕中心对着底图哪儿
     // lit 常亮的几处 [x y 横半径 纵半径]
     // mist 每一缕雾：[第几层，x，y，宽，不透明度，每秒往右、往上走多少，几秒一轮，起点（0～1），贴图]。层：0 远山后，1 瀑布前、前坡后，2 左山前、中坡后，3 中坡前、近坡后
-    p: { w: 1530, hz: 1700, cx: 765, hill: [0, 366.8, 1530, 1334.2], sky: [2646, 600], sun: [1837, 300], fall: [988, 716, 888, 15],
+    p: { w: 1530, hz: 1700, cx: 765, hill: [0, 366.8, 1530, 1431.4], sky: [2646, 600], sun: [1837, 300], fall: [988, 716, 888, 15],
       lit: [[830, 850, 330, 190], [1330, 1130, 260, 260], [610, 1330, 260, 230]],
       mist: [[0, 980, 560, 760, .5, 3, .6, 71, .2, 0], [0, 330, 420, 520, .55, 3.4, 1, 64, .55, 2], [1, 250, 560, 460, .95, 5, 2.4, 52, .22, 1], [1, 470, 660, 420, .8, 5.6, 1.8, 47, .30, 0], [1, 760, 790, 360, .8, 5, 1.6, 43, .25, 3], [1, 1030, 880, 330, .55, 3, 1.6, 39, .4, 2],
         [2, 110, 700, 520, .85, 7, 1.6, 49, .25, 3], [2, 300, 790, 460, .75, 7.6, 2.2, 45, .55, 1],
@@ -73,14 +73,16 @@ vec3 heaven(vec2 p){
   // 顶栏用深字：角上太暗的云抬到够读，本来就亮的云和蓝天不动，云的样子还在
   float m=smoothstep(uTp.x-uR.x*.45,uTp.x,p.x)*smoothstep(uTp.y*4.5,uTp.y*.8,p.y+uTp.w),l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4;return c*mix(1.,sqrt(pow(pow(l,5.)+pow(uTp.z,5.),.2)/l),m);
 }
+float nearK,backD;       // 近树盖住这一点多少；树背后那座山的前后
 // 一点的山：颜色、前后（0 天～1 近岸树）、照到多少光
 vec3 land(vec2 p,out float dep,out float L){
   float T=uSt.x,D=uSt.z;vec2 u=(p-uHl.xy)/uHl.zw,h=p/uSu.z,d=p-uSu.xy;float up=clamp((uSu.w-p.y)/uSu.z,0.,1.),g=uWf.w*exp(-pow((p.x/uR.x-uGx.x)/.24,2.));
   // 近岸树：整棵慢慢晃，一簇簇叶子各晃各的，越高晃得越多；背后露出来的一圈从 uBack 补
   float a1=noise(vec2(h.x*3.3,T*.34)).x-.5,a2=noise(h*13.+vec2(-T*.5,T*.23)).y-.5,a3=noise(h*34.+vec2(-T*1.1,T*.7)).z-.5;
   vec2 w=vec2((a1*2.6+a2*1.5)*uWf.z+(10.+(a2+a3)*13.+a1*7.)*g,(a2*1.2+a3*.8)*(uWf.z+g*4.))*smoothstep(.0,.30,up)*uSu.z*.001;
-  vec4 a=texture(uHill,u),b=texture(uHill,u-w/uHl.zw);float na=smoothstep(.79,.86,a.a),nb=smoothstep(.86,.94,b.a);vec4 k=texture(uBack,u);
-  vec3 c=mix(mix(a.rgb,k.rgb,na),b.rgb,nb);dep=mix(mix(a.a,k.a,na),1.,nb)*step(0.,u.y)*step(u.y,1.);
+  vec4 a=texture(uHill,u),b=texture(uHill,u-w/uHl.zw);vec4 k=texture(uBack,u);float ko=1.001-k.a,na=smoothstep(.03,.20,(a.a-k.a)/ko),nb=smoothstep(.12,.88,(b.a-k.a)/ko);   // 树在这一点盖住多少：uBack 的透明通道是树背后那座山的前后，离树远的地方是 .95
+ 
+  vec3 c=mix(mix(a.rgb,k.rgb,na),b.rgb,nb);backD=min(a.a,k.a+.02);nearK=nb;dep=mix(backD,1.,nb)*step(0.,u.y)*step(u.y,1.);
   // 光：云缝漏下来的一片，走过山坡；每座山错开一点，看得出前后
   float near=max(textureLod(uHill,u,3.2).a,textureLod(uHill,u+vec2(0.,10./uHl.w),3.2).a);   // 这一点大约在哪座山上，过渡放软，交界处才不会镶一道亮边
   vec2 R=beam(d),q=h*vec2(1.7,2.3)+near*vec2(2.4,1.3);
@@ -90,16 +92,15 @@ vec3 land(vec2 p,out float dep,out float L){
   float l=dot(c,vec3(.3,.59,.11));
   vec3 shade=c*mix(vec3(.34,.41,.47),vec3(.68,.78,.81),D),lit=c*vec3(1.40,1.35,1.02)+vec3(.20,.17,.06)*l*l;
   c=mix(shade,lit,L);
-  // 瀑布：越往下越快，水丝被拉长
-  float fy=(p.y-uWf.x)/(uWf.y-uWf.x),fx=(p.x-uFg.z)/(uFg.w*(.62+.38*clamp(fy,0.,1.)));
+  // 瀑布：一整片白水帘，里面只有很柔的明暗竖纹往下走，越往下越快；两侧化开，落底散进水雾
+  float fy=(p.y-uWf.x)/(uWf.y-uWf.x),fx=(p.x-uFg.z)/(uFg.w*(.66+.34*clamp(fy,0.,1.)));
   if(fy>-.05&&fy<1.5&&abs(fx)<9.){
-    float m=1.-smoothstep(.43,.48,dep),v=sqrt(max(fy,0.)+.02),e=fx+(noise(vec2(v*6.-T*1.1,3.)).x-.5)*.5;
-    float th=noise(vec2(fx*2.8,v*5.-T*1.2)).x*.34+noise(vec2(fx*7.+9.,v*11.-T*2.6)).y*.36+noise(vec2(fx*15.,v*24.-T*5.6)).z*.30;   // 一团团水先后落下，同一个速度
-    float bd=smoothstep(1.05,.35,abs(e))*smoothstep(-.02,.03,fy)*smoothstep(1.06,.92,fy);
-    c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(.86,1.,.97),m*smoothstep(1.7,.9,abs(fx))*smoothstep(-.05,.02,fy)*smoothstep(1.2,1.,fy)*.85);c*=1.-.40*bd*m;
-    c=mix(c,vec3(.78,.85,.88)*mix(.80,1.08,L)*mix(.6,1.,D),bd*m*(.08+.80*smoothstep(.30,.72,th)));
+    float m=1.-smoothstep(.43,.48,dep),v=sqrt(max(fy,0.)+.02),e=fx+(noise(vec2(v*2.2-T*.5,3.)).x-.5)*.45;
+    float th=noise(vec2(fx*.9,v*2.6-T*.9)).x*.55+noise(vec2(fx*2.1+9.,v*4.2-T*1.7)).y*.45;th=mix(.55,th,smoothstep(.0,.35,fy));   // 出水口那一截是匀的，不忽宽忽窄
+    float bd=smoothstep(1.45,.15,abs(e))*smoothstep(-.012,.030,fy+(noise(vec2(fx*.8,7.)).x-.5)*.03)*smoothstep(1.08,.70,fy);
+    c=mix(c,vec3(.80,.86,.885)*mix(.80,1.06,L)*mix(.6,1.,D)*(.86+.24*smoothstep(.25,.75,th)),bd*m*(.74+.24*smoothstep(.2,.7,th)));
     vec2 z=vec2(fx/3.6,(fy-.98)*(uWf.y-uWf.x)/uFg.w/4.4);float pf=noise(vec2(z.x*1.7,z.y*1.7+T*.42)).x*.6+noise(vec2(z.x*4.+3.,z.y*4.+T*.8)).y*.4;   // 水脚的水汽，往上翻
-    c=mix(c,vec3(.78,.84,.87)*mix(.80,1.05,L)*mix(.6,1.,D),m*smoothstep(1.,.1,length(z*vec2(1.,z.y>0.?1.6:.62)))*smoothstep(.22,.72,pf)*.62);
+    c=mix(c,vec3(.78,.84,.87)*mix(.80,1.05,L)*mix(.6,1.,D),m*smoothstep(1.,.1,length(z*vec2(1.,z.y>0.?1.6:.62)))*smoothstep(.16,.70,pf)*.74);
   }
   float r=length(d)/uSu.z*uGx.y,cv=smoothstep(.04,.24,dep),far=pow(clamp((.84-mix(max(dep,texture(uHill,u+vec2(0.,4./uHl.w)).a),dep,cv))/.59,0.,1.),1.6);   // 挨着天的边按里面那座山算，不然会镶一道亮边
   c=mix(c,mix(vec3(.50,.585,.635),vec3(.97,.91,.79),clamp(exp(-r*1.5)*(.45+.8*R.y)*D*1.5,0.,1.))*mix(.58,1.,D),far*(.34+.42*exp(-r*1.7)*D));   // 远处的空气
@@ -113,8 +114,8 @@ vec3 world(vec2 p){
   c+=vec3(1.,.89,.66)*(R.x*exp(-r*1.15)*smoothstep(.10,.42,r)*mix(1.,.10,smoothstep(.62,1.,dep))*mix(.35,1.,cov)*D*.68)*(1.-c*.62);
   // 雾：四层的浓淡存在 uFog 四个通道，每层只露在挡住它的那座山后面
   vec2 f=vec2(p.x/uR.x,1.-(p.y-uFg.x)/uFg.y);if(f.y>0.&&f.y<1.){
-    vec4 e0=vec4(.29,.43,.55,.65),e1=vec4(.37,.49,.60,.73),o=1.-smoothstep(e0,e1,vec4(dep));
-    if(f.y<.98){float dp=textureLod(uHill,(p-uHl.xy)/uHl.zw,5.).a;o=max(o,.42*(1.-smoothstep(e0-.02,e1+.06,vec4(dp)))*step(dep,.9));}   // 雾漫过山脊一点点，不是齐着树梢切断
+    vec4 e0=vec4(.32,.46,.575,.69),e1=vec4(.395,.515,.617,.757),o=(1.-smoothstep(e0,e1,vec4(backD)))*(1.-nearK);
+    if(f.y<.98){float dp=textureLod(uHill,(p-uHl.xy)/uHl.zw,5.).a;o=max(o,.42*(1.-smoothstep(e0-.02,e1+.06,vec4(dp)))*(1.-nearK));}   // 雾漫过山脊一点点，不是齐着树梢切断
     float t=dot(texture(uFog,f),o),t2=dot(texture(uFog,f+vec2(.016,.012*uR.x/uFg.y)),o),rel=clamp((t-t2)*1.1,-.45,.9);                       // 朝太阳那边比一下厚薄，迎光的一面亮
     vec3 m=mix(vec3(.49,.565,.61),vec3(1.,.975,.93),clamp(.40+.34*L+rel*.75+.45*exp(-r*2.)*R.y,0.,1.))*mix(.55,1.,D);
     c=mix(c,m,(1.-exp(-t*1.7))*mix(.6,1.,cov));
