@@ -23,23 +23,43 @@
     try { come = sessionStorage.getItem('wtfml-enter'); sessionStorage.removeItem('wtfml-enter'); } catch (e) {}
     r.classList.add('js');
     if (come && come !== 'members') r.classList.add('from-dark');  // 从启动器站（暮色雪山）点回来：开场的幕布从深色退开，不闪白
-    if (come === 'back' || come === 'members') r.classList.add('from-back');  // 退回上一层：内容从上方柔和落回，与进子站方向相反；从成员目录回来幕布仍是樱花白
-    // 场景表：每个场景一个文件夹，用到才下载；加场景就加一行（写法见 scenes/README.md）。curtain 是开场幕布和页面底色，要赶在样式下载完之前就有
+    if (come === 'back' || come === 'members') r.classList.add('from-back');  // 退回上一层：内容从上方柔和落回，与进子站方向相反；从成员目录回来幕布是当前场景的颜色
+    // 场景表：每个场景一个文件夹，用到才下载；加场景就加一行（写法见 scenes/README.md），选场景的规则和顶栏的列表都照这张表来
+    // season、time 是季节和时段，zh、en 是列表里的名字；curtain 是开场幕布，back 是页面底色，bar 是手机地址栏的颜色，这三样要赶在样式下载完之前就有
     var S = window.homeScenes = {
-      sakura: { css: 'scenes/sakura/scene.css', js: ['scenes/sakura/scene.js'], curtain: '#FFF7FA', back: '#6FA3DD' },
-      sea: { css: 'scenes/sea/scene.css', js: ['scenes/gl.js', 'scenes/sea/scene.js'], curtain: '#0A4F78', back: '#04305A' },
-      'pink-peak': { css: 'scenes/pink-peak/scene.css', js: ['scenes/gl.js', 'scenes/pink-peak/scene.js'], curtain: '#1B2542', back: '#141B30' },
-      'snow-creek': { css: 'scenes/snow-creek/scene.css', js: ['scenes/gl.js', 'scenes/snow-creek/scene.js'], curtain: '#A9B6D6', back: '#1B2547' }
-    }, pick = null;
-    S.load = function (n) {
-      var d = S[n]; d.name = n;
-      function put(tag, props) { return new Promise(function (ok, no) { var e = document.createElement(tag); for (var k in props) e[k] = props[k]; e.onload = ok; e.onerror = function () { d.got = null; no(new Error(n)); }; document.head.appendChild(e); }); }
-      return d.got || (d.got = Promise.all([put('link', { rel: 'stylesheet', href: d.css })].concat(d.js.map(function (u) { return put('script', { src: u, async: false }); }))));
+      sakura: { season: 'spring', time: 'day', zh: '樱花', en: 'Cherry Blossoms', css: 'scenes/sakura/scene.css', js: ['scenes/sakura/scene.js'], curtain: '#FFF7FA', back: '#6FA3DD', bar: '#3D7CC9' },
+      sea: { season: 'summer', time: 'day', zh: '海面之下', en: 'Beneath the Waves', css: 'scenes/sea/scene.css', js: ['scenes/gl.js', 'scenes/sea/scene.js'], curtain: '#0A4F78', back: '#04305A', bar: '#1D568F' },
+      'pink-peak': { season: 'winter', time: 'dawn', zh: '粉云雪峰', en: 'Snow Peak in Rose Clouds', css: 'scenes/pink-peak/scene.css', js: ['scenes/gl.js', 'scenes/pink-peak/scene.js'], curtain: '#1B2542', back: '#141B30', bar: '#384A7E' },
+      'snow-creek': { season: 'winter', time: 'day', zh: '雪溪森林', en: 'Snowy Creek', css: 'scenes/snow-creek/scene.css', js: ['scenes/gl.js', 'scenes/snow-creek/scene.js'], curtain: '#A9B6D6', back: '#1B2547', bar: '#43507E' }
+    }, names = Object.keys(S), got = {}, pick = null;
+    // 现在该放哪个：季节按访客本地月份（3～5 春、6～8 夏、9～11 秋、12～2 冬），时段按本地时间（5:00 起清晨、9:00 起白天、19:00 起夜晚）
+    // 这个时段还没做好，用同季里排在表最前的；整季都没有，用樱花
+    S.now = function () {
+      var d = new Date(), h = d.getHours(), season = ['spring', 'summer', 'autumn', 'winter'][Math.floor((d.getMonth() + 10) % 12 / 3)], time = h < 5 || h > 18 ? 'night' : h < 9 ? 'dawn' : 'day';
+      var same = names.filter(function (n) { return S[n].season === season; });
+      return same.filter(function (n) { return S[n].time === time; })[0] || same[0] || 'sakura';
     };
-    // 打开页面时定一次：这次访问手动选过就照选的。按季节和时段自动选的表以后接在 'sakura' 这个位置
+    S.load = function (n) {
+      function put(u, tag, props) {  // 同一个文件只下一次；没下成就拿掉，下回重新下
+        return got[u] || (got[u] = new Promise(function (ok, no) {
+          var e = document.createElement(tag); for (var k in props) e[k] = props[k];
+          e.onload = ok; e.onerror = function () { delete got[u]; e.remove(); no(new Error(u)); }; document.head.appendChild(e);
+        }));
+      }
+      S[n].name = n;
+      return Promise.all([put(S[n].css, 'link', { rel: 'stylesheet', href: S[n].css })].concat(S[n].js.map(function (u) { return put(u, 'script', { src: u, async: false }); })));
+    };
+    // 幕布、页面底色、手机地址栏。幕布色另记一份给成员目录：从那边回来，两页的幕布是同一个颜色
+    S.tint = function (n) {
+      r.style.setProperty('--curtain', S[n].curtain); r.style.setProperty('--back', S[n].back);
+      document.querySelector('meta[name="theme-color"]').content = S[n].bar;
+      try { sessionStorage.setItem('home-curtain', S[n].curtain); } catch (e) {}
+    };
+    // 只在打开页面时定一次：这次访问手动选过就照选的，没有就跟随时节
     try { pick = sessionStorage.getItem('home-scene'); } catch (e) {}
-    pick = r.dataset.scene = S[pick] && S[pick].css ? pick : 'sakura';
-    r.style.setProperty('--curtain', S[pick].curtain); r.style.setProperty('--back', S[pick].back);
+    S.auto = names.indexOf(pick) < 0;
+    r.dataset.scene = pick = S.auto ? S.now() : pick;
+    S.tint(pick);
     var done = false, files = S.load(pick);
     function ready() { if (done) return; done = true; r.classList.add('is-ready'); document.dispatchEvent(new Event('home-ready')); }
     setTimeout(function () { files.then(ready, ready); }, 1200);
@@ -71,6 +91,10 @@
 <div class="curtain" aria-hidden="true"></div>
 
 <header class="top">
+  <!-- 换场景：列表由 home.js 照 homeScenes 生成 -->
+  <button class="pill pick" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="scenes"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16.6" cy="7.4" r="3"/><path d="m2.5 19.5 6.6-9.6 4.6 6.7 2.5-3.2 5.3 6.1Z"/></svg><span class="t-zh">场景</span><span class="t-en" lang="en">Scenes</span></button>
+  <div class="scenes" id="scenes" role="menu"><div></div></div>
+  <span class="sr" role="status"></span>
   <a class="pill" href="members/" data-soft><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.6-3.6 3.2-5.8 6.5-5.8s5.9 2.2 6.5 5.8M15.6 4.6a3.6 3.6 0 0 1 0 6.8M18 14.6c1.9.8 3.1 2.7 3.5 5.4"/></svg><span class="t-zh">成员</span><span class="t-en" lang="en">Members</span></a>
   <button class="pill lang" type="button" data-lang-toggle title="Switch to English" aria-label="Switch to English"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg><span class="t-zh" lang="zh-CN">中文</span><span class="t-en" lang="en">EN</span></button>
   <a class="pill icon" href="https://github.com/Hyperlands" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>

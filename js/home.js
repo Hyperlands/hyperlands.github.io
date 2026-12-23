@@ -36,14 +36,34 @@
 
   // —— 场景：一个场景占一层 .stage；切换时新的一层淡入盖住旧的，字从原来的位置滑到新排版的位置 ——
   var S = window.homeScenes, stage = document.querySelector('.scene');
-  var scene = null, busy = false, playing = false, moreOpen = false, TEXT = ['.mark', '.name', '.motto', '.projects'];
+  var scene = null, playing = false, moreOpen = false, TEXT = ['.mark', '.name', '.motto', '.projects'];
   function mount(name, intro) {
-    var def = S[name], box = document.createElement('div');
+    var def = S[name], box = document.createElement('div'), s;
     box.className = 'stage'; stage.appendChild(box);
-    var s = def.mount(box, { intro: intro });
+    try { s = def.mount(box, { intro: intro }); } catch (e) { box.remove(); throw e; }
     s.name = name; s.box = box; s.def = def;
     if (moreOpen && s.deepen) s.deepen();
     return s;
+  }
+  // 换走：场景自己停掉、清掉显存，这里再把视频和画布占的内存放掉
+  function drop(s) {
+    s.destroy();
+    s.box.querySelectorAll('video').forEach(function (v) { v.removeAttribute('src'); v.load(); });
+    s.box.querySelectorAll('canvas').forEach(function (c) { c.width = c.height = 0; });
+    s.box.remove();
+  }
+  // 整幅画面到齐：第一帧画好，图层和 CSS 背景图也都下好、解码好；缺一样就算没下成
+  function whole(s) {
+    function shown(i) { var u = i.src; return i.decode().catch(function (e) { if (i.src !== u) return shown(i); throw e; }); }  // 解码途中换成了大图：等大图
+    return s.ready.then(function (e) {  // e：场景退到静态图的原因。没下成就不换；浏览器不认图片格式、显卡不行，静态图也算一整幅
+      if (e && (e.name === 'TypeError' || /^scenes\//.test(e.message))) throw e;
+      var all = [].slice.call(s.box.querySelectorAll('*')), w = [];
+      all.concat(s.box).forEach(function (e) {
+        if (e.tagName === 'IMG') w.push(shown(e));
+        (getComputedStyle(e).backgroundImage.match(/url\("[^"]+/g) || []).forEach(function (u) { var i = new Image(); i.src = u.slice(5); w.push(shown(i)); });
+      });
+      return Promise.all(w);
+    }).then(function () { return s; });
   }
   // 字在屏上的实际位置（不算 transform 动画）：左上角和行高
   function spots() {
@@ -53,41 +73,119 @@
       t = r.getBoundingClientRect(); return { el: el, x: t.left, y: t.top, w: t.width, h: t.height };
     });
   }
-  // 换场景：先把新场景的文件下好、画出第一帧，再动
-  S.use = function (name) {
-    if (busy || !S[name] || !scene || name === scene.name) return Promise.resolve();
-    busy = true;
-    try { sessionStorage.setItem('home-scene', name); } catch (e) {}  // 手动选的只管这次访问
-    return S.load(name).then(function () {
-      var next = mount(name, false), old = scene;
-      next.box.style.opacity = 0;
-      return next.ready.then(function () {
-        next.start();
-        var from = spots();
-        R.dataset.scene = name;
-        spots().forEach(function (b, i) {  // 新排版已生效：从旧位置、旧字号滑过来
-          var a = from[i], k = /name|motto|mark/.test(TEXT[i]) ? a.h / b.h : 1, e = b.el.getBoundingClientRect();
-          b.el.style.transformOrigin = '0 0';
-          b.el.animate([{ transform: 'translate(' + (a.x - e.left - k * (b.x - e.left)) + 'px,' + (a.y - e.top - k * (b.y - e.top)) + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.45, 0, .15, 1)' })
-            .onfinish = function () { b.el.style.transformOrigin = ''; };
-        });
-        dress(S[name], true);
-        scene = next;
-        return next.box.animate({ opacity: [0, 1] }, { duration: 1500, easing: 'ease-in-out', fill: 'forwards' }).finished;
-      }).then(function () {
-        next.box.style.opacity = ''; next.box.getAnimations().forEach(function (a) { if (a.effect.target === next.box) a.cancel(); });
-        old.destroy(); old.box.remove(); busy = false;
+  // 垫在字后面的晕是各场景自己的 ::before：换的时候旧的照原样留一份淡出，新的淡入
+  function halos() {
+    var old = ['.top', '.brand', '.projects'].map(function (q) {
+      var el = document.querySelector(q), c = getComputedStyle(el, '::before'), g = document.createElement('i');
+      if (c.display !== 'none') g.style.cssText = 'position:absolute;z-index:-1;pointer-events:none;opacity:0;left:' + c.left + ';top:' + c.top + ';width:' + c.width + ';height:' + c.height + ';background-image:' + c.backgroundImage;
+      return { el: el, g: g, a: c.opacity };
+    });
+    return function () {
+      old.forEach(function (o) {
+        o.el.appendChild(o.g);
+        o.g.animate({ opacity: [o.a, 0] }, { duration: 1500, easing: 'ease-in-out' }).finished.then(function () { o.g.remove(); });
+        o.el.animate({ opacity: [0, 1] }, { duration: 1500, easing: 'ease-in-out', pseudoElement: '::before' });
       });
-    }).catch(function (e) { busy = false; console.error(e); });
+    };
+  }
+  // 换场景：S.use('名字')；不写名字是跟随时节。先把新场景的文件下好、画出第一帧，再动；没下成就留在原来的场景
+  // 换的途中又选了别的，以最后一次选的为准：还在下载就放下手里这个，已经在淡入就等它走完再换
+  var want = null, auto = S.auto, fail = false, busy = null, skip = null, first;
+  S.use = function (name) {
+    auto = !name; want = name || S.now(); fail = false;
+    if (skip) skip();
+    return busy || (busy = change().finally(function () { busy = null; mark(); say(fail ? pair('场景未能载入，已保留当前场景', 'The scene could not be loaded. The current scene is kept.') : pair('当前场景：' + S[want].zh, 'Current scene: ' + S[want].en)); }));
   };
+  async function change() {
+    pick.setAttribute('aria-busy', 'true'); say(pair('正在切换场景', 'Changing the scene'));
+    await first.catch(function () {});  // 第一个场景没下成也能换到别的
+    while (want && !(scene && scene.name === want)) {
+      var name = want, next = null;
+      try { next = await bring(name); } catch (e) { console.error(e); if (want === name) { want = scene && scene.name; fail = true; } }
+      if (next) { skip = null; await swap(next); }
+    }
+    if (fail) return;
+    S.auto = auto;
+    try { if (auto) sessionStorage.removeItem('home-scene'); else sessionStorage.setItem('home-scene', want); } catch (e) {}  // 手动选的只管这次访问
+  }
+  // 返回准备好的新场景；途中改选了别的就返回空
+  function bring(name) {
+    var next = null, live = true;
+    return Promise.race([
+      new Promise(function (ok) { skip = function () { if (want !== name) ok(); }; }),
+      S.load(name).then(function () { if (!live) return; next = mount(name, false); next.box.style.opacity = 0; return whole(next); })
+    ]).then(function (s) { live = false; if (!s && next) drop(next); return s; }, function (e) { live = false; if (next) drop(next); throw e; });
+  }
+  function swap(next) {
+    var old = scene, from = spots(), fade = halos();
+    next.start(); scene = next;
+    R.classList.add('is-turning'); R.dataset.scene = next.name; S.tint(next.name);
+    spots().forEach(function (b, i) {  // 新排版已生效：从旧位置、旧字号滑过来
+      var a = from[i], k = /name|motto|mark/.test(TEXT[i]) ? a.h / b.h : 1, e = b.el.getBoundingClientRect();
+      b.el.style.transformOrigin = '0 0';
+      b.el.animate([{ transform: 'translate(' + (a.x - e.left - k * (b.x - e.left)) + 'px,' + (a.y - e.top - k * (b.y - e.top)) + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.45, 0, .15, 1)' })
+        .finished.then(function () { b.el.style.transformOrigin = ''; });
+    });
+    fade(); dress(next.def, true);
+    var a = next.box.animate({ opacity: [0, 1] }, { duration: 1500, easing: 'ease-in-out', fill: 'forwards' });
+    return a.finished.then(function () {
+      next.box.style.opacity = ''; a.cancel(); R.classList.remove('is-turning');
+      if (old) drop(old);
+    });
+  }
   // 花饰换成这个场景的（多个项目时每个按钮一朵）
   function dress(def, fade) {
     document.querySelectorAll('.bud svg, svg.fleuron').forEach(function (s) {
       var put = function () { s.setAttribute('class', (s.closest('.bud') ? '' : 'fleuron ') + 'b-' + def.name); s.innerHTML = s.closest('.bud') ? def.bud : def.fleuron; };
       if (!fade) return put();
-      s.animate({ opacity: [1, 0] }, { duration: 350, easing: 'ease-in' }).onfinish = function () { put(); s.animate({ opacity: [0, 1] }, { duration: 600, easing: 'ease-out' }); };
+      s.animate({ opacity: [1, 0] }, { duration: 350, easing: 'ease-in' }).finished.then(function () { put(); s.animate({ opacity: [0, 1] }, { duration: 600, easing: 'ease-out' }); });
     });
   }
+  // —— 顶栏的场景列表：照 homeScenes 排，做好几个列几个 ——
+  var pick = document.querySelector('.pick'), menu = document.getElementById('scenes'), said = document.querySelector('.top [role="status"]');
+  var SEASONS = { spring: ['春', 'Spring'], summer: ['夏', 'Summer'], autumn: ['秋', 'Autumn'], winter: ['冬', 'Winter'] }, TIMES = { dawn: ['清晨', 'Dawn'], day: ['白天', 'Day'], night: ['夜晚', 'Night'] };
+  var items = [];
+  function el(tag, cls, zh, en) { var e = document.createElement(tag); e.className = cls; if (zh) e.append.apply(e, pair(zh, en)); return e; }
+  function item(name, role, kids) {
+    var b = el('button', 'scene-item'); b.type = 'button'; b.tabIndex = -1; b.setAttribute('role', role); b.append.apply(b, kids);
+    b.addEventListener('click', function (e) { open(false); if (!e.detail) pick.focus(); S.use(name); });
+    items.push({ el: b, name: name }); return b;
+  }
+  menu.firstChild.appendChild(item('', 'menuitemcheckbox', [el('span', 'scene-name', '跟随时节', 'Follow the Season')]));
+  Object.keys(SEASONS).forEach(function (q) {
+    var list = Object.keys(TIMES).map(function (t) { return Object.keys(S).filter(function (n) { return S[n].season === q && S[n].time === t; }); });
+    list = [].concat.apply([], list);
+    if (!list.length) return;
+    var g = el('div', 'season'), h = el('span', 'season-name', SEASONS[q][0], SEASONS[q][1]);
+    h.id = 'season-' + q; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', h.id); g.appendChild(h);
+    list.forEach(function (n) { g.appendChild(item(n, 'menuitemradio', [el('span', 'scene-name', S[n].zh, S[n].en), el('span', 'scene-time', TIMES[S[n].time][0], TIMES[S[n].time][1])])); });
+    menu.firstChild.appendChild(g);
+  });
+  function say(text) { said.replaceChildren.apply(said, text); }  // 只给读屏
+  function mark() {
+    items.forEach(function (i) { i.el.setAttribute('aria-checked', i.name ? i.name === (scene ? scene.name : R.dataset.scene) : S.auto); });
+    pick.removeAttribute('aria-busy');
+  }
+  function open(yes) { pick.setAttribute('aria-expanded', yes); }
+  function opened() { return pick.getAttribute('aria-expanded') === 'true'; }
+  function move(i) { items[(i + items.length) % items.length].el.focus(); }
+  pick.addEventListener('click', function (e) {
+    open(!opened());
+    if (!opened()) return;
+    pick.focus({ focusVisible: !e.detail });  // Safari 点按钮不给焦点，方向键要有落脚处；鼠标点的不画焦点框
+    if (!e.detail) move(items.findIndex(function (i) { return i.name && i.el.getAttribute('aria-checked') === 'true'; }));  // 键盘打开的：直接落在当前场景上
+  });
+  document.querySelector('.top').addEventListener('keydown', function (e) {
+    var at = items.findIndex(function (i) { return i.el === document.activeElement; });
+    if (e.key === 'Escape' && opened()) { open(false); pick.focus(); return; }
+    if (at < 0 && document.activeElement !== pick) return;
+    var to = { ArrowDown: at + 1, ArrowUp: at < 0 ? -1 : at - 1, Home: 0, End: -1 }[e.key];
+    if (to === undefined || (at < 0 && !/^Arrow/.test(e.key))) return;
+    e.preventDefault(); open(true); move(to);
+  });
+  document.addEventListener('pointerdown', function (e) { if (!menu.contains(e.target) && !pick.contains(e.target)) open(false); });
+  document.querySelector('.top').addEventListener('focusout', function (e) { if (e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== pick) open(false); });  // Tab 走出去就收起
+  mark();
   // 标签页藏起来：场景和 CSS 动画全停；回来接着动，时间不跳
   document.addEventListener('visibilitychange', function () {
     R.classList.toggle('is-paused', document.hidden);
@@ -177,8 +275,8 @@
 
   function go() { if (playing) return; playing = true; if (scene) scene.start(); }
   // 第一个场景：index.html 开头已经在下它的文件；画出第一帧后入场（window.homeFirst，和字体一起等）
-  window.homeFirst = S.load(R.dataset.scene).then(function () {
-    scene = mount(R.dataset.scene, true);
+  first = window.homeFirst = S.load(R.dataset.scene).then(function () {
+    scene = mount(R.dataset.scene, true); mark();
     dress(scene.def);
     if (playing) scene.start();
     return scene.ready;

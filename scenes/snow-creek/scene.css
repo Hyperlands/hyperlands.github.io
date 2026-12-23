@@ -9,7 +9,7 @@
 [data-scene="snow-creek"] :is(.brand, .projects)::before { display: none; }  /* 字落在溪水和暮色里，不用垫暗晕 */
 [data-scene="snow-creek"] .project > span { color: rgba(255, 255, 255, .92); }
 /* 右上角白字：背后的天从角上往外压深一点，看不出边 */
-[data-scene="snow-creek"] .top::before { inset: 0 0 auto auto; width: min(100vw, 900px); height: clamp(130px, 24vh, 420px); background: radial-gradient(100% 100% at 100% 0, rgba(30, 38, 86, .66), rgba(30, 38, 86, .54) 28%, rgba(30, 38, 86, .29) 58%, rgba(30, 38, 86, .09) 82%, rgba(30, 38, 86, 0)); }
+[data-scene="snow-creek"] .top::before { inset: 0 0 auto auto; width: min(100vw, 1040px); height: clamp(130px, 24vh, 420px); background: radial-gradient(100% 100% at 100% 0, rgba(30, 38, 86, .66), rgba(30, 38, 86, .56) 30%, rgba(30, 38, 86, .33) 60%, rgba(30, 38, 86, .09) 82%, rgba(30, 38, 86, 0)); }
 [data-scene="snow-creek"] .pill { color: #fff; text-shadow: 0 1px 3px rgba(var(--deep), .6), 0 0 14px rgba(var(--deep), .6); }
 [data-scene="snow-creek"] .pill svg { filter: drop-shadow(0 1px 3px rgba(var(--deep), .6)); }
 [data-scene="snow-creek"] .pill::after { box-shadow: 0 0 4px rgba(var(--deep), .6); }

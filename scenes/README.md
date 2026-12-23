@@ -4,27 +4,53 @@
 
 ## 分工
 
-- `index.html` 开头的 `homeScenes`：场景表，加场景就加一行，写样式、脚本和幕布颜色。脚本按数组顺序执行，用到 WebGL 的把 `scenes/gl.js` 放在前面。只有当前场景的文件会被下载。
-- `js/home.js`：字、项目轮换、第二屏、语言、标签页隐藏全停、场景装入与切换。场景里不要碰这些。
+- `index.html` 开头的 `homeScenes`：场景表，加场景就加一行，写季节、时段、名字、样式、脚本和颜色；选场景的规则（`homeScenes.now()`）也在这里。脚本按数组顺序执行，用到 WebGL 的把 `scenes/gl.js` 放在前面。只有当前场景的文件会被下载。
+- `js/home.js`：字、项目轮换、第二屏、语言、标签页隐藏全停、场景装入与切换、顶栏的场景列表。场景里不要碰这些。
 - `css/home.css`：所有场景共用的排版。场景对排版的改动写在自己的 `scene.css`，一律以 `[data-scene="名字"]` 开头。
 - `scenes/<名>/`：这个场景的画面、排版差异、花饰、图片。
 
 ## 选场景
 
-打开页面时在 `index.html` 开头定一次：先看 `sessionStorage` 里的 `home-scene`（这次访问手动选过的），没有就用 `'sakura'`。按季节和时段自动选的表接在这个 `'sakura'` 的位置，返回一个场景名即可。
+只在打开页面时定一次，开着不会自己换。先看 `sessionStorage` 里的 `home-scene`（这次访问手动选过的），没有就是「跟随时节」，由 `homeScenes.now()` 照场景表选：
 
-- 顶栏按钮调用 `homeScenes.use('名字')`：下载目标场景、画出第一帧、交叉淡入 1.5 秒，同时字从旧位置滑到新位置，选择记进 `sessionStorage`。返回 Promise，切换途中再点会被忽略。
+- 季节按访客本地月份：3～5 月春，6～8 月夏，9～11 月秋，12～2 月冬，不分南北半球。
+- 时段按访客本地时间，四季同一套：清晨 5:00～8:59，白天 9:00～18:59，夜晚 19:00～次日 4:59。
+- 这个时段的场景还没做好，用同季里排在表最前的那个；整季都没有，用樱花。
+
+十二个位置和名字：
+
+| 季 | 清晨 `dawn` | 白天 `day` | 夜晚 `night` |
+|---|---|---|---|
+| 春 `spring` | 待定 | 樱花 / Cherry Blossoms | 待定 |
+| 夏 `summer` | 雨后青山 / Hills After Rain | 海面之下 / Beneath the Waves | 银河与萤火 / Milky Way and Fireflies |
+| 秋 `autumn` | 云海红山 / Red Hills Above the Clouds | 枫下富士 / Fuji Through the Maples | 芒草与满月 / Silver Grass and Full Moon |
+| 冬 `winter` | 粉云雪峰 / Snow Peak in Rose Clouds | 雪溪森林 / Snowy Creek | 月下雪梅 / Plum Blossoms in Moonlight |
+
+**手动换**：顶栏的「场景」列表照场景表生成，表里有几行就列几个，按季节和时段排，不用另外登记。
+
+- 列表调用 `homeScenes.use('名字')`；不写名字就是回到「跟随时节」。选择记进 `sessionStorage`，只管这次访问。
+- 先下载目标场景、画出第一帧，等它的图层和背景图都到齐，再交叉淡入 1.5 秒，字同时从旧位置滑到新位置，顶栏和字后面的晕一起淡过去。
+- 有一个文件没下成就留在原来的场景，记录也不改。换的途中又选了别的，以最后一次选的为准。
+- 换走以后调场景的 `destroy()`，再由 `home.js` 统一放掉这一层里的画布和视频。
+
+**幕布的颜色**：打开页面、从成员目录返回时是场景的 `curtain`（首页把它记在 `sessionStorage` 的 `home-curtain`，成员目录离场时合上同一个颜色）；从启动器站返回、或者没经过首页直接打开成员目录再返回时，两页都用 `#10121A`。开场不要做成从亮色突然变暗，也要在 `#10121A` 的幕布下看一遍。
 
 ## 加一个场景要写什么
 
-1. `homeScenes` 加一行：`css`、`js`、`curtain`（开场幕布色）、`back`（页面底色）。
+1. `homeScenes` 加一行，只改这一处，选择规则和顶栏列表都会自动认得：
+
+   ```js
+   名字: { season: 'winter', time: 'night', zh: '月下雪梅', en: 'Plum Blossoms in Moonlight', css: 'scenes/名字/scene.css', js: ['scenes/gl.js', 'scenes/名字/scene.js'], curtain: '#…', back: '#…', bar: '#…' }
+   ```
+
+   `season`、`time` 用上面表里的英文；`curtain` 是开场幕布色，`back` 是页面底色，`bar` 是手机浏览器地址栏的颜色，取手机第一屏最上沿的颜色。
 2. `scene.js`：
 
    ```js
    homeScenes.名字.mount = function (box, opt) {   // box：空的 .stage；opt.intro：是不是打开页面的第一个场景（要不要演开场）
      // 往 box 里放画布或图层
      return {
-       ready: Promise,        // 能画出第一帧了
+       ready: Promise,        // 能画出第一帧了。退到静态图时把错误当结果返回（照现有场景的 return e），换场景靠它分清是没下成还是显卡不行
        start: function () {}, // 开始动（也会在标签页回来时再叫一次）
        stop: function () {},  // 全停
        destroy: function () {},// 换走以后清理：监听、显存
@@ -35,7 +61,7 @@
    homeScenes.名字.bud = '<g>…</g>';      // 花饰页码，viewBox 是 -12 -12 24 24
    homeScenes.名字.fleuron = '<g>…</g>';  // 只有一个项目时的花饰
    ```
-3. `scene.css`：字的位置、文字投影颜色、顶栏深字还是白字、花饰的当前与非当前两种样子（`.bud .b-名字` 与 `.bud[aria-current] .b-名字`）、`.no-gl` 时的静态图。横屏、大竖屏、手机、矮手机各看一遍。`css/home.css` 只给默认排版；按花枝量出来的上移和暗晕在樱花的 `scene.css` 里，不会带过来。
+3. `scene.css`：字的位置、文字投影颜色、顶栏深字还是白字、`--deep`（这个场景的暗色，三个数，展开场景列表时角上按它暗下来；写在 `[data-scene="名字"]` 上）、花饰的当前与非当前两种样子（`.bud .b-名字` 与 `.bud[aria-current] .b-名字`）、`.no-gl` 时的静态图。横屏、大竖屏、手机、矮手机各看一遍。顶栏最左边的「场景」离右上角最远，压暗要够到它那里。`css/home.css` 只给默认排版；按花枝量出来的上移和暗晕在樱花的 `scene.css` 里，不会带过来。
 4. `still-p.webp`、`still-l.webp`：没有 WebGL 时的整幅静态图。
 
 代码里的图片路径写成完整的 `'scenes/名字/文件.webp'` 字符串，不要拼接：预览打包工具靠它找文件。
@@ -164,6 +190,12 @@ OpenCV 在 Windows 上不能读写带中文的路径，先在纯英文目录里�
 - `record.py video|slice`：手动时钟逐帧录像、隔几秒取一帧拼图。`flow.py 宽x高`：量云动得快不快，也能量一段视频。`shoot.py`：各尺寸截图。
 - `contrast.py 宽x高`：两分钟里和滚动途中，每块字的最低对比度。要求 4.5 以上。
 - `contrast.py 宽x高 en` 量英文。`工具/perf.py 宽x高@像素比 降速倍数`、`工具/交互检查.py`、`工具/樱花对照.py`。
+
+换场景的那套在 `.tongxi/官网/预览-切换/`，直接起本机站点跑，占位项目和日志自动放好：
+
+- `build.py`：单文件预览，用正式的顶栏入口换场景，加场景不用改它。
+- `工具/选场景.py chromium|firefox|webkit 4|12`：用模拟时钟查选择规则；加了场景，把 `站.py` 里 `NEW` 的假场景和 `选场景.py` 的 `T4` 对应改掉。
+- `工具/切换.py`（两两互换逐帧查）、`工具/交互.py`（鼠标、键盘、改主意、拦文件）、`工具/连换.py`（内存和显存）、`工具/返回.py`（从别的页回首页）、`工具/切片.py`（切换过程）、`工具/看入口.py`、`工具/列表对比度.py`、`工具/顶栏对比度.py`、`工具/场景没变.py`。
 
 ## 注意
 

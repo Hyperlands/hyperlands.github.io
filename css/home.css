@@ -47,19 +47,54 @@ a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset:
  * 所以这里反过来用深色字：背后垫一团跟着走的无边浅色柔光，压住偶尔露出来的深色枝条和天空，落在亮花上几乎看不出来；
  * 字和图标再带一圈浅色描边光。悬停、焦点只动线，不出底板 */
 .top { position: absolute; top: 0; right: 0; z-index: 5; display: flex; gap: 4px; padding: 22px clamp(20px, 3vw, 44px); }
-.top::before { content: ""; position: absolute; inset: -30px -50px -50px -70px; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 246, 250, .62), rgba(255, 246, 250, .3) 55%, rgba(255, 246, 250, 0)); }
+.top::before { content: ""; position: absolute; inset: -36px -70px -50px -110px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 246, 250, .68), rgba(255, 246, 250, .56) 45%, rgba(255, 246, 250, .3) 70%, rgba(255, 246, 250, 0)); }
 .pill { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; min-width: 40px; padding: 0 9px; border: 0; border-radius: 4px; cursor: pointer;
   background: none; font: 600 14px/1 var(--ui); letter-spacing: .14em; color: #2A2545; text-decoration: none;  /* 深字带一点紫，接商标 H 和 WTFML 的暮紫 */
   text-shadow: 0 0 2px rgba(255, 250, 252, .9), 0 0 10px rgba(255, 246, 250, .8); }
 .pill > span { margin-right: -.14em; }  /* 字距在末字后多留的一截，补回去才居中 */
 .pill svg { width: 20px; height: 20px; flex: none; fill: currentColor; filter: drop-shadow(0 0 2px rgba(255, 250, 252, .9)) drop-shadow(0 0 6px rgba(255, 246, 250, .7)); }
 .pill svg.line {  /* 描线图标（地球、成员） */ fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-html:not(.js) [data-lang-toggle] { display: none; }  /* 切换靠 JS：没有 JS 时页面固定是中文，按钮点了没反应，不如不放；GitHub 在 .top 里排最后、靠右，原位不动 */
+html:not(.js) :is([data-lang-toggle], .pick, .scenes) { display: none; }  /* 切换靠 JS：没有 JS 时页面固定是中文，按钮点了没反应，不如不放；GitHub 在 .top 里排最后、靠右，原位不动 */
 .pill::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 7px; height: 1.5px; border-radius: 1px; background: currentColor; box-shadow: 0 0 4px rgba(255, 250, 252, .9);
   transform: scaleX(0); transition: transform 360ms var(--enter); }  /* 悬停：一道细线从中间展开，和目录行的底线同一种提示 */
 @media (hover: hover) { .pill:hover::after { transform: scaleX(1); } }
 .pill:focus-visible { outline: 2px solid #2A2545; outline-offset: -2px; box-shadow: 0 0 0 3px rgba(255, 250, 252, .85); }  /* 深框外再描一圈浅边，落在深色枝条上也看得见 */
+
+/* ================= 换场景：顶栏的「场景」和它展开的列表 =================
+ * 不用面板：角上的光暗下来一片（边缘化开，颜色取场景的 --deep），字像书的目录一样直接排在上面 */
+.pill, .pill svg { transition: color 350ms ease, text-shadow 350ms ease, filter 350ms ease; }
+.is-turning :is(.pill, .pill svg) { transition-duration: 1500ms; }  /* 换场景时跟着画面一起变色 */
+.top::before { transition: opacity 350ms ease; }
+.top:has([aria-expanded="true"])::before { opacity: 0; }
+.top:has([aria-expanded="true"]) .pill { color: #fff; text-shadow: 0 1px 3px rgba(var(--deep, 18, 44, 102), .6); }
+.top:has([aria-expanded="true"]) .pill svg { filter: drop-shadow(0 1px 3px rgba(var(--deep, 18, 44, 102), .6)); }
+.pick[aria-expanded="true"]::after { transform: none; }
+/* 正在换：图标里的太阳落到山后，再从另一边升起来；底线来回走 */
+.pick[aria-busy] circle { animation: s-sun 1.8s ease-in-out infinite; }
+.pick[aria-busy]::after { animation: s-wait 1.8s ease-in-out infinite; }
+@keyframes s-sun { 0%, 100% { transform: none; } 45% { transform: translate(4px, 8px); opacity: 0; } 46% { transform: translate(-13px, 8px); opacity: 0; } }
+@keyframes s-wait { 0% { transform: scaleX(0); transform-origin: 0 50%; } 50% { transform: scaleX(1); transform-origin: 0 50%; } 50.01% { transform: scaleX(1); transform-origin: 100% 50%; } 100% { transform: scaleX(0); transform-origin: 100% 50%; } }
+.scenes { --row: 44px; position: absolute; top: calc(100% - 12px); right: clamp(20px, 3vw, 44px); width: max-content; max-width: calc(100vw - 40px); font-size: 15px; color: #fff;
+  text-shadow: 0 1px 2px rgba(var(--deep, 18, 44, 102), .6); visibility: hidden; opacity: 0; transition: opacity 260ms ease, visibility 0s 260ms; }
+.pick[aria-expanded="true"] + .scenes { visibility: visible; opacity: 1; transition: opacity 420ms ease; }
+.scenes::before { content: ""; position: absolute; z-index: -1; inset: -260px -260px -180px -220px; pointer-events: none; border-bottom-left-radius: 50%; background: rgba(var(--deep, 18, 44, 102), .72); filter: blur(90px); }
+.scenes > div { max-height: calc(100svh - 84px); padding: 4px 9px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.scene-item { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px; width: 100%; min-height: var(--row); padding: 0; border: 0; background: none; font: 400 1em/1.35 var(--ui); letter-spacing: .06em; text-align: left; color: rgba(255, 255, 255, .94); text-shadow: inherit; cursor: pointer; }
+.scene-name { position: relative; padding: 5px 0; }
+.scene-name::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; border-radius: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 360ms var(--enter); }
+.scene-item[aria-checked="true"] { color: #fff; }
+.scene-item[aria-checked="true"] .scene-name { font-weight: 600; }
+.scene-item[aria-checked="true"] .scene-name::after { transform: none; }
+@media (hover: hover) { .scene-item:hover { color: #fff; } .scene-item:hover .scene-name::after { transform: none; } }
+.scene-item:focus-visible { outline-offset: -1px; border-radius: 2px; }
+.scene-time { font-size: .87em; color: rgba(255, 255, 255, .9); }
+.season { position: relative; padding: 0 0 0 2.6em; border-top: 1px solid rgba(255, 255, 255, .24); }
+.season-name { position: absolute; left: 0; top: 0; line-height: var(--row); }
+html[lang="en"] .scene-item { gap: 16px; letter-spacing: .01em; }
+html[lang="en"] .season { padding-left: 4.5em; }
+html[lang="en"] .season-name { font: italic 500 1.27em/var(--row) var(--italic); }
+.pick[aria-expanded="true"] + .scenes :is(.scene-item, .season-name) { animation: p-rise 620ms var(--enter) backwards; }
 
 /* ================= 商标、简介、项目 ================= */
 .hero { position: relative; z-index: 3; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
@@ -162,12 +197,20 @@ html[lang="en"] .is-live .project .t-zh, html:not([lang="en"]) .is-live .project
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .hero { align-items: center; padding: 96px 20px max(28px, env(safe-area-inset-bottom)); }
   .top { padding: 16px 16px; }
+  .scenes { right: 16px; max-width: calc(100vw - 32px); }
+  .scenes::before { left: -100vw; bottom: -64px; border-radius: 0; filter: blur(36px); }  /* 小屏：整条天一起暗，不留左边那道边 */
   .has-more .hero { padding-bottom: max(68px, calc(env(safe-area-inset-bottom) + 58px)); }  /* 给向下提示让出位置 */
   .list { grid-template-columns: minmax(0, 1fr); }
   .more { width: min(100%, 860px); }
 }
+@media (max-width: 760px), (max-aspect-ratio: 1/1) and (max-width: 999px) {  /* 列表长了会落到品牌字上：展开时字先淡下去，点空白处只收起列表 */
+  .hero { transition: opacity 350ms ease; }
+  .top:has([aria-expanded="true"]) ~ .hero { opacity: 0; pointer-events: none; }
+}
 @media (max-aspect-ratio: 1/1) and (min-width: 1000px) {  /* 竖过来的大屏：第二屏的字和行距放大一档 */
   .more { width: min(100%, 1040px); gap: 120px; }
+  .scenes { --row: 54px; right: 30px; font-size: 18px; }
+  .scenes::before { left: -240px; bottom: -220px; border-bottom-left-radius: 50%; filter: blur(100px); }
   .rule { font-size: 21px; margin-bottom: 16px; }
   .rule > .t-en { font-size: 30px; }
   .list .project { padding-block: 24px 25px; }
@@ -179,6 +222,8 @@ html[lang="en"] .is-live .project .t-zh, html:not([lang="en"]) .is-live .project
   .post img { width: 34px; height: 34px; }
   .rest, .foot a, .foot button { font-size: 17px; }
 }
+@media (max-height: 700px) { .scenes { --row: 40px; } }
+@media (max-width: 480px) { .pick { padding: 0; } .pick > span { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); } }  /* 小屏只留图标，名字留给读屏 */
 @media (max-width: 420px) {
   .name { letter-spacing: .12em; padding-left: .12em; }
   .project { column-gap: 14px; }
