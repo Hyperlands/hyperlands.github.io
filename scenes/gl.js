@@ -192,6 +192,50 @@ vec3 skySoft(vec2 p,float lod){                                                 
   vec2 uv=skyUV(p);float t=uSkyMo.z,d=uSkyMo.w*.7;
   return mix(textureLod(uSkyA,uv-vec2(d*t,0.),lod).rgb,textureLod(uSkyB,uv+vec2(d*(1.-t),0.),lod).rgb,t)*(1.+(uSun.x-.5)*.09);
 }
+`,
+    // 软云：朝霞、晚霞里没有硬边的云。几张同机位的天空首尾相接，共用一张没有云的底色 uSkyS；云有多不透明按「和底色差多少」现算，散和聚都很软。素材由 工具/dusk.py 生成
+    drift: `
+uniform sampler2D uSkyA,uSkyB,uSkyS;
+uniform vec4 uSky;     // 天空图在屏上的 左、宽、高（CSS 像素），图底的 y
+uniform vec4 uDrift;   // 一程里高处的云挪多远（uv），这一程走到哪 0～1，云的时间。前四成只有一张清楚的云，后面才换形
+uniform float uGlow;   // 云底霞光的强弱，1 是素材原样
+float cloudy(vec3 c,vec3 s){return clamp((max((c.r-c.g)-(s.r-s.g),dot(s-c,vec3(.3,.59,.11)))-.012)*6.7,0.,1.);}
+vec3 drift(vec2 p){
+  vec2 uv=vec2((p.x-uSky.x)/uSky.y,1.-(uSky.w-p.y)/uSky.z);float up=clamp(1.-uv.y,0.,1.),t=uDrift.z,T=uDrift.w;
+  vec2 q=vec2(uv.x*uSky.y/uSky.z,uv.y),w=(noise(q*4.+vec2(-.05,.03)*T).xy-.5)*.020+(noise(q*11.+vec2(-.10,.07)*T+7.).zw-.5)*.0075;   // 云身慢慢翻卷
+  w+=(noise(q*52.+vec2(-.30,.16)*T).xy-.5)*.0034+(noise(q*125.+vec2(-.5,.3)*T).zw-.5)*.0016;                         // 云边的细絮，放大到 4K 也不糊
+  w=vec2(w.x*uSky.z/uSky.y,w.y)*smoothstep(.0,.3,up);
+  vec2 v=uDrift.xy*mix(.35,1.,smoothstep(.2,1.,up)),ua=uv-v*t+w,ub=uv+v*(1.-t)+w;                 // 顺着云带走，越高离得越近、走得越快
+  vec3 s=texture(uSkyS,uv).rgb,sa=texture(uSkyS,ua).rgb,sb=texture(uSkyS,ub).rgb,a=texture(uSkyA,ua).rgb,b=texture(uSkyB,ub).rgb;
+  float na=(noise(q*2.6+vec2(-.03,.02)*T).x-.5)*.22+uv.x*.62+.1,ta=cloudy(textureLod(uSkyA,ua,5.6).rgb,sa)*.28+na,tb=cloudy(textureLod(uSkyB,ub,5.6).rgb,sb)*.28+.82-na;   // 顺着风从左往右换：旧云不会剩一块孤零零地夹在新云中间
+  float n=clamp((t-.42)/.56,0.,1.),wa=smoothstep(-.26,.26,ta-mix(-.26,1.26,clamp(n*1.22-.22,0.,1.))),wb=smoothstep(-.26,.26,tb-mix(1.26,-.26,clamp(n*1.22,0.,1.)));   // 旧云从薄处散，新云从厚处聚；新的先来，中间不空
+  float Aa=cloudy(a,sa)*wa,A=cloudy(b,sb)*wb;vec3 c=s*(1.-Aa)+wa*a-(wa-Aa)*sa;c=c*(1.-A)+wb*b-(wb-A)*sb;   // 两张用同一个式子，换程那一帧才接得上
+  float k=clamp(((c.r-c.b)-(s.r-s.b))*2.4,0.,1.);                                                  // 被霞光照着的地方
+  float g=(uGlow-1.)*.5+(noise(q*1.7+vec2(-.07,.04)*T+3.).z-.5)*.50+.08;                                // 云底的霞光一片亮一片暗，慢慢换：暗下去是退回淡紫灰，亮起来是更暖
+  c=mix(c,mix(s,vec3(.60,.54,.64),.55),k*clamp(-g,0.,1.)*.45)*(1.+k*max(g,0.)*vec3(.24,.15,.08));
+  return c;
+}
+`,
+    // 静水：把地平线以上先画进一张小图（G.target 带 mip），湖面从它取倒影，所以云、雪峰、雾和天上的永远同步。水波用 SceneGL.water()，波幅取海面的五分之一
+    lake: `
+uniform sampler2D uMir,uW0;
+uniform vec4 uMirR;    // 小图盖住的 左、宽、高（CSS 像素），地平线 y；小图最下一行就是地平线
+uniform vec4 uLk;      // 中心 x，焦距，镜头往前走了多远（相机离水面的高度 = 1），水波倍数
+uniform vec4 uLs;      // 大波、小波贴图盖多大，一阵风的前沿（屏宽 0～1），风力
+vec3 mirror(vec2 r,float lod){vec2 u=vec2((r.x-uMirR.x)/uMirR.y,max(r.y,0.)/uMirR.z);return textureLod(uMir,vec2(clamp(u.x,.004,.996),min(u.y,.992)),lod).rgb;}
+// p：水面上一点；d：额外的坡度（石头边的细纹）。返回倒影颜色，wave 返回这一点的坡度
+vec3 lake(vec2 p,vec2 d,out vec2 wave){
+  float dy=max(p.y-uMirR.w,.3),z=uLk.y/dy,px=1./uR.z;vec2 k=vec2((p.x-uLk.x)/uLk.y,1.),w=k*z+vec2(0.,uLk.z),gx=vec2(z/uLk.y*px,0.),gy=k*z/dy*px;
+  mat2 m=mat2(.8,.6,-.6,.8);vec4 s0=textureGrad(uW0,w/uLs.x,gx/uLs.x,gy/uLs.x),s1,s2;vec2 e=vec2(.42,1.)/uLs.y,e2=e/2.7;   // 细纹横着拉长
+  s1=textureGrad(uW0,m*(w*e),m*(gx*e),m*(gy*e));s2=textureGrad(uW0,(w*e2)*m+.4,(gx*e2)*m,(gy*e2)*m);
+  vec2 lp=vec2(k.x*5.,log2(z)*2.2);float calm=noise(lp+vec2(uSt.x*.03,-uSt.x*.02)).x*.6+noise(lp*2.7-vec2(uSt.x*.05,uSt.x*.03)).y*.4;   // 一片平一片皱，远近看着一样大
+  float g=exp(-pow((p.x/uR.x-uLs.z)/.26,2.))*uLs.w,amp=uLk.w*(.35+1.5*calm*calm+g*3.);
+  wave=(s0.xy*.45+(s1.zw*m)*(.75+g*.6)+(m*s2.zw)*.75)*amp+d;
+  float far=smoothstep(.02,.9,length(gy)),blur=(.0016+.010*far)*amp/uLk.w+.0008;                    // 远处一个像素里有许多道波：不闪，化成竖着的一抹
+  vec3 v=normalize(vec3(k.x,-dy/uLk.y,1.)),n=normalize(vec3(-wave.x,1.,-wave.y-.011*far)),r=reflect(v,n);r.y=sqrt(r.y*r.y+1e-5);
+  vec2 q=vec2(uLk.x+uLk.y*r.x/max(r.z,.2),uLk.y*r.y/max(r.z,.2));float sp=uLk.y*blur*2.2,lod=log2(max(1.,sp*.8*float(textureSize(uMir,0).y)/uMirR.z));
+  return mirror(q,lod)*.34+(mirror(q+vec2(0.,sp),lod)+mirror(q-vec2(0.,sp),lod))*.22+(mirror(q+vec2(0.,sp*2.1),lod+.5)+mirror(q-vec2(0.,sp*2.1),lod+.5))*.11;
+}
 `
   };
 
@@ -226,6 +270,7 @@ o0=vec4(a.xy,b.xy);o1=vec4(a.z,0,0,1);}`);
       step: function (t) {
         gl.disable(gl.BLEND);
         T.bind(); P.use({ uA: fill(A, bufA, t), uB: fill(B, bufB, t), uSz: [o.sizeA, o.sizeB, size] }); G.fill(); T.mips();
+        if (!o.depth) return;  // 湖面不用焦散
         C.bind(); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
         Q.use({ uW: T.tex[0], uD: o.depth }); gl.drawArrays(gl.TRIANGLES, 0, M * M * 6); gl.disable(gl.BLEND); C.mips();
       }
