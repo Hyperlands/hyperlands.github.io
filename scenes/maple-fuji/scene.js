@@ -260,7 +260,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   }
   function drop(o) {   // 从枝头松开一片：先定好落到水上哪一点
     var d = L.d, W = G.W, H = G.H, tip = o.tip || d.tip[Math.floor(rnd(0, d.tip.length))], x0 = W / 2 + (tip[0] - d.w / 2) * L.ux + rnd(-30, 30) * L.u, y0 = tip[1] * L.uy - 14 * L.u, x1, y1, i = 0;
-    if (o.to) { x1 = W / 2 + (o.to[0] - d.w / 2) * L.ux; y1 = L.yH + (o.to[1] - d.hz) / (d.h - d.hz) * (H - L.yH); if (!free(x1, y1, 40)) { x1 = W * .86; y1 = L.yH + (H - L.yH) * .10; } }   // 手机上原来的位置有字：落到商标右上方的水面
+    if (o.to) { x1 = W / 2 + (o.to[0] - d.w / 2) * L.ux; y1 = L.yH + (o.to[1] - d.hz) / (d.h - d.hz) * (H - L.yH); if (W < 761) { x1 = W * .86; y1 = L.yH + (H - L.yH) * .10; } }   // 手机上原来的位置有字：落到商标右上方的水面
     else do { x1 = Math.max(.03, Math.min(.97, x0 / W + rnd(-.16, .34))) * W; y1 = L.yH + (H - L.yH) * (Math.random() < .3 ? rnd(.07, .20) : rnd(.24, .96)); if (i > 5) x1 = (Math.random() < .5 ? rnd(.02, .20) : rnd(.80, .98)) * W; } while (!free(x1, y1, 34 * L.u + 14) && i++ < 14);
     var f = float(x1, y1, { s: rnd(.8, 1.15) }), near = !o.to && !o.many && Math.random() < .16; if (near) { x0 = (L.key === 'l' || Math.random() < .5 ? rnd(.80, .92) : rnd(.03, .12)) * W; x1 = x0 + rnd(-.03, .06) * W; }   // 贴着镜头的只从两边落，不经过字
     air.push(Object.assign(f, { x0: x0, y0: y0, x1: x1, y1: y1, T: o.T || rnd(7.5, 11) * (o.many ? .62 : 1), t: G.t + (o.wait || 0), w1: rnd(1.5, 2.6) * (Math.random() < .5 ? -1 : 1), w2: rnd(1.3, 2.3), w3: rnd(.8, 1.7), sway: rnd(.5, 1.15), near: near, s0: rnd(.80, 1.15), push: o.many ? rnd(.10, .30) : 0 }));
