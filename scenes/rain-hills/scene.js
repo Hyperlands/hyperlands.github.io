@@ -96,7 +96,7 @@ vec3 land(vec2 p,out float dep,out float L){
     float m=1.-smoothstep(.43,.48,dep),v=sqrt(max(fy,0.)+.02),e=fx+(noise(vec2(v*6.-T*1.1,3.)).x-.5)*.5;
     float th=noise(vec2(fx*2.8,v*5.-T*1.2)).x*.34+noise(vec2(fx*7.+9.,v*11.-T*2.6)).y*.36+noise(vec2(fx*15.,v*24.-T*5.6)).z*.30;   // 一团团水先后落下，同一个速度
     float bd=smoothstep(1.05,.35,abs(e))*smoothstep(-.02,.03,fy)*smoothstep(1.06,.92,fy);
-    c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(.94,1.,1.02),m*smoothstep(1.7,.9,abs(fx))*smoothstep(-.05,.02,fy)*smoothstep(1.2,1.,fy)*.85);c*=1.-.40*bd*m;
+    c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(.86,1.,.97),m*smoothstep(1.7,.9,abs(fx))*smoothstep(-.05,.02,fy)*smoothstep(1.2,1.,fy)*.85);c*=1.-.40*bd*m;
     c=mix(c,vec3(.78,.85,.88)*mix(.80,1.08,L)*mix(.6,1.,D),bd*m*(.08+.80*smoothstep(.30,.72,th)));
     vec2 z=vec2(fx/3.6,(fy-.98)*(uWf.y-uWf.x)/uFg.w/4.4);float pf=noise(vec2(z.x*1.7,z.y*1.7+T*.42)).x*.6+noise(vec2(z.x*4.+3.,z.y*4.+T*.8)).y*.4;   // 水脚的水汽，往上翻
     c=mix(c,vec3(.78,.84,.87)*mix(.80,1.05,L)*mix(.6,1.,D),m*smoothstep(1.,.1,length(z*vec2(1.,z.y>0.?1.6:.62)))*smoothstep(.22,.72,pf)*.62);
@@ -180,7 +180,7 @@ void main(){
     c+=vec3(.010,.038,.029)*mix(.4,1.,D)*exp(-el*5.)*smoothstep(0.,.05,el);
     vec2 uh=(p-vec2(0.,uR.y*.010)-uHl.xy)/uHl.zw;c*=1.-.62*max(exp(-dy/(uR.y*.007)),textureLod(uHill,uh,4.6).a*smoothstep(1.02,.94,uh.y));                 // 岸脚下的水最暗，岸和水化在一起
     float bd=exp(-pow((dy-uR.y*.005)/(uR.y*.0022),2.))*.5;c=mix(c,vec3(.10,.17,.155)*mix(.5,1.,D),.55*bd*smoothstep(.5,.85,noise(vec2(p.x/uR.x*5.+T*.03,dy/uR.y*160.)).z));   // 断断续续   // 岸脚一线亮水
-    float dep,L;vec3 g=land(p,dep,L);c=mix(c,g,smoothstep(.5,.9,dep));   // 横图两头的岸伸到水面前面
+    float dep,L;vec3 g=land(p,dep,L);c=mix(c,g*mix(.25,1.,smoothstep(.80,1.,dep)),smoothstep(.5,.9,dep));   // 横图两头的岸伸到水面前面
   }
   float py=p.y+uSt.w*uR.y;
   c=mix(c,vec3(.020,.070,.062),smoothstep(.62,1.25,py/uR.y)*.46);                                                  // 往下越来越沉，整幅一起，跟着页面走
@@ -209,9 +209,10 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
   G.onresize = function () {
     var W = G.W, H = G.H, a = W / H, tall = a < 1; L.tall = tall;
     // 水边：竖屏照概念图在 62% 高，手机字块占得多，抬高一点；横屏在 75%
-    L.yH = H * (!tall ? .751 : W < 761 ? Math.min(.575, 1 - (H > 700 ? 420 : 340) / H) : a < .62 ? .625 : .585);
+    L.yH = H * (!tall ? .751 + .049 * ease((a - 1.80) / .24) - .045 * ease((1.6 - a) / .35) : W < 761 ? Math.min(.575, 1 - (H > 700 ? 420 : 340) / H) : a < .62 ? .625 : .585);
     var k = L.yH / W > .95 ? 'p' : 'l', d = sizes[k]; L.k = k;      // 山谷够高用竖图，不然用横图取中间一段
     L.s = Math.max(W * 1.02 / d.w, L.yH / d.hz * (k === 'p' ? .96 : 1.0));  // 底图一个像素在屏上多大
+    L.sy = L.s * Math.max(.84, Math.min(1, L.yH / d.hz / L.s));                 // 很扁的窗口：山在纵向收一点，天才露得出来，右边的树也不顶到顶栏
     L.F = (k === 'p' ? 1530 : 1690) * L.s;
     if (art && set && load(k) !== set) load(k).ready.then(function () { set = load(L.k); });   // 转屏：另一套下好再换
   };
@@ -224,7 +225,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
       for (var g = 0; g < 2; g++) {
         var u = t / m[7] + m[8] + g * .5, no = Math.floor(u), a = u - no, h = hash(i * 7 + g * 3 + no * 13), h2 = hash(i * 5 + g + no * 31), w = m[3] * (.86 + .3 * h) * (.86 + .34 * a), first = !no && !g;
         var tex = first ? m[9] : Math.floor(h * 4), px = m[1] + m[5] * (a - .45) * m[7] + (first ? 0 : (h2 - .5) * m[3] * .35), py = m[2] - m[6] * (a - .45) * m[7] + (first ? 0 : (h - .5) * m[3] * .16);
-        mb.set([x(px), y(py), w * s * .5, w * s * .5 * .5625, m[0], m[4] * (g ? .72 : 1), a, h, tex % 2, tex >> 1, !first && h2 > .5 ? -1 : 1, 0], c++ * 12);
+        mb.set([x(px), y(py), w * s * .5, w * L.sy * .5 * .5625, m[0], m[4] * (g ? .72 : 1), a, h, tex % 2, tex >> 1, !first && h2 > .5 ? -1 : 1, 0], c++ * 12);
       }
     });
     return c;
@@ -260,14 +261,14 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     var W = G.W, H = G.H, t = G.t + T0, v = G.v, d = sizes[L.k], s = L.s, page = v + G.more, i;
     var it = opt.intro ? (born >= 0 ? G.t - born : 0) : 99, D = ease((it - .2) / 4.4);
     var off = v * H * .97 + G.more * H * .22, yH = L.yH - off - G.my * 3, y0 = L.yH - G.my * 3, cx = W * .5 - G.mx * 5;   // 山和页面同速升走，字一直落在水上
-    var px = function (x) { return cx + (x - d.cx) * s; }, py = function (y) { return y0 + (y - d.hz) * s; }, lean = Math.max(px(0), 0) + Math.min(px(d.w) - W, 0); cx -= lean;   // 两头不露边
+    var px = function (x) { return cx + (x - d.cx) * s; }, sy = L.sy, py = function (y) { return y0 + (y - d.hz) * sy; }, lean = Math.max(px(0), 0) + Math.min(px(d.w) - W, 0); cx -= lean;   // 两头不露边
     var fwd = Math.max(0, L.F / (H - L.yH) - L.F / (H - yH)) + v * 1.4 + G.more * .5;
     gust += G.dt; var gx = -.3 + gust / 2.8 * 1.7, wind = gust < 3.6 ? Math.sin(Math.min(1, gust / 3.6) * Math.PI) : 0;
-    var sk = Math.max(s, y0 / d.hz * 1.0), top = Math.min(0, py(0)), sh = (py(d.sky[1]) - top), sw = d.sky[0] * s * Math.max(1, sh / (d.sky[1] * s) * .92);
+    var top = Math.min(0, py(0)), sh = (py(d.sky[1]) - top), sw = d.sky[0] * s * Math.max(1, sh / (d.sky[1] * sy) * .92);
     var fogTop = Math.max(0, py(d.hill[1])), fogH = y0 - fogTop;
-    for (i = 0; i < 3; i++) lt.set([px(d.lit[i][0]), py(d.lit[i][1]) - off, d.lit[i][2] * s, d.lit[i][3] * s], i * 4);
+    for (i = 0; i < 3; i++) lt.set([px(d.lit[i][0]), py(d.lit[i][1]) - off, d.lit[i][2] * s, d.lit[i][3] * sy], i * 4);
     var com = { uR: [W, H, G.K], uSt: [t, v, D, page], uNoise: G.noise, uSky: set.sky.tex, uVeil: veil.tex, uSk: [px(0) + t * .00125 * W, sw, top - off, sh], uSu: [px(d.sun[0]), py(d.sun[1]) - off, 1000 * s, yH],
-      uHill: set.hill.tex, uBack: set.back.tex, uFog: fog.tex[0], uRay: ray.tex[0], uHl: [px(d.hill[0]), py(d.hill[1]) - off, d.hill[2] * s, d.hill[3] * s], uFg: [fogTop - off, fogH, px(d.fall[0]), d.fall[3] * s], uWf: [py(d.fall[1]) - off, py(d.fall[2]) - off, 1 + .5 * Math.sin(t * .21) * Math.sin(t * .13 + 1), wind], uGx: [gx, L.k === 'p' ? 1 : .62], uTp: [W < 761 ? 0 : W - 440, 74, .31, off], uLt: lt,
+      uHill: set.hill.tex, uBack: set.back.tex, uFog: fog.tex[0], uRay: ray.tex[0], uHl: [px(d.hill[0]), py(d.hill[1]) - off, d.hill[2] * s, d.hill[3] * sy], uFg: [fogTop - off, fogH, px(d.fall[0]), d.fall[3] * s], uWf: [py(d.fall[1]) - off, py(d.fall[2]) - off, 1 + .5 * Math.sin(t * .21) * Math.sin(t * .13 + 1), wind], uGx: [gx, L.k === 'p' ? 1 : .62], uTp: [W < 761 ? 0 : W - 440, 74, .31, off], uLt: lt,
       uMirR: [-W * .12, W * 1.24, L.yH, yH] };
     water.step(t);
     gl.disable(gl.BLEND); ray.bind(); rayP.use(com); rayP.use({ uPh: L.k === 'p' ? 0 : 14 }); G.fill();
