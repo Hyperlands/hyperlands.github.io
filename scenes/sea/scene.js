@@ -6,9 +6,9 @@ homeScenes.sea.mount = function (box, opt) {
   var G = SceneGL.create(box);
   if (!G) { box.classList.add('no-gl'); return { ready: Promise.resolve(), start: function () {}, stop: function () {}, destroy: function () {} }; }  // 静态图见 scene.css
   var gl = G.gl, X = SceneGL.glsl, tall = null, art = null, sizes = {
-    // 天空图宽高比，挪动的最大值（工具/cloud.py 打印的），陆地条在天空图里的左上角和大小（按图宽、图高）
-    p: { asp: 1.5139, flow: [0.05009, 0.07583], land: [0, 1457 / 1543, 1491 / 2336, 86 / 1543], deep: .8627 },
-    l: { asp: 4.2324, flow: [0.02255, 0.09544], land: [0, 843 / 964, 2270 / 4080, 121 / 964], deep: .2004 }
+    // 天空图宽高比，挪动的最大值（工具/cloud.py 打印的），陆地条在天空图里的左上角和大小（按图宽、图高）；span：云一程多少秒
+    p: { asp: 1.5139, flow: [0.05009, 0.07583], land: [0, 1457 / 1543, 1491 / 2336, 86 / 1543], deep: .8627, span: 18 },
+    l: { asp: 4.2324, flow: [0.02255, 0.09544], land: [0, 843 / 964, 2270 / 4080, 121 / 964], deep: .2004, span: 14 }
   };
   var url = {
     p: ['scenes/sea/sky-p-a.webp', 'scenes/sea/sky-p-am.webp', 'scenes/sea/sky-p-b.webp', 'scenes/sea/sky-p-bm.webp', 'scenes/sea/sky-p-c.webp', 'scenes/sea/sky-p-cm.webp', 'scenes/sea/sky-p-s.png', 'scenes/sea/land-p.webp', 'scenes/sea/deep-p.png'],
@@ -232,7 +232,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;vec2 p=a.xy+
   }
 
   // —— 每一帧 ——
-  var born = -1, puff = 0, sky = 0, SPAN = 14, T0 = 37;  // T0：起手的时刻，水线正好是概念图的样子
+  var born = -1, puff = 0, sky = 0, T0 = 37;  // T0：起手的时刻，水线正好是概念图的样子
   G.frame = function () {
     if (!set || !set.deep.ok) return;
     var W = G.W, H = G.H, t = G.t + T0, v = G.v, d = sizes[set === sets.p ? 'p' : 'l'];
@@ -246,14 +246,14 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;vec2 p=a.xy+
     var wet = opt.intro ? Math.max(0, Math.min(1, (3.2 - it) / 1.7)) : 0; wet *= wet;
     var sun = .82 + .13 * Math.sin(t * .11 + 1) + .09 * Math.sin(t * .29);   // 日光极慢地明暗，云影、碎光、光柱一起跟着
     var gx = W * (tall ? .93 : .80) - G.mx * 4, cx = W * .5;
-    // 云：三个时刻首尾相接，A→B→C→A，一程 SPAN 秒，匀速走；下一程的图还没到就在这一程末尾等
-    var leg = Math.floor(sky) % 3; sky += G.dt / SPAN; if (Math.floor(sky) % 3 !== leg && !(set.sky[2] && set.sky[2].a.ok && set.sky[2].m.ok)) sky = leg + .9999;
+    // 云：三个时刻首尾相接，A→B→C→A，一程 d.span 秒（竖屏云大，走慢一点），匀速走；下一程的图还没到就在这一程末尾等
+    var leg = Math.floor(sky) % 3; sky += G.dt / d.span; if (Math.floor(sky) % 3 !== leg && !(set.sky[2] && set.sky[2].a.ok && set.sky[2].m.ok)) sky = leg + .9999;
     leg = Math.floor(sky) % 3; var from = set.sky[leg], to = set.sky[(leg + 1) % 3];
     var skyX = -(L.skyW - W) / 2 - G.mx * 5, com = { uR: [W, H, G.K], uL: [yH, yw, L.D, L.F / L.D], uWv: wv, uTilt: tilt, uCam: [cx - G.mx * 14, L.F, G.mx, G.my] };
     water.step(t * 1.0);
     // 整幅
     G.screen(); main.use(com);
-    main.use({ uTx: G.text(), uNoise: G.noise, uSkyA: from.a.tex, uSkyB: to.a.tex, uSkyAm: from.m.tex, uSkyBm: to.m.tex, uSkyS: set.blue.tex, uSky: [skyX, L.skyW, L.skyH, yH], uSkyMo: [d.flow[0], d.flow[1], sky % 1, SPAN * .0014], uSkyT: t * .8, uSun: [sun, 0, 0],
+    main.use({ uTx: G.text(), uNoise: G.noise, uSkyA: from.a.tex, uSkyB: to.a.tex, uSkyAm: from.m.tex, uSkyBm: to.m.tex, uSkyS: set.blue.tex, uSky: [skyX, L.skyW, L.skyH, yH], uSkyMo: [d.flow[0], d.flow[1], sky % 1, d.span * .0014], uSkyT: t * .8, uSun: [sun, 0, 0],
       uLand: set.land.tex, uLandR: [skyX + d.land[0] * L.skyW, yH - L.skyH + d.land[1] * L.skyH, d.land[2] * L.skyW, d.land[3] * L.skyH], uDeep: set.deep.tex, uW0: water.tex[0], uW1: water.tex[1], uCa: water.caustic, uSunP: [W * (tall ? .92 : .73) - G.mx * 10, yw - H * (tall ? .24 : .30), W * (tall ? .97 : .51), W * (tall ? .20 : .13)],
       uSea: [water.size[0], water.size[1], d.deep, L.unit * (tall ? .040 : .030)], uSt: [t, v, rise, wet], uGl: [gx, yH, W * (tall ? .30 : .17), tall ? .30 : .55] });
     G.fill();
