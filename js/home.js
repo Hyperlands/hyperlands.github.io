@@ -112,23 +112,23 @@
     pick.setAttribute('aria-busy', 'true'); say(pair('正在切换场景', 'Changing the scene'));
     await first.catch(function () {});  // 第一个场景没下成也能换到别的
     while (want && !(scene && scene.name === want)) {
-      var name = want, next = null;
-      try { next = await bring(name); } catch (e) { console.error(e); if (want === name) { want = scene && scene.name; fail = true; } }
-      if (next) { skip = null; await swap(next); }
+      var name = want, next = null, sign = S[name].season !== S[R.dataset.scene].season && S.mark(name);  // 换了季节才换商标
+      try { next = await bring(name, sign); } catch (e) { console.error(e); if (want === name) { want = scene && scene.name; fail = true; } }
+      if (next) { skip = null; await swap(next, sign); }
     }
     if (fail) return;
     S.auto = auto;
     try { if (auto) sessionStorage.removeItem('home-scene'); else sessionStorage.setItem('home-scene', want); } catch (e) {}  // 手动选的只管这次访问
   }
   // 返回准备好的新场景；途中改选了别的就返回空
-  function bring(name) {
+  function bring(name, sign) {
     var next = null, live = true;
     return Promise.race([
       new Promise(function (ok) { skip = function () { if (want !== name) ok(); }; }),
-      S.load(name).then(function () { if (!live) return; next = mount(name, false); next.box.style.opacity = 0; return whole(next); })
+      Promise.all([S.load(name).then(function () { if (!live) return; next = mount(name, false); next.box.style.opacity = 0; return whole(next); }), sign && sign.decode()]).then(function (r) { return r[0]; })
     ]).then(function (s) { live = false; if (!s && next) drop(next); return s; }, function (e) { live = false; if (next) drop(next); throw e; });
   }
-  function swap(next) {
+  function swap(next, sign) {
     var old = scene, from = spots(), fade = halos();
     next.start(); scene = next; drawn = true;
     R.classList.add('is-turning'); R.dataset.scene = next.name; S.tint(next.name);
@@ -141,12 +141,19 @@
         { duration: 1500, easing: out[i] ? 'linear' : 'cubic-bezier(.45, 0, .15, 1)' })
         .finished.then(function () { b.el.style.transformOrigin = ''; });
     });
-    fade(); dress(next.def, true);
+    fade(); dress(next.def, true); if (sign) resign(sign, out[0]);
     var a = next.box.animate({ opacity: [0, 1] }, { duration: 1500, easing: 'ease-in-out', fill: 'forwards' });
     return a.finished.then(function () {
       next.box.style.opacity = ''; a.cancel(); R.classList.remove('is-turning');
       if (old) drop(old);
     });
+  }
+  // 商标换季：两张在同一个 .mark 里，位置、大小一起走；不透明度相加总是 1。整块要先淡掉再现出来时，趁看不见换
+  function resign(sign, hidden) {
+    var el = document.querySelector('.mark'), old = el.querySelector('img'), how = { duration: hidden ? 825 : 1500, delay: hidden ? 225 : 0, easing: 'ease-in-out', fill: 'both' };
+    el.appendChild(sign);
+    var a = sign.animate({ opacity: [0, 1] }, how);
+    old.animate({ opacity: [1, 0] }, how).finished.then(function () { old.remove(); a.cancel(); });
   }
   // 花饰换成这个场景的（多个项目时每个按钮一朵）
   function dress(def, fade) {
