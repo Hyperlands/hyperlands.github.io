@@ -1,0 +1,74 @@
+/* 场景「雨后青山」：排版（竖屏叠放居中，横屏照概念图左右分开，都落在湖面上）、小绿叶花饰、没有 WebGL 时的静态图 */
+.s-hills { background: linear-gradient(#8E9AA3, #C3CACC 18%, #4F6E62 34%, #1F4030 52%, #0D2A20 64%, #0B231D); }
+.s-hills.no-gl { background: url(still-l.webp) 50% 60% / cover; }
+@media (max-aspect-ratio: 1/1) { .s-hills.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
+/* 静态图不会跟着往下沉，第二屏背后垫上湖水的深色，白字才读得清 */
+[data-scene="rain-hills"]:has(.s-hills.no-gl) .more { border-image: linear-gradient(rgba(7, 28, 23, 0), rgba(7, 28, 23, .92) 15vh) fill 0 / 0 / 0 100vw; }  /* 用 border-image 往两边铺满整幅：它不受 .more 的裁切，也不撑出滚动条 */
+
+/* ================= 字：同一套字，换位置和投影颜色 ================= */
+/* 顶栏在亮云上，用深字；所以不写 --deep（见 README），湖面上的投影颜色单独叫 --lake */
+[data-scene="rain-hills"] { --lake: 3, 20, 17; --dusk: 22, 46, 48; }
+[data-scene="rain-hills"] :is(.brand, .projects, .more) { text-shadow: 0 1px 3px rgba(var(--lake), .6), 0 2px 24px rgba(var(--lake), .55); }
+[data-scene="rain-hills"] .mark { filter: drop-shadow(0 2px 10px rgba(var(--lake), .55)) drop-shadow(0 8px 26px rgba(var(--lake), .35)); }
+[data-scene="rain-hills"] :is(.brand, .projects)::before { display: none; }  /* 湖水本来就暗，不用再垫暗晕 */
+[data-scene="rain-hills"] .project > span { color: rgba(255, 255, 255, .92); }
+[data-scene="rain-hills"] .top::before { display: none; }  /* 角上的云在画面里透亮（scene.js 的 uTp），不垫底 */
+[data-scene="rain-hills"] .pill { color: #10222A; text-shadow: 0 0 2px rgba(244, 249, 251, .85), 0 0 10px rgba(240, 247, 250, .7); }
+[data-scene="rain-hills"] .pill svg { filter: drop-shadow(0 0 2px rgba(244, 249, 251, .85)) drop-shadow(0 0 6px rgba(240, 247, 250, .6)); }
+[data-scene="rain-hills"] .pill:focus-visible { outline-color: #10222A; }
+[data-scene="rain-hills"] .top:has([aria-expanded="true"]) .pill { color: #fff; text-shadow: 0 1px 3px rgba(var(--lake), .6); }
+[data-scene="rain-hills"] .top:has([aria-expanded="true"]) .pill svg { filter: drop-shadow(0 1px 3px rgba(var(--lake), .6)); }
+
+/* 横屏：商标在左、名字和题词在它右边；目录在右下，两块都压在湖面上 */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  [data-scene="rain-hills"] .hero { flex-direction: row; align-items: flex-end; justify-content: space-between; padding: 0 6vw clamp(34px, 5.6vh, 84px); }
+  [data-scene="rain-hills"] .brand { width: auto; display: grid; grid-template-columns: auto auto; column-gap: 1.4vw; align-items: center; text-align: left; }
+  [data-scene="rain-hills"] .mark { grid-row: 1 / 3; width: clamp(100px, min(8vw, 14.2vh), 240px); margin: 0; }
+  [data-scene="rain-hills"] .name { align-self: end; padding-left: 0; font-size: clamp(34px, min(3.6vw, 6.4vh), 106px); }
+  [data-scene="rain-hills"] .motto { align-self: start; margin-top: .9vh; font-size: clamp(18px, min(1.5vw, 2.7vh), 42px); }
+  [data-scene="rain-hills"] .projects { width: clamp(424px, 29.2vw, 760px); margin: 0; }
+}
+/* 竖屏：叠放居中，落在湖心 */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  [data-scene="rain-hills"] .projects { margin-inline: 0; }
+  [data-scene="rain-hills"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+  [data-scene="rain-hills"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 66.6svh; }
+  [data-scene="rain-hills"] .mark { width: 13.9vw; }
+  [data-scene="rain-hills"] .name { font-size: 5.83vw; }
+  [data-scene="rain-hills"] .motto { font-size: 2.36vw; margin-top: 16px; }
+  [data-scene="rain-hills"] .projects { --pw: 44.5vw; }
+  [data-scene="rain-hills"] .hero .project { grid-template-columns: 46px minmax(0, 1fr) 22px; }
+  [data-scene="rain-hills"] .hero .project img { width: 46px; height: 46px; }
+  [data-scene="rain-hills"] .hero .project b { font-size: 27px; }
+  [data-scene="rain-hills"] .hero .project > span { font-size: 18.5px; }
+  [data-scene="rain-hills"] .bud { width: 44px; flex-basis: auto; }
+  [data-scene="rain-hills"] .bud svg.b-rain-hills { width: 32px; height: 32px; margin: -5px auto; }
+  [data-scene="rain-hills"] .top { padding: 26px 30px; }
+  [data-scene="rain-hills"] .pill { font-size: 16px; }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在湖面上 */
+  .has-more[data-scene="rain-hills"] .hero { padding-bottom: 52px; }
+  [data-scene="rain-hills"] .mark { width: 72px; }
+  [data-scene="rain-hills"] .motto { margin-top: 2px; }
+  [data-scene="rain-hills"] .projects { margin-top: 14px; }
+  [data-scene="rain-hills"] .hero .project { padding-block: 8px 9px; }
+}
+
+/* ================= 花饰页码：当前的是一片展开的亮叶，其余是小嫩叶 ================= */
+.b-rain-hills { filter: drop-shadow(0 1px 4px rgba(3, 20, 17, .6)); }
+.b-rain-hills .lf { fill: #A9DB6A; }
+.b-rain-hills .vn { fill: none; stroke: #3F7A33; stroke-width: 1; stroke-linecap: round; }
+.b-rain-hills .shut { display: none; }
+.bud svg.b-rain-hills { width: 26px; height: 26px; margin: -2px; }
+.bud svg.b-rain-hills g { transform: none; }
+.bud svg.b-rain-hills .shut { display: inline; opacity: .9; transition: transform 700ms var(--enter), opacity 400ms ease; }
+.bud svg.b-rain-hills .shut .lf { fill: #9CC77E; }
+.bud svg.b-rain-hills .full { opacity: 0; transform: rotate(-42deg) scale(.35); transition: transform 1100ms var(--enter), opacity 500ms ease; }
+.bud[aria-current] svg.b-rain-hills .full { opacity: 1; transform: none; }
+.bud[aria-current] svg.b-rain-hills .shut { opacity: 0; transform: rotate(20deg) scale(1.7); }
+@media (hover: hover) { .bud:not([aria-current]):hover svg.b-rain-hills .shut { transform: rotate(-8deg) scale(1.25); } }
+
+/* 入场：幕布是雨云的灰，退开时云正好打开 */
+[data-scene="rain-hills"].is-ready:not(.is-leaving, .from-back) .curtain { animation-duration: 1100ms; }

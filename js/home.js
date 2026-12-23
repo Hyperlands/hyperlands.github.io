@@ -137,7 +137,7 @@
       var a = from[i], k = /projects/.test(TEXT[i]) ? a.w / b.w : a.h / b.h, e = b.el.getBoundingClientRect();
       var start = 'translate(' + (a.x - e.left - k * (b.x - e.left)) + 'px,' + (a.y - e.top - k * (b.y - e.top)) + 'px) scale(' + k + ')';
       b.el.style.transformOrigin = '0 0';
-      b.el.animate(out[i] ? [{ transform: start, opacity: 1, easing: 'ease-out' }, { transform: start, opacity: 0, offset: .22 }, { transform: 'none', opacity: 0, offset: .7, easing: 'ease-in-out' }, { transform: 'none', opacity: 1 }] : [{ transform: start }, { transform: 'none' }],
+      b.el.animate(out[i] ? [{ transform: start, opacity: 1, easing: 'ease-out' }, { transform: start, opacity: 0, offset: .15 }, { transform: 'none', opacity: 0, offset: .7, easing: 'ease-in-out' }, { transform: 'none', opacity: 1 }] : [{ transform: start }, { transform: 'none' }],
         { duration: 1500, easing: out[i] ? 'linear' : 'cubic-bezier(.45, 0, .15, 1)' })
         .finished.then(function () { b.el.style.transformOrigin = ''; });
     });
