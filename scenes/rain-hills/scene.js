@@ -43,10 +43,14 @@ vec2 skyUV(vec2 p){
   vec2 w=(noise(e*1.5+vec2(T*.012,-T*.008)).xy-.5)*.10+(noise(q*4.6+vec2(T*.022,T*.030)).zw-.5)*.026+(noise(q*14.+vec2(-T*.05,T*.09)).xy-.5)*.0085+(noise(q*46.+vec2(-T*.12,T*.21)).zw-.5)*.0026;
   return vec2((p.x-uSk.x)/uSk.y+w.x*uSk.w/uSk.y,clamp(q.y+w.y,.004,.996));
 }
+// 一团厚云从左往右飘过去：天上它在哪儿，下面那片山就在它的影子里。约 50 秒一趟，入场刚停下的十来秒正好不在画面里
+float shade(vec2 p){
+  float x=p.x/uR.x+(p.y-uSk.z)/uR.x*.16+(noise(vec2(p.y/uSu.z*2.2,uSt.x*.03)).x-.5)*.22,c=fract(uSt.x/50.+.62)*2.3-.65;return exp(-pow((x-c)/.27,2.))*uSt.z;
+}
 // 压着的雨云 0～1：开场盖满，之后只剩几缕薄的，时聚时散
 float rain(vec2 p){
   float T=uSt.x;vec2 e=vec2(p.x,p.y-uSk.z)/uSk.w;
-  float a=texture(uVeil,e*vec2(.42,.62)+vec2(-T*.0011,.07)).r*.62+texture(uVeil,e*vec2(1.05,1.5)+vec2(-T*.0019,.31)).r*.38,th=mix(-.35,.64-.16*noise(e*.8+vec2(-T*.012,T*.01)).z,uSt.z);
+  float a=texture(uVeil,e*vec2(.42,.62)+vec2(-T*.0011,.07)).r*.62+texture(uVeil,e*vec2(1.05,1.5)+vec2(-T*.0019,.31)).r*.38,th=mix(-.35,.64-.16*noise(e*.8+vec2(-T*.012,T*.01)).z,uSt.z)-.26*shade(p);
   return smoothstep(th,th+.42,a)*mix(1.,.75,uSt.z);
 }
 `, WORLD = BASE + `
@@ -55,6 +59,7 @@ uniform vec4 uHl;        // 山图在屏上的 左、上、宽、高
 uniform vec4 uFg;        // 雾图盖住的 上、高；瀑布中线 x、半宽
 uniform vec4 uWf;        // 瀑布顶 y、底 y；风：平时多大，这一阵多大
 uniform vec4 uLt[3];     // 常亮的几处 x y、横纵半径
+uniform vec4 uTp;        // 顶栏那一角：左缘 x、下缘 y（CSS 像素）、云至少多亮、页面滚了多远
 uniform vec2 uGx;        // 这阵风吹到哪（屏宽 0～1）；光往外衰减得多快
 vec2 beam(vec2 d){return textureLod(uRay,vec2((atan(-d.x,d.y)+.35)/2.5,.5),0.).xy;}   // 从太阳往这个方向漏下来多少光：x 有细丝，y 是一整片
 vec3 heaven(vec2 p){
@@ -63,22 +68,24 @@ vec3 heaven(vec2 p){
   c*=1.+(R.y-.45)*.42*exp(-r*1.1)*cl;                                                                       // 漏光的那一片云跟着亮，堵上就跟着暗
   c+=vec3(.080,.062,.034)*exp(-r*1.8)*(.35+R.y)*D*(1.-c*.6);
   float k=rain(p),t=texture(uVeil,vec2(p.x,p.y)/uSk.w*vec2(.9,1.3)+vec2(-uSt.x*.0016,.5)).r;
-  c=mix(c,mix(vec3(.27,.315,.36),vec3(.50,.54,.575),t*.8+.25*R.y*D),k*mix(.96,.42,D));
-  return c*mix(.80,1.,D);
+  c=mix(c,mix(vec3(.27,.315,.36),vec3(.50,.54,.575),t*.8+.25*R.y*D),k*mix(.96,.42+.22*shade(p),D));
+  c*=mix(.80,1.,D);
+  // 顶栏用深字：角上太暗的云抬到够读，本来就亮的云和蓝天不动，云的样子还在
+  float m=smoothstep(uTp.x-uR.x*.45,uTp.x,p.x)*smoothstep(uTp.y*4.5,uTp.y*.8,p.y+uTp.w),l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4;return c*mix(1.,sqrt(pow(pow(l,5.)+pow(uTp.z,5.),.2)/l),m);
 }
 // 一点的山：颜色、前后（0 天～1 近岸树）、照到多少光
 vec3 land(vec2 p,out float dep,out float L){
   float T=uSt.x,D=uSt.z;vec2 u=(p-uHl.xy)/uHl.zw,h=p/uSu.z,d=p-uSu.xy;float up=clamp((uSu.w-p.y)/uSu.z,0.,1.),g=uWf.w*exp(-pow((p.x/uR.x-uGx.x)/.24,2.));
   // 近岸树：整棵慢慢晃，一簇簇叶子各晃各的，越高晃得越多；背后露出来的一圈从 uBack 补
   float a1=noise(vec2(h.x*3.3,T*.34)).x-.5,a2=noise(h*13.+vec2(-T*.5,T*.23)).y-.5,a3=noise(h*34.+vec2(-T*1.1,T*.7)).z-.5;
-  vec2 w=vec2((a1*2.6+a2*1.5)*uWf.z+(7.+(a2+a3)*9.+a1*5.)*g,(a2*1.2+a3*.8)*(uWf.z+g*4.))*smoothstep(.0,.30,up)*uSu.z*.001;
+  vec2 w=vec2((a1*2.6+a2*1.5)*uWf.z+(10.+(a2+a3)*13.+a1*7.)*g,(a2*1.2+a3*.8)*(uWf.z+g*4.))*smoothstep(.0,.30,up)*uSu.z*.001;
   vec4 a=texture(uHill,u),b=texture(uHill,u-w/uHl.zw);float na=smoothstep(.79,.86,a.a),nb=smoothstep(.86,.94,b.a);vec4 k=texture(uBack,u);
   vec3 c=mix(mix(a.rgb,k.rgb,na),b.rgb,nb);dep=mix(mix(a.a,k.a,na),1.,nb)*step(0.,u.y)*step(u.y,1.);
   // 光：云缝漏下来的一片，走过山坡；每座山错开一点，看得出前后
   float near=max(textureLod(uHill,u,3.2).a,textureLod(uHill,u+vec2(0.,10./uHl.w),3.2).a);   // 这一点大约在哪座山上，过渡放软，交界处才不会镶一道亮边
   vec2 R=beam(d),q=h*vec2(1.7,2.3)+near*vec2(2.4,1.3);
   float n=noise(q+vec2(-T*.040,T*.010)).x*.65+noise(q*2.7+vec2(-T*.065,T*.02)).y*.35,s=0.;for(int i=0;i<3;i++){vec2 e=(p-uLt[i].xy)/uLt[i].zw;s+=exp(-dot(e,e))*(i==2?1.6:1.);}
-  L=smoothstep(.40,.84,n*.66+R.y*.34+min(s,1.6)*.27);
+  L=smoothstep(.40,.84,n*.66+R.y*.34+min(s,1.6)*.27)*(1.-.88*shade(p));
   L*=smoothstep(0.,.45,D*1.7-.45-up*.0-clamp(1.-u.x,0.,1.)*.45);                                              // 开场：光从右边山头往左扫过来
   float l=dot(c,vec3(.3,.59,.11));
   vec3 shade=c*mix(vec3(.34,.41,.47),vec3(.68,.78,.81),D),lit=c*vec3(1.40,1.35,1.02)+vec3(.20,.17,.06)*l*l;
@@ -87,10 +94,10 @@ vec3 land(vec2 p,out float dep,out float L){
   float fy=(p.y-uWf.x)/(uWf.y-uWf.x),fx=(p.x-uFg.z)/(uFg.w*(.62+.38*clamp(fy,0.,1.)));
   if(fy>-.05&&fy<1.5&&abs(fx)<9.){
     float m=1.-smoothstep(.43,.48,dep),v=sqrt(max(fy,0.)+.02),e=fx+(noise(vec2(v*6.-T*1.1,3.)).x-.5)*.5;
-    float th=noise(vec2(fx*2.6,v*8.-T*1.9)).x*.5+noise(vec2(fx*5.5+9.,v*17.-T*3.9)).y*.32+noise(vec2(fx*11.,v*34.-T*8.)).z*.18;
+    float th=noise(vec2(fx*2.8,v*5.-T*1.2)).x*.34+noise(vec2(fx*7.+9.,v*11.-T*2.6)).y*.36+noise(vec2(fx*15.,v*24.-T*5.6)).z*.30;   // 一团团水先后落下，同一个速度
     float bd=smoothstep(1.05,.35,abs(e))*smoothstep(-.02,.03,fy)*smoothstep(1.06,.92,fy);
-    c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(.94,1.,1.02),m*smoothstep(1.7,.9,abs(fx))*smoothstep(-.05,.02,fy)*smoothstep(1.2,1.,fy)*.85);
-    c=mix(c,vec3(.78,.85,.88)*mix(.80,1.08,L)*mix(.6,1.,D),bd*m*(.22+.62*smoothstep(.28,.70,th)));
+    c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(.94,1.,1.02),m*smoothstep(1.7,.9,abs(fx))*smoothstep(-.05,.02,fy)*smoothstep(1.2,1.,fy)*.85);c*=1.-.40*bd*m;
+    c=mix(c,vec3(.78,.85,.88)*mix(.80,1.08,L)*mix(.6,1.,D),bd*m*(.08+.80*smoothstep(.30,.72,th)));
     vec2 z=vec2(fx/3.6,(fy-.98)*(uWf.y-uWf.x)/uFg.w/4.4);float pf=noise(vec2(z.x*1.7,z.y*1.7+T*.42)).x*.6+noise(vec2(z.x*4.+3.,z.y*4.+T*.8)).y*.4;   // 水脚的水汽，往上翻
     c=mix(c,vec3(.78,.84,.87)*mix(.80,1.05,L)*mix(.6,1.,D),m*smoothstep(1.,.1,length(z*vec2(1.,z.y>0.?1.6:.62)))*smoothstep(.22,.72,pf)*.62);
   }
@@ -101,6 +108,7 @@ vec3 land(vec2 p,out float dep,out float L){
 vec3 world(vec2 p){
   float dep,L,D=uSt.z;vec3 g=land(p,dep,L),c=g;float cov=smoothstep(.04,.22,dep);if(cov<1.)c=mix(heaven(p),g,cov);
   vec2 d=p-uSu.xy;float r=length(d)/uSu.z*uGx.y;vec2 R=beam(d);
+  R*=1.-.8*shade(p);
   // 光柱：在云下面开始，落在山谷里；近处的树前面几乎没有
   c+=vec3(1.,.89,.66)*(R.x*exp(-r*1.15)*smoothstep(.10,.42,r)*mix(1.,.10,smoothstep(.62,1.,dep))*mix(.35,1.,cov)*D*.68)*(1.-c*.62);
   // 雾：四层的浓淡存在 uFog 四个通道，每层只露在挡住它的那座山后面
@@ -150,7 +158,6 @@ void main(){vec2 u=gl_FragCoord.xy/uMz;o=vec4(world(vec2(uMirR.x+u.x*uMirR.y,uMi
 out vec4 o;
 uniform vec4 uTx[2];     // 字块的位置，见 gl.js 的 G.text()
 uniform vec4 uDp[8];     // 水滴落点：水面上的 x z、过了几秒、多大
-uniform vec4 uTp;        // 顶栏一角提亮到哪：左缘 x、下缘 y（CSS 像素）、多少
 vec3 hush(vec3 c,vec2 p,float hz){                                                  // 兜底：字背后只压超过上限的亮处，本来就暗的水不变
   float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d/vec2(1.6,1.))/(uR.y*.17)));}
   m*=smoothstep(hz,hz+uR.y*.05,p.y);float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/.150,4.),-.25);return c*mix(1.,sqrt(k/l),m);
@@ -177,7 +184,6 @@ void main(){
   }
   float py=p.y+uSt.w*uR.y;
   c=mix(c,vec3(.020,.070,.062),smoothstep(.62,1.25,py/uR.y)*.46);                                                  // 往下越来越沉，整幅一起，跟着页面走
-  if(uTp.z>0.){float m=smoothstep(uTp.x-uR.x*.30,uTp.x,p.x)*smoothstep(uTp.y*3.2,uTp.y*.9,py),l=dot(c,vec3(.3,.59,.11));c+=(vec3(.94,.965,.99)-c)*m*uTp.z*smoothstep(.98,.40,l);}   // 顶栏深字：角上的云透亮一点
   c=hush(clamp(c,0.,1.),p,hz);
   o=vec4(dither(c,gl_FragCoord.xy,fract(T)),1.);
 }`);
@@ -234,7 +240,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     nextDrop -= dt; if (nextDrop < 0) { nextDrop = rnd(2.6, 5.4); if (G.v < .9) drop(); }
     for (i = drops.length - 1; i >= 0; i--) {
       g = drops[i]; g.t += dt; if (g.t < 0) continue; var y = yH + g.d, fall = 520 * u * g.t * g.t;
-      if (fall >= g.h) { ring((g.x - cx) / g.d, F / g.d + fwd, .060 * g.a); drops.splice(i, 1); continue; }
+      if (fall >= g.h) { ring((g.x - cx) / g.d, F / g.d + fwd, .076 * g.a); drops.splice(i, 1); continue; }
       push(g.x, y - g.h + fall, 1.1 * u, (2 + g.t * 9) * u, 0, .8 * Math.min(1, g.t * 8), 0, 0);
     }
     for (i = leaves.length - 1; i >= 0; i--) {
@@ -261,7 +267,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     var fogTop = Math.max(0, py(d.hill[1])), fogH = y0 - fogTop;
     for (i = 0; i < 3; i++) lt.set([px(d.lit[i][0]), py(d.lit[i][1]) - off, d.lit[i][2] * s, d.lit[i][3] * s], i * 4);
     var com = { uR: [W, H, G.K], uSt: [t, v, D, page], uNoise: G.noise, uSky: set.sky.tex, uVeil: veil.tex, uSk: [px(0) + t * .00125 * W, sw, top - off, sh], uSu: [px(d.sun[0]), py(d.sun[1]) - off, 1000 * s, yH],
-      uHill: set.hill.tex, uBack: set.back.tex, uFog: fog.tex[0], uRay: ray.tex[0], uHl: [px(d.hill[0]), py(d.hill[1]) - off, d.hill[2] * s, d.hill[3] * s], uFg: [fogTop - off, fogH, px(d.fall[0]), d.fall[3] * s], uWf: [py(d.fall[1]) - off, py(d.fall[2]) - off, 1 + .5 * Math.sin(t * .21) * Math.sin(t * .13 + 1), wind], uGx: [gx, L.k === 'p' ? 1 : .62], uLt: lt,
+      uHill: set.hill.tex, uBack: set.back.tex, uFog: fog.tex[0], uRay: ray.tex[0], uHl: [px(d.hill[0]), py(d.hill[1]) - off, d.hill[2] * s, d.hill[3] * s], uFg: [fogTop - off, fogH, px(d.fall[0]), d.fall[3] * s], uWf: [py(d.fall[1]) - off, py(d.fall[2]) - off, 1 + .5 * Math.sin(t * .21) * Math.sin(t * .13 + 1), wind], uGx: [gx, L.k === 'p' ? 1 : .62], uTp: [W < 761 ? 0 : W - 440, 74, .31, off], uLt: lt,
       uMirR: [-W * .12, W * 1.24, L.yH, yH] };
     water.step(t);
     gl.disable(gl.BLEND); ray.bind(); rayP.use(com); rayP.use({ uPh: L.k === 'p' ? 0 : 14 }); G.fill();
@@ -270,7 +276,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     mir.bind(); mirP.use(com); mirP.use({ uMz: [ms, ms] }); G.fill(); mir.mips();
     bitsStep(G.dt, yH, cx, fwd, wind);
     G.screen(); main.use(com);
-    main.use({ uTx: G.text(), uDp: rings, uMir: mir.tex[0], uW0: water.tex[0], uLk: [cx, L.F, fwd, .44 - .24 * ease(v * 1.2)], uLs: [water.size[0], water.size[1], gx, wind], uTp: [0, 0, 0, 0],
+    main.use({ uTx: G.text(), uDp: rings, uMir: mir.tex[0], uW0: water.tex[0], uLk: [cx, L.F, fwd, .44 - .24 * ease(v * 1.2)], uLs: [water.size[0], water.size[1], gx, wind],
       uMirR: [-W * .12, W * 1.24, L.yH * (1 + 1.7 * ease(v * 1.1) + G.more * .3), yH] });   // 往下沉时倒影拉长，第二屏映着的一直是树，不是天
     G.fill();
     if (n) { gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, n * 8); bits.use({ uR: com.uR }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.disable(gl.BLEND); gl.bindVertexArray(null); }
