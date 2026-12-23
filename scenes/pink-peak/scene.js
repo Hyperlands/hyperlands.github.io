@@ -32,11 +32,16 @@ uniform sampler2D uLand,uMist,uNear;   // uNear：近处的山林，雾从它后
 uniform vec4 uLandR;     // 岸林和雪峰：左、上、宽、高（CSS 像素）
 uniform vec4 uPk;        // 雾从屏宽几分之几起变薄，山顶 y，地平线 y，霞光被云影遮掉多少
 uniform vec2 uAir;       // 天顶往下变深的程度（手机和平板的顶栏压在云上，靠它读得清），没滚动时地平线以上有多高
+uniform float uMelt;     // 竖屏第三张云换回第一张时，中间夹着的一团灰云化掉多少
 uniform vec4 uMs;        // 雾：中心离地平线多高、半高（都按山高），左边比中间高多少，浓淡
 vec3 night(vec3 c){float l=dot(c,vec3(.3,.59,.11));return vec3(.055,.085,.17)+l*vec3(.29,.36,.50);}          // 日出前的蓝
 vec3 world(vec2 p){
   float hill=uPk.z-uPk.y,h=(uPk.z-p.y)/hill,x=p.x/uR.x,T=uSt.x,D=uSt.z;                                     // h：按山高算的高度，地平线 0、山顶 1
   vec3 c=drift(p);
+  if(uMelt>0.){                                                                                            // 借正上方的霞云盖过来，软边，跟着一起动
+    float m=uMelt*smoothstep(1.,.3,length((vec2((p.x-uSky.x)/uSky.y,1.-(uSky.w-p.y)/uSky.z)-vec2(.385,.442))/vec2(.17,.078)));
+    if(m>0.)c=mix(c,drift(p-vec2(0.,uSky.z*.085)),m);
+  }
   c=mix(c,vec3(.19,.27,.49),uAir.x*D*smoothstep(.40,1.,(uPk.z-p.y)/uAir.y));                                // 清晨的天顶，整条往上深下去
   if(D<1.)c=mix(night(c),c,smoothstep(0.,1.,D*1.95-.14-x*.42-clamp(h*.14,0.,.38)));                         // 天从左边先亮
   vec2 u=(p-uLandR.xy)/uLandR.zw;vec4 l=texture(uLand,clamp(u,0.,1.));l.a*=step(0.,u.y)*step(u.y,1.);
@@ -73,8 +78,19 @@ uniform float uWv;      // 水纹看得见的程度
 uniform vec4 uShR;       // 近岸：左、上、宽、高（CSS 像素，没滚动时）
 uniform vec4 uHz;        // 没滚动时的地平线 y，压暗的椭圆中心 x、y（屏宽、屏高），椭圆的浓度
 uniform vec4 uVe;        // 椭圆半宽、半高（屏宽、屏高），右上角压暗的宽、高
+uniform float uGr;       // 横屏：从左往右的渐暗有多深，0 是不用
 uniform float uWarm;     // 竖屏：水里粉云的暖色留多少
 const vec3 DIM=vec3(.078,.125,.259),CORNER=vec3(.157,.212,.408),DEEP=vec3(.055,.080,.140);
+// 横屏：水面从左往右横贯整幅慢慢亮起来，跟着第一屏的字一起滚走，看不出哪一块是为字压的
+vec3 grade(vec3 c,vec2 p,float hz){
+  float a=(1.-smoothstep(-.10,1.,p.x/uR.x))*smoothstep(0.,.16,(p.y-hz)/uR.y)*(1.-smoothstep(.95,1.5,p.y/uR.y+uSt.w));
+  return c*mix(vec3(1),vec3(.73,.74,.78),a*uGr*(1.-.55*smoothstep(.0,.12,c.r-c.g)));      // 粉云的倒影少压一点
+}
+vec3 hush(vec3 c,vec2 p,float hz){                                                  // 兜底：字背后只压超过上限的亮处，本来就暗的水不变
+  float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d/vec2(1.6,1.))/(uR.y*.17)));}
+  m*=smoothstep(hz,hz+uR.y*.06,p.y);                                       // 山和天空不压
+  float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/.166,4.),-.25);return c*mix(1.,sqrt(k/l),m);
+}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,-gl_FragCoord.y)/uR.z+vec2(0,uR.y);float hz=uMirR.w,D=uSt.z,T=uSt.x;vec3 c,warm=vec3(0);
   vec2 u=(p-uLandR.xy)/uLandR.zw;float bank=p.y>=hz&&u.y<1.?texture(uLand,clamp(u,0.,1.)).a:0.;
@@ -101,6 +117,7 @@ void main(){
     c*=1.-.42*wet;
     if(D<1.)sh.rgb=mix(night(sh.rgb)*.9,sh.rgb,smoothstep(.45,1.,D));
     warm*=1.-sh.a;c=mix(c,sh.rgb,sh.a*smoothstep(uSt.y*1.6,uSt.y*1.6+.0001,1.));
+    if(uGr>0.)c=grade(c,p,hz);
     if(bank>0.){vec4 l2=texture(uLand,clamp(u,0.,1.));if(D<1.)l2.rgb=mix(night(l2.rgb),l2.rgb,smoothstep(.55,1.,D));c=mix(c,l2.rgb,l2.a);}
   }
   // 压暗：跟着页面走，字在哪儿就暗到哪儿；往下滚整片水沉下来
@@ -108,7 +125,7 @@ void main(){
   c=mix(c,DIM,a);c=mix(c,DIM,min(.42*max(py/uR.y-.58,0.)/.42,.42)+.02*smoothstep(1.,1.5,py/uR.y));
   c+=warm*(1.-.5*uSt.y);
   float cr=length(vec2(uR.x-p.x,py)/uR.xy/uVe.zw);c=mix(c,CORNER,.62*(cr<.28?mix(1.,.8,cr/.28):cr<.58?mix(.8,.45,(cr-.28)/.30):cr<.82?mix(.45,.14,(cr-.58)/.24):max(0.,.14*(1.-(cr-.82)/.18))));
-  c=calm(clamp(c,0.,1.),p);
+  c=uGr>0.?hush(clamp(c,0.,1.),p,hz):calm(clamp(c,0.,1.),p);
   o=vec4(dither(c,gl_FragCoord.xy,fract(T)),1.);
 }`);
   // —— 细雪：一批小方片，近的大而虚、远的小而实 ——
@@ -133,6 +150,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     L.ss = W * 1.03 / d.w; L.F = d.w * L.s * (tall ? .98 : .62);
     if (art && set && load(k) !== set) load(k).ready.then(function () { set = load(L.k); });   // 转屏：另一套下好再换
   };
+  var ramp = function (a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   var rnd = function (a, b) { return a + Math.random() * (b - a); }, snow = [];
   function seed() { for (var i = 0; i < (G.phone ? 46 : 120); i++) { var z = Math.pow(Math.random(), 1.8); snow.push({ x: Math.random(), y: Math.random(), z: z, p: rnd(0, 99), w: rnd(.5, 1.5), a: rnd(.35, .95) }); } }
   function flakes(dt, t, dive, wind, D) {
@@ -161,12 +179,12 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     leg = Math.floor(sky) % 3; var A = set.sky[leg], B = has(leg + 1) ? set.sky[(leg + 1) % 3] : A;
     var sw = d.w * s * 1.08, sh = sw / d.sky[0] * L.sq, base = yH + (d.sky[1] - d.hz) * s * 1.08, mw = W * 1.24, mhh = Math.min(sh * .98, Math.max(L.yH, hill * 2.2));
     var com = { uR: [W, H, G.K], uSt: [t, v, D, page], uNoise: G.noise, uSkyA: A.tex, uSkyB: B.tex, uSkyS: set.blue.tex, uSky: [cx - sw / 2 + G.mx * 2, sw, sh, base], uDrift: tall ? [d.span * .0018, d.span * .00076, sky % 1, t] : [d.span * .0013, d.span * .00094, sky % 1, t], uGlow: 1.1 + .20 * Math.cos((t - T0 - 7) * .21), uAir: [tall && W < 1000 ? .82 : 0, L.yH],
-      uLand: set.land.tex, uLandR: [lx + d.land[0] * s, ly(d.land[1]), d.land[2] * s, d.land[3] * s], uMist: mist.tex, uNear: set.near.tex, uPk: [d.mist[3], ly(d.top), yH, .62 + .20 * Math.sin(t * .19)], uMs: [d.mist[0], d.mist[1], d.mist[2], 1], uMirR: [W / 2 - mw / 2, mw, mhh, yH] };
+      uLand: set.land.tex, uLandR: [lx + d.land[0] * s, ly(d.land[1]), d.land[2] * s, d.land[3] * s], uMist: mist.tex, uNear: set.near.tex, uPk: [d.mist[3], ly(d.top), yH, .62 + .20 * Math.sin(t * .19)], uMs: [d.mist[0], d.mist[1], d.mist[2], 1], uMelt: tall && leg === 2 ? ramp(.49, .60, sky % 1) * (1 - ramp(.76, .90, sky % 1)) : 0, uMirR: [W / 2 - mw / 2, mw, mhh, yH] };
     water.step(t);
     gl.disable(gl.BLEND); mir.bind(); mirP.use(com); mirP.use({ uMz: [ms, ms] }); G.fill(); mir.mips();
     G.screen(); main.use(com);
     main.use({ uTx: G.text(), uMir: mir.tex[0], uW0: water.tex[0], uWv: 9 / (1 + 1.4 * wind), uLk: [cx, L.F, fwd, .60], uLs: [water.size[0], water.size[1], gx, wind], uShore: set.shore.tex, uShR: [cx - d.w * ss / 2 + d.shore[0] * ss - G.mx * 8, shT, d.shore[2] * ss, d.shore[3] * ss],
-      uWarm: tall ? .72 : 0, uHz: tall ? [L.yH, .5, .78, .6] : [L.yH, .18, .82, .7], uVe: tall ? [.86, .22, .95, .13] : [.50, .46, .50, .28] });
+      uGr: !tall && W > 760 ? 1 : 0, uWarm: tall ? .72 : 0, uHz: tall ? [L.yH, .5, .78, .6] : [L.yH, .18, .82, .7], uVe: tall ? [.86, .22, .95, .13] : [.50, .46, .50, .28] });
     G.fill();
     flakes(G.dt, t, v - lastV, wind, D); lastV = v;
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, n * 8);
