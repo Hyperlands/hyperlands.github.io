@@ -27,7 +27,8 @@
     // 场景表：每个场景一个文件夹，用到才下载；加场景就加一行（写法见 scenes/README.md）。curtain 是开场幕布和页面底色，要赶在样式下载完之前就有
     var S = window.homeScenes = {
       sakura: { css: 'scenes/sakura/scene.css', js: ['scenes/sakura/scene.js'], curtain: '#FFF7FA', back: '#6FA3DD' },
-      sea: { css: 'scenes/sea/scene.css', js: ['scenes/gl.js', 'scenes/sea/scene.js'], curtain: '#0A4F78', back: '#04305A' }
+      sea: { css: 'scenes/sea/scene.css', js: ['scenes/gl.js', 'scenes/sea/scene.js'], curtain: '#0A4F78', back: '#04305A' },
+      'snow-creek': { css: 'scenes/snow-creek/scene.css', js: ['scenes/gl.js', 'scenes/snow-creek/scene.js'], curtain: '#A9B6D6', back: '#1B2547' }
     }, pick = null;
     S.load = function (n) {
       var d = S[n]; d.name = n;
