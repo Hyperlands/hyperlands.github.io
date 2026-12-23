@@ -197,21 +197,22 @@ vec3 skySoft(vec2 p,float lod){                                                 
     drift: `
 uniform sampler2D uSkyA,uSkyB,uSkyS;
 uniform vec4 uSky;     // 天空图在屏上的 左、宽、高（CSS 像素），图底的 y
-uniform vec4 uDrift;   // 一程里高处的云挪多远（uv），这一程走到哪 0～1，云的时间
+uniform vec4 uDrift;   // 一程里高处的云挪多远（uv），这一程走到哪 0～1，云的时间。前四成只有一张清楚的云，后面才换形
 uniform float uGlow;   // 云底霞光的强弱，1 是素材原样
 float cloudy(vec3 c,vec3 s){return clamp((max((c.r-c.g)-(s.r-s.g),dot(s-c,vec3(.3,.59,.11)))-.012)*6.7,0.,1.);}
 vec3 drift(vec2 p){
   vec2 uv=vec2((p.x-uSky.x)/uSky.y,1.-(uSky.w-p.y)/uSky.z);float up=clamp(1.-uv.y,0.,1.),t=uDrift.z,T=uDrift.w;
   vec2 q=vec2(uv.x*uSky.y/uSky.z,uv.y),w=(noise(q*4.+vec2(-.05,.03)*T).xy-.5)*.020+(noise(q*11.+vec2(-.10,.07)*T+7.).zw-.5)*.0075;   // 云身慢慢翻卷
+  w+=(noise(q*52.+vec2(-.30,.16)*T).xy-.5)*.0034+(noise(q*125.+vec2(-.5,.3)*T).zw-.5)*.0016;                         // 云边的细絮，放大到 4K 也不糊
   w=vec2(w.x*uSky.z/uSky.y,w.y)*smoothstep(.0,.3,up);
   vec2 v=uDrift.xy*mix(.35,1.,smoothstep(.2,1.,up)),ua=uv-v*t+w,ub=uv+v*(1.-t)+w;                 // 顺着云带走，越高离得越近、走得越快
   vec3 s=texture(uSkyS,uv).rgb,sa=texture(uSkyS,ua).rgb,sb=texture(uSkyS,ub).rgb,a=texture(uSkyA,ua).rgb,b=texture(uSkyB,ub).rgb;
-  float na=noise(q*2.6+vec2(-.03,.02)*T).x,ta=cloudy(textureLod(uSkyA,ua,5.6).rgb,sa)*.7+na*.3,tb=cloudy(textureLod(uSkyB,ub,5.6).rgb,sb)*.7+(1.-na)*.3;
-  float wa=smoothstep(-.42,.42,ta-mix(-.42,1.42,clamp(t*1.22-.22,0.,1.))),wb=smoothstep(-.42,.42,tb-mix(1.42,-.42,clamp(t*1.22,0.,1.)));   // 旧云从薄处散，新云从厚处聚；新的先来，中间不空
+  float na=(noise(q*2.6+vec2(-.03,.02)*T).x-.5)*.22+uv.x*.62+.1,ta=cloudy(textureLod(uSkyA,ua,5.6).rgb,sa)*.28+na,tb=cloudy(textureLod(uSkyB,ub,5.6).rgb,sb)*.28+.82-na;   // 顺着风从左往右换：旧云不会剩一块孤零零地夹在新云中间
+  float n=clamp((t-.42)/.56,0.,1.),wa=smoothstep(-.26,.26,ta-mix(-.26,1.26,clamp(n*1.22-.22,0.,1.))),wb=smoothstep(-.26,.26,tb-mix(1.26,-.26,clamp(n*1.22,0.,1.)));   // 旧云从薄处散，新云从厚处聚；新的先来，中间不空
   float Aa=cloudy(a,sa)*wa,A=cloudy(b,sb)*wb;vec3 c=s*(1.-Aa)+wa*a-(wa-Aa)*sa;c=c*(1.-A)+wb*b-(wb-A)*sb;   // 两张用同一个式子，换程那一帧才接得上
   float k=clamp(((c.r-c.b)-(s.r-s.b))*2.4,0.,1.);                                                  // 被霞光照着的地方
-  float g=(uGlow-1.)*.5+(noise(q*1.7+vec2(-.07,.04)*T+3.).z-.5)*.62;                                // 云底的霞光一片亮一片暗，慢慢换：暗下去是退回淡紫灰，亮起来是更暖
-  c=mix(c,mix(s,vec3(.60,.54,.64),.55),k*clamp(-g,0.,1.)*.9)*(1.+k*max(g,0.)*vec3(.24,.15,.08));
+  float g=(uGlow-1.)*.5+(noise(q*1.7+vec2(-.07,.04)*T+3.).z-.5)*.50+.08;                                // 云底的霞光一片亮一片暗，慢慢换：暗下去是退回淡紫灰，亮起来是更暖
+  c=mix(c,mix(s,vec3(.60,.54,.64),.55),k*clamp(-g,0.,1.)*.45)*(1.+k*max(g,0.)*vec3(.24,.15,.08));
   return c;
 }
 `,

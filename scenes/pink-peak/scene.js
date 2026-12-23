@@ -31,11 +31,13 @@ uniform vec4 uSt;        // 时间，滚动进度，晨光亮开了多少 0～1�
 uniform sampler2D uLand,uMist,uNear;   // uNear：近处的山林，雾从它后面过
 uniform vec4 uLandR;     // 岸林和雪峰：左、上、宽、高（CSS 像素）
 uniform vec4 uPk;        // 雾从屏宽几分之几起变薄，山顶 y，地平线 y，霞光被云影遮掉多少
+uniform vec2 uAir;       // 天顶往下变深的程度（手机和平板的顶栏压在云上，靠它读得清），没滚动时地平线以上有多高
 uniform vec4 uMs;        // 雾：中心离地平线多高、半高（都按山高），左边比中间高多少，浓淡
 vec3 night(vec3 c){float l=dot(c,vec3(.3,.59,.11));return vec3(.055,.085,.17)+l*vec3(.29,.36,.50);}          // 日出前的蓝
 vec3 world(vec2 p){
   float hill=uPk.z-uPk.y,h=(uPk.z-p.y)/hill,x=p.x/uR.x,T=uSt.x,D=uSt.z;                                     // h：按山高算的高度，地平线 0、山顶 1
   vec3 c=drift(p);
+  c=mix(c,vec3(.19,.27,.49),uAir.x*D*smoothstep(.40,1.,(uPk.z-p.y)/uAir.y));                                // 清晨的天顶，整条往上深下去
   if(D<1.)c=mix(night(c),c,smoothstep(0.,1.,D*1.95-.14-x*.42-clamp(h*.14,0.,.38)));                         // 天从左边先亮
   vec2 u=(p-uLandR.xy)/uLandR.zw;vec4 l=texture(uLand,clamp(u,0.,1.));l.a*=step(0.,u.y)*step(u.y,1.);
   if(l.a>.002){
@@ -71,10 +73,10 @@ uniform float uWv;      // 水纹看得见的程度
 uniform vec4 uShR;       // 近岸：左、上、宽、高（CSS 像素，没滚动时）
 uniform vec4 uHz;        // 没滚动时的地平线 y，压暗的椭圆中心 x、y（屏宽、屏高），椭圆的浓度
 uniform vec4 uVe;        // 椭圆半宽、半高（屏宽、屏高），右上角压暗的宽、高
-uniform vec3 uTop;       // 手机和平板的顶栏：左边从哪儿起、到多高、往外化开多远（CSS 像素）；大屏字小、角上压暗已经够，不用
+uniform float uWarm;     // 竖屏：水里粉云的暖色留多少
 const vec3 DIM=vec3(.078,.125,.259),CORNER=vec3(.157,.212,.408),DEEP=vec3(.055,.080,.140);
 void main(){
-  vec2 p=vec2(gl_FragCoord.x,-gl_FragCoord.y)/uR.z+vec2(0,uR.y);float hz=uMirR.w,D=uSt.z,T=uSt.x;vec3 c;
+  vec2 p=vec2(gl_FragCoord.x,-gl_FragCoord.y)/uR.z+vec2(0,uR.y);float hz=uMirR.w,D=uSt.z,T=uSt.x;vec3 c,warm=vec3(0);
   vec2 u=(p-uLandR.xy)/uLandR.zw;float bank=p.y>=hz&&u.y<1.?texture(uLand,clamp(u,0.,1.)).a:0.;
   if(p.y<hz)c=world(p);
   else{
@@ -89,23 +91,23 @@ void main(){
       wet=textureLod(uShore,clamp(su-vec2(0.,.035),0.,1.),3.).a*in_;                                                              // 挨着石头的水暗一点
     }
     vec2 wv;c=lake(p,d,wv);
+    warm=vec3(.105,.040,.022)*smoothstep(.05,.30,c.r-c.g)*uWarm;      // 粉云倒影的暖色先记下，压暗以后再还回去；添得很轻，字照样读得清
     float el=dy/uLk.y,fr=mix(.96,.52,smoothstep(.10,.80,el));                              // 越往脚下看，倒影越淡、水色越深
     float l=dot(c,vec3(.3,.59,.11));c=mix(c,l*vec3(.88,.97,1.16),.30);c*=mix(vec3(.90,.89,.88),vec3(.60,.59,.60),smoothstep(.10,.60,el));
     c=mix(DEEP*mix(.45,1.,D),c,fr);c*=1.+clamp(wv.y*uWv*(1.+1.2*smoothstep(.75,1.4,el)),-.30,.45)*(1.-smoothstep(.1,.8,el)*.35);   // 水纹迎光的一面微微亮
+    {float x=dot(c,vec3(.3,.59,.11));c*=1.-step(.01,uWarm)*.65*max(x-.28,0.)/max(x,.01);}           // 商标两侧天光的倒影收一点，别抢眼
     float bd=exp(-dy/(uR.y*.011))*(.75+.5*noise(vec2(p.x/uR.x*5.+T*.03,dy/uR.y*160.)).z);       // 远岸脚下风吹皱的一线，映着天光，右边亮
     c=mix(c,mix(vec3(.10,.13,.22),vec3(.62,.60,.65),D),bd*(.10+.55*smoothstep(.30,.95,p.x/uR.x)));
     c*=1.-.42*wet;
     if(D<1.)sh.rgb=mix(night(sh.rgb)*.9,sh.rgb,smoothstep(.45,1.,D));
-    c=mix(c,sh.rgb,sh.a*smoothstep(uSt.y*1.6,uSt.y*1.6+.0001,1.));
+    warm*=1.-sh.a;c=mix(c,sh.rgb,sh.a*smoothstep(uSt.y*1.6,uSt.y*1.6+.0001,1.));
     if(bank>0.){vec4 l2=texture(uLand,clamp(u,0.,1.));if(D<1.)l2.rgb=mix(night(l2.rgb),l2.rgb,smoothstep(.55,1.,D));c=mix(c,l2.rgb,l2.a);}
   }
   // 压暗：跟着页面走，字在哪儿就暗到哪儿；往下滚整片水沉下来
   float py=p.y+uSt.w*uR.y,e=length((vec2(p.x,py)/uR.xy-uHz.yz)/uVe.xy),a=uHz.w*(e<.45?mix(1.,.62,e/.45):max(0.,.62*(1.-(e-.45)/.55)));
   c=mix(c,DIM,a);c=mix(c,DIM,min(.42*max(py/uR.y-.58,0.)/.42,.42)+.02*smoothstep(1.,1.5,py/uR.y));
+  c+=warm*(1.-.5*uSt.y);
   float cr=length(vec2(uR.x-p.x,py)/uR.xy/uVe.zw);c=mix(c,CORNER,.62*(cr<.28?mix(1.,.8,cr/.28):cr<.58?mix(.8,.45,(cr-.28)/.30):cr<.82?mix(.45,.14,(cr-.58)/.24):max(0.,.14*(1.-(cr-.82)/.18))));
-  // 顶栏背后的亮云柔和封顶，白字才读得清；往左、往下慢慢放开
-  float tm=smoothstep(1.,0.,length(vec2(max(uTop.x-p.x,0.),max(py-uTop.y,0.))/vec2(uTop.z*1.6,uTop.z))),tl=dot(c*c,vec3(.2126,.7152,.0722))+1e-4;tl=sqrt(min(.150*(1.-exp(-tl/.150))/tl,1.));
-  c=mix(c,mix(vec3(.33,.36,.52),c*tl,mix(1.,tl,.75)),tm);
   c=calm(clamp(c,0.,1.),p);
   o=vec4(dither(c,gl_FragCoord.xy,fract(T)),1.);
 }`);
@@ -127,6 +129,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     // 地平线：照概念图在 57% 高；手机上字块占得多，抬高一点，矮手机再抬
     L.yH = H * (!tall ? .573 : W < 761 ? Math.min(.555, 1 - (H > 700 ? 444 : 352) / H) : .572 - Math.max(0, a - .5625) * .42);   // 手机：字块高度固定，商标要整个落在水面上
     L.s = Math.max(W * 1.03 / d.w, L.yH / d.sky[1] / 1.04);   // 底图一个像素在屏上多大；天空必须盖到顶
+    L.sq = tall && W < 1000 ? .86 : 1;        // 手机和平板：天空压扁一点，粉云放低，让出顶栏
     L.ss = W * 1.03 / d.w; L.F = d.w * L.s * (tall ? .98 : .62);
     if (art && set && load(k) !== set) load(k).ready.then(function () { set = load(L.k); });   // 转屏：另一套下好再换
   };
@@ -156,14 +159,14 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     // 云：三张天空首尾相接，匀速走；下一张没到就在这一程末尾等
     var leg = Math.floor(sky) % 3, has = function (i) { var x = set.sky[i % 3]; return x && x.ok; }; sky += G.dt / d.span; if (!has(leg + 1)) sky = leg; else if (Math.floor(sky) % 3 !== leg && !has(leg + 2)) sky = leg + .9999;
     leg = Math.floor(sky) % 3; var A = set.sky[leg], B = has(leg + 1) ? set.sky[(leg + 1) % 3] : A;
-    var sw = d.w * s * 1.08, sh = sw / d.sky[0], base = yH + (d.sky[1] - d.hz) * s * 1.08, mw = W * 1.24, mhh = Math.min(sh * .98, Math.max(L.yH, hill * 2.2));
-    var com = { uR: [W, H, G.K], uSt: [t, v, D, page], uNoise: G.noise, uSkyA: A.tex, uSkyB: B.tex, uSkyS: set.blue.tex, uSky: [cx - sw / 2 + G.mx * 2, sw, sh, base], uDrift: tall ? [d.span * .0018, d.span * .00076, sky % 1, t] : [d.span * .0013, d.span * .00094, sky % 1, t], uGlow: 1 + .16 * Math.sin(t * .23) + .10 * Math.sin(t * .37 + 1),
+    var sw = d.w * s * 1.08, sh = sw / d.sky[0] * L.sq, base = yH + (d.sky[1] - d.hz) * s * 1.08, mw = W * 1.24, mhh = Math.min(sh * .98, Math.max(L.yH, hill * 2.2));
+    var com = { uR: [W, H, G.K], uSt: [t, v, D, page], uNoise: G.noise, uSkyA: A.tex, uSkyB: B.tex, uSkyS: set.blue.tex, uSky: [cx - sw / 2 + G.mx * 2, sw, sh, base], uDrift: tall ? [d.span * .0018, d.span * .00076, sky % 1, t] : [d.span * .0013, d.span * .00094, sky % 1, t], uGlow: 1.1 + .20 * Math.cos((t - T0 - 7) * .21), uAir: [tall && W < 1000 ? .82 : 0, L.yH],
       uLand: set.land.tex, uLandR: [lx + d.land[0] * s, ly(d.land[1]), d.land[2] * s, d.land[3] * s], uMist: mist.tex, uNear: set.near.tex, uPk: [d.mist[3], ly(d.top), yH, .62 + .20 * Math.sin(t * .19)], uMs: [d.mist[0], d.mist[1], d.mist[2], 1], uMirR: [W / 2 - mw / 2, mw, mhh, yH] };
     water.step(t);
     gl.disable(gl.BLEND); mir.bind(); mirP.use(com); mirP.use({ uMz: [ms, ms] }); G.fill(); mir.mips();
     G.screen(); main.use(com);
     main.use({ uTx: G.text(), uMir: mir.tex[0], uW0: water.tex[0], uWv: 9 / (1 + 1.4 * wind), uLk: [cx, L.F, fwd, .60], uLs: [water.size[0], water.size[1], gx, wind], uShore: set.shore.tex, uShR: [cx - d.w * ss / 2 + d.shore[0] * ss - G.mx * 8, shT, d.shore[2] * ss, d.shore[3] * ss],
-      uTop: [W < 761 ? W * .24 : W < 1000 ? W - 380 : W * 3, 58, Math.min(150, H * .13)], uHz: tall ? [L.yH, .5, .78, .6] : [L.yH, .18, .82, .7], uVe: tall ? [.86, .22, .95, .13] : [.50, .46, .50, .28] });
+      uWarm: tall ? .72 : 0, uHz: tall ? [L.yH, .5, .78, .6] : [L.yH, .18, .82, .7], uVe: tall ? [.86, .22, .95, .13] : [.50, .46, .50, .28] });
     G.fill();
     flakes(G.dt, t, v - lastV, wind, D); lastV = v;
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, n * 8);
