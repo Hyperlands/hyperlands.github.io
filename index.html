@@ -24,33 +24,47 @@
     r.classList.add('js');
     if (come && come !== 'members') r.classList.add('from-dark');  // 从启动器站（暮色雪山）点回来：开场的幕布从深色退开，不闪白
     if (come === 'back' || come === 'members') r.classList.add('from-back');  // 退回上一层：内容从上方柔和落回，与进子站方向相反；从成员目录回来幕布仍是樱花白
-    var done = false;
+    // 场景表：每个场景一个文件夹，用到才下载；加场景就加一行（写法见 scenes/README.md）。curtain 是开场幕布和页面底色，要赶在样式下载完之前就有
+    var S = window.homeScenes = {
+      sakura: { css: 'scenes/sakura/scene.css', js: ['scenes/sakura/scene.js'], curtain: '#FFF7FA', back: '#6FA3DD' },
+      sea: { css: 'scenes/sea/scene.css', js: ['scenes/gl.js', 'scenes/sea/scene.js'], curtain: '#0A4F78', back: '#04305A' }
+    }, pick = null;
+    S.load = function (n) {
+      var d = S[n]; d.name = n;
+      function put(tag, props) { return new Promise(function (ok, no) { var e = document.createElement(tag); for (var k in props) e[k] = props[k]; e.onload = ok; e.onerror = function () { d.got = null; no(new Error(n)); }; document.head.appendChild(e); }); }
+      return d.got || (d.got = Promise.all([put('link', { rel: 'stylesheet', href: d.css })].concat(d.js.map(function (u) { return put('script', { src: u, async: false }); }))));
+    };
+    // 打开页面时定一次：这次访问手动选过就照选的。按季节和时段自动选的表以后接在 'sakura' 这个位置
+    try { pick = sessionStorage.getItem('home-scene'); } catch (e) {}
+    pick = r.dataset.scene = S[pick] && S[pick].css ? pick : 'sakura';
+    r.style.setProperty('--curtain', S[pick].curtain); r.style.setProperty('--back', S[pick].back);
+    var done = false, files = S.load(pick);
     function ready() { if (done) return; done = true; r.classList.add('is-ready'); document.dispatchEvent(new Event('home-ready')); }
-    setTimeout(ready, 1200);
+    setTimeout(function () { files.then(ready, ready); }, 1200);
     window.homePosts = fetch('blog/posts.json').then(function (x) { return x.ok ? x.json() : []; }).catch(function () { return []; });  // 组织日志：有没有第二屏要在入场前定下来
     document.addEventListener('DOMContentLoaded', function () {
       var w = [window.homePosts];
       if (document.fonts && document.fonts.load) w.push(document.fonts.load('400 40px Cinzel', 'HYPERLANDS'), document.fonts.load('italic 500 20px "Cormorant Garamond"', 'Avalon'));
-      document.querySelectorAll('.scene img').forEach(function (i) { if (i.decode) w.push(i.decode()); });
+      w.push(window.homeFirst);
       Promise.all(w).then(ready, ready);
     });
   })();
 </script>
 <link rel="stylesheet" href="css/home.css">
+<noscript><link rel="stylesheet" href="scenes/sakura/scene.css"></noscript>
 </head>
 <body>
 
 <div class="scene" aria-hidden="true">
-  <!-- 原壁纸（Wallpaper Engine「Sakura」）的图层，从底到顶；位置和缩放照 scene.json，见 css/home.css -->
-  <div class="layer sky"><video id="sky" muted playsinline loop preload="none" disablepictureinpicture poster="assets/home/sky-poster.webp"></video><canvas id="sky-canvas" width="960" height="540"></canvas></div>
-  <canvas class="fx" id="fx-back"></canvas>
-  <div class="layer f1"><img src="assets/home/flower-1.webp" width="1280" height="664" alt=""></div>
-  <!-- 首屏先下小图；页面加载完 home.js 按实际显示宽度 × 像素比从 data-hi 里挑一档，解码好再换（大档从原图导出：f2 2921 = 4K 画布上的实际宽度，f3 1498 = 原图） -->
-  <div class="layer f2"><img src="assets/home/flower-2-1280.webp" data-hi="2048 assets/home/flower-2-2048.webp, 2921 assets/home/flower-2-2921.webp" width="2921" height="2148" alt=""></div>
-  <div class="layer f3"><img src="assets/home/flower-3-560.webp" data-hi="1037 assets/home/flower-3-1037.webp, 1498 assets/home/flower-3-1498.webp" width="1498" height="2233" alt=""></div>
-  <div class="shafts"><i></i><i></i><i></i></div>
-  <canvas class="fx" id="fx-front"></canvas>
-  <div class="veil"></div>
+  <!-- 场景由 js/home.js 按名字装进来（scenes/<名>/）。没有 JS 时直接摆出樱花的静态图层 -->
+  <noscript><div class="stage">
+    <div class="layer sky"><video id="sky" muted playsinline loop preload="none" disablepictureinpicture poster="scenes/sakura/sky-poster.webp"></video><canvas id="sky-canvas" width="960" height="540"></canvas></div>
+    <div class="layer f1"><img src="scenes/sakura/flower-1.webp" width="1280" height="664" alt=""></div>
+    <div class="layer f2"><img src="scenes/sakura/flower-2-1280.webp" width="2921" height="2148" alt=""></div>
+    <div class="layer f3"><img src="scenes/sakura/flower-3-560.webp" width="1498" height="2233" alt=""></div>
+    <div class="shafts"><i></i><i></i><i></i></div>
+    <div class="veil"></div>
+  </div></noscript>
 </div>
 <div class="curtain" aria-hidden="true"></div>
 

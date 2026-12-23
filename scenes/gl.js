@@ -1,0 +1,228 @@
+// 场景共用的 WebGL2 底子：画布与清晰度、鼠标和滚动的平滑值、着色器和贴图、会变形的云、水波和焦散。只给 scenes/<名>/scene.js 用
+// 用法见 scenes/README.md；成品例子是 scenes/sea/scene.js
+window.SceneGL = (function () {
+  'use strict';
+  var VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}';
+  var HEAD = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n';
+
+  // box：场景那层 .stage。没有 WebGL2 或不能往半精度贴图里画时返回 null，场景改放静态图
+  function create(box) {
+    var canvas = document.createElement('canvas');
+    // 别设 alpha:false / desynchronized：浏览器可能把画布单独交给显卡叠加，樱花场景的黑影就是这么来的
+    var gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
+    if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) return null;
+    gl.getExtension('OES_texture_float_linear');
+    var aniso = gl.getExtension('EXT_texture_filter_anisotropic'), par = gl.getExtension('KHR_parallel_shader_compile');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    box.appendChild(canvas);
+    var off = new AbortController(), on = { signal: off.signal }, progs = [];
+    var phone = matchMedia('(max-width: 760px)').matches || matchMedia('(pointer: coarse)').matches;
+    // W H 是 CSS 像素，K 是每个 CSS 像素画几个点；v 是滚到第二屏的进度（0～1），more 是再往下滚的屏数；mx my 是鼠标（-1～1，慢慢跟上）
+    var G = { gl: gl, canvas: canvas, phone: phone, W: 0, H: 0, K: 1, t: 0, dt: 0, v: 0, more: 0, mx: 0, my: 0, onresize: null, frame: null };
+
+    // —— 着色器 ——
+    G.program = function (fs, vs) {
+      var p = gl.createProgram(), sh = [[gl.VERTEX_SHADER, vs ? HEAD + vs : VS], [gl.FRAGMENT_SHADER, HEAD + fs]].map(function (d) { var s = gl.createShader(d[0]); gl.shaderSource(s, d[1]); gl.compileShader(s); gl.attachShader(p, s); return s; });
+      gl.linkProgram(p);
+      var P = { p: p, u: null };
+      P.done = function () { return !par || gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR); };
+      P.link = function () {
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('着色器：' + (gl.getShaderInfoLog(sh[0]) || '') + (gl.getShaderInfoLog(sh[1]) || '') + gl.getProgramInfoLog(p));
+        P.u = {}; var unit = 0;
+        for (var i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) (function (a) {
+          var loc = gl.getUniformLocation(p, a.name), k = a.type;
+          P.u[a.name.replace('[0]', '')] = k === gl.SAMPLER_2D ? (function (slot) { gl.useProgram(p); gl.uniform1i(loc, slot); return function (t) { gl.activeTexture(gl.TEXTURE0 + slot); gl.bindTexture(gl.TEXTURE_2D, t); }; })(unit++)
+            : k === gl.FLOAT ? function (v) { v.length ? gl.uniform1fv(loc, v) : gl.uniform1f(loc, v); }
+            : k === gl.FLOAT_VEC2 ? function (v) { gl.uniform2fv(loc, v); } : k === gl.FLOAT_VEC3 ? function (v) { gl.uniform3fv(loc, v); } : function (v) { gl.uniform4fv(loc, v); };
+        })(gl.getActiveUniform(p, i));
+      };
+      // 用这个着色器，顺带填参数；着色器里没用到的名字跳过
+      P.use = function (o) { gl.useProgram(p); for (var k in o) if (P.u[k]) P.u[k](o[k]); };
+      progs.push(P); return P;
+    };
+    // 全部编译好再用：显卡驱动在后台编，不卡住页面
+    G.compiled = function () {
+      return new Promise(function (ok, no) {
+        (function poll() {
+          if (off.signal.aborted) return;
+          if (!progs.every(function (P) { return P.done(); })) return setTimeout(poll, 16);
+          try { progs.forEach(function (P) { P.link(); }); ok(); } catch (e) { no(e); }
+        })();
+      });
+    };
+    G.fill = function () { gl.drawArrays(gl.TRIANGLES, 0, 3); };  // 铺满当前画布
+
+    // —— 贴图 ——
+    function filter(o) {
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, o.mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      var w = o.repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
+      if (o.aniso && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    }
+    // 图片贴图：先给一张透明的占位，下好、解码好再填。返回 { tex, w, h, ready }
+    G.image = function (url, o) {
+      o = o || {}; var T = { tex: gl.createTexture(), w: 1, h: 1, ok: false };
+      gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); filter({});
+      T.ready = fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }).then(function (im) {
+        if (off.signal.aborted) return;
+        T.w = im.width; T.h = im.height; gl.bindTexture(gl.TEXTURE_2D, T.tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, o.alpha ? gl.RGBA : gl.RGB, o.alpha ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, im);
+        if (o.mip) gl.generateMipmap(gl.TEXTURE_2D); filter(o); im.close(); T.ok = true;
+      });
+      return T;
+    };
+    // 画布外的贴图（半精度）：n 张一起画
+    G.target = function (w, h, o) {
+      o = o || {}; var T = { w: w, h: h, tex: [], fb: gl.createFramebuffer() }, n = o.n || 1, buf = [];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb);
+      for (var i = 0; i < n; i++) {
+        var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, o.mip ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1, gl.RGBA16F, w, h); filter(o);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); T.tex.push(t); buf.push(gl.COLOR_ATTACHMENT0 + i);
+      }
+      gl.drawBuffers(buf); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      T.bind = function () { gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.viewport(0, 0, w, h); };
+      T.mips = function () { T.tex.forEach(function (t) { gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); }); };
+      T.free = function () { T.tex.forEach(function (t) { gl.deleteTexture(t); }); gl.deleteFramebuffer(T.fb); };
+      return T;
+    };
+    G.screen = function () { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); };
+    // 四个通道各自独立的随机点，着色器里的 noise() 取它；固定种子，每次打开都一样
+    G.noise = (function () {
+      var n = 256, d = new Uint8Array(n * n * 4), s = 7; for (var i = 0; i < d.length; i++) { s = (s * 1664525 + 1013904223) >>> 0; d[i] = s >>> 24; }
+      var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.generateMipmap(gl.TEXTURE_2D); filter({ repeat: true, mip: true }); return t;
+    })();
+
+    // —— 尺寸：最多按 1.5 倍像素画（4K 竖屏正好是原生分辨率）；带不动时逐级降 ——
+    var quality = 1, slow = 0, count = 0;
+    function resize() {
+      G.W = innerWidth; G.H = innerHeight; G.K = Math.min(devicePixelRatio || 1, 1.5) * quality;
+      canvas.width = Math.round(G.W * G.K); canvas.height = Math.round(G.H * G.K);
+      if (G.onresize) G.onresize();
+    }
+    addEventListener('resize', function () { if (innerWidth !== G.W || innerHeight !== G.H) { resize(); if (!raf && G.t) draw(); } }, on);
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) addEventListener('pointermove', function (e) { tx = e.clientX / G.W * 2 - 1; ty = e.clientY / G.H * 2 - 1; }, { passive: true, signal: off.signal });
+
+    // —— 一帧接一帧 ——
+    var raf = 0, last = 0, tx = 0, ty = 0;
+    function read(k) {  // k：这一帧跟上多少
+      var s = Math.max(0, scrollY / G.H), a = Math.min(1, s), b = Math.max(0, s - 1);
+      G.v += (a - G.v) * k; if (Math.abs(a - G.v) < 1e-4) G.v = a;
+      G.more += (b - G.more) * k; if (Math.abs(b - G.more) < 1e-4) G.more = b;
+    }
+    // 字块在页面上的位置（名字加题词一块、目录一块），给着色器的 calm() 用；每半秒量一次，滚动时只减 scrollY
+    var spots = [], tick2 = 0, live = new Float32Array(8);
+    function measure() {
+      spots = [['.name', '.motto'], ['.hero .projects']].map(function (g) {
+        var r = g.map(function (q) { var a = document.createRange(); a.selectNodeContents(document.querySelector(q)); return a.getBoundingClientRect(); });
+        var l = Math.min.apply(0, r.map(function (b) { return b.left; })), t = Math.min.apply(0, r.map(function (b) { return b.top; })), x = Math.max.apply(0, r.map(function (b) { return b.right; })), y = Math.max.apply(0, r.map(function (b) { return b.bottom; }));
+        return [(l + x) / 2, (t + y) / 2 + scrollY, (x - l) / 2, (y - t) / 2];
+      });
+    }
+    G.text = function () { if (tick2-- <= 0) { tick2 = 30; measure(); } spots.forEach(function (s, i) { live.set(s, i * 4); live[i * 4 + 1] -= scrollY; }); return live; };
+    function draw() { G.frame(G); }
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      var real = (now - last) / 1000; last = now; G.dt = Math.min(.05, Math.max(0, real)); G.t += G.dt;
+      var e = 1 - Math.exp(-G.dt / .7); G.mx += (tx - G.mx) * e; G.my += (ty - G.my) * e;
+      read(1 - Math.exp(-G.dt / .05));  // 滚轮一格一格的跳动抹平，仍然跟手
+      if (G.t > 4 && real < .25) {  // 连着 90 帧平均超过 21 毫秒：少画一些点，最多降两级
+        slow += real; if (++count === 90) { if (slow / count > .021 && quality > .6) { quality *= .78; resize(); } slow = count = 0; }
+      }
+      draw();
+    }
+    G.start = function () { if (raf || document.hidden || off.signal.aborted) return; last = performance.now(); raf = requestAnimationFrame(tick); };
+    G.stop = function () { cancelAnimationFrame(raf); raf = 0; };
+    G.first = function () { resize(); read(1); draw(); };   // 画一帧但不走时间（入场前、截图用）
+    G.destroy = function () { G.stop(); off.abort(); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); };
+    canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (!off.signal.aborted) { G.stop(); box.classList.add('no-gl'); canvas.remove(); } }, on);
+    G.width = resize; return G;
+  }
+
+  // ================= 着色器片段，拼在场景自己的着色器前面 =================
+  var glsl = {
+    noise: `
+uniform sampler2D uNoise;
+vec4 noise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);return textureLod(uNoise,(i+f+.5)/256.,0.);}   // 平滑噪声，四个通道互不相关，0～1
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p)[i];p=mat2(1.6,1.2,-1.2,1.6)*p+3.7;a*=.5;}return s;}
+float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 dither(vec3 c,vec2 p,float t){return c+(hash(p+t*61.)+hash(p+t*37.+9.)-1.)/255.;}   // 打散大片渐变的色带
+`,
+    // 字背后的亮处柔和地封顶，白字对比度始终在 4.5 以上；暗处和字以外的地方不变。uTx 传 G.text()
+    calm: `
+uniform vec4 uTx[2];
+vec3 calm(vec3 c,vec2 p){float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw-6.,0.);m=max(m,smoothstep(1.,0.,length(d)/(36.+uTx[i].z*.22)));}
+  float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=.155*(1.-exp(-l/.155*1.05));return c*mix(1.,sqrt(min(k/l,1.)),m);}
+`,
+    // 会变形的天空：A、B 是同一片天的两个时刻，uMorph 记着每一处怎么挪、什么时候变（素材由 工具/cloud.py 生成）
+    sky: `
+uniform sampler2D uSkyA,uSkyB,uMorph;
+uniform vec4 uSky;     // 天空图在屏上的 左、宽、高（CSS 像素），海平线 y
+uniform vec4 uSkyBox;  // B 图占 A 图的哪一块（uv：左上右下）
+uniform vec4 uSkyMo;   // 光流的最大值（uv），变形进度 0～1，漂移量（uv）
+uniform float uSkyT;   // 云的时间
+uniform vec3 uSun;     // 日光强弱，其余留给场景
+vec2 skyUV(vec2 p){return vec2((p.x-uSky.x)/uSky.y,1.-(uSky.w-p.y)/uSky.z);}
+vec3 sky(vec2 p){
+  vec2 uv=skyUV(p);float up=1.-uv.y,asp=uSky.y/uSky.z;
+  uv.x-=uSkyMo.w*mix(.3,1.,smoothstep(0.,.75,up));                                    // 高处走得快，贴着海平线的远云走得慢
+  vec2 q=vec2(uv.x*asp,uv.y);
+  vec2 w=(noise(q*6.+vec2(-.02,.05)*uSkyT).xy-.5)*.011+(noise(q*17.+vec2(.03,.16)*uSkyT+7.).zw-.5)*.0055;   // 小云团不停翻卷，往上冒
+  uv+=vec2(w.x/asp,w.y)*smoothstep(.0,.16,up);
+  vec2 b=(uv-uSkyBox.xy)/(uSkyBox.zw-uSkyBox.xy),bc=clamp(b,vec2(0),vec2(1,.992));
+  float in_=step(0.,b.y)*step(b.x,1.);
+  vec3 m=textureLod(uMorph,vec2(bc.x,max(bc.y,.004)*.5),0.).rgb;float e=textureLod(uMorph,vec2(bc.x,max(bc.y,.008)*.5+.5),0.).r*in_;
+  vec2 f=(m.xy*2.-1.)*uSkyMo.xy*in_;float t=uSkyMo.z,s=1.-.78*e,tau=clamp(m.z+(noise(q*30.).x-.5)*.16*e,0.,1.);
+  float k=smoothstep(0.,1.,(t-tau*(1.-s))/s)*in_;                                       // 新云从云体往外长，旧云从外缘往里消
+  vec3 a=texture(uSkyA,uv-f*t*.9).rgb,c=texture(uSkyB,(uv+f*(1.-t)*.9-uSkyBox.xy)/(uSkyBox.zw-uSkyBox.xy)).rgb;
+  c=mix(a,c,k);
+  float cl=smoothstep(.45,.85,c.r/max(c.b,.01));
+  c*=1.+cl*(noise(q*2.2+vec2(-.035,.01)*uSkyT).z-.5)*.13;                               // 云影在云身上慢慢移
+  float h=fbm(vec2(q.x*1.1-q.y*.8,q.y*4.6)+vec2(-.022,.004)*uSkyT),h2=fbm(vec2(q.x*2.1+q.y*.5,q.y*7.)+vec2(-.05,.0)*uSkyT+11.);
+  c+=(vec3(.93,.96,1.)-c)*(smoothstep(.5,.82,h)*.20+smoothstep(.55,.85,h2)*.10)*smoothstep(.22,.6,up)*(1.-cl);   // 高空薄云，两层速度
+  return c*(1.+(uSun.x-.5)*.09);
+}
+vec3 skySoft(vec2 p,float lod){                                                          // 给水面倒影用：虚的，不算细节
+  vec2 uv=skyUV(p);uv.x-=uSkyMo.w*.7;vec2 b=(uv-uSkyBox.xy)/(uSkyBox.zw-uSkyBox.xy);
+  vec3 a=textureLod(uSkyA,uv,lod).rgb;float in_=smoothstep(0.,.05,b.y)*smoothstep(1.,.96,b.x);
+  return mix(a,textureLod(uSkyB,b,lod).rgb,uSkyMo.z*in_)*(1.+(uSun.x-.5)*.09);
+}
+`
+  };
+
+  // ================= 水波：按真实的频散关系（ω²=gk）叠几十个波，画进一张能无缝平铺的贴图 =================
+  // tex[0] = 大波坡度 xy、小波坡度 xy；tex[1].x = 大波高度。sizeA、sizeB 是两张各盖多大一块水面，g 是重力（决定快慢），dir 是浪往哪走
+  function water(G, o) {
+    var gl = G.gl, N = o.waves || 28, size = G.phone ? 256 : 512, rnd = (function (s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; })(o.seed || 11);
+    function set(L, lo, hi, slope) {
+      var a = [];
+      for (var i = 0; i < N; i++) {
+        var k = lo * Math.pow(hi / lo, (i + rnd()) / N), an = Math.atan2(o.dir[1], o.dir[0]) + (rnd() + rnd() - 1) * 1.15 * (1 + i / N), x = Math.round(Math.cos(an) * k), y = Math.round(Math.sin(an) * k);
+        if (!x && !y) y = -1; var kk = Math.hypot(x, y), w = kk * 6.2832 / L;
+        a.push({ x: x, y: y, a: slope * Math.sqrt(2 / N) / w * Math.pow(lo / kk, .18), w: Math.sqrt(o.g * w), p: rnd() * 6.2832 });
+      }
+      return a;
+    }
+    var A = set(o.sizeA, 1.5, 15, o.slopeA), B = set(o.sizeB, 2, 26, o.slopeB), bufA = new Float32Array(N * 4), bufB = new Float32Array(N * 4);
+    var P = G.program('#define N ' + N + `
+layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform vec4 uA[N],uB[N];uniform vec3 uSz;
+void main(){vec2 u=gl_FragCoord.xy/uSz.z*6.2831853;vec3 a=vec3(0),b=vec3(0);
+for(int i=0;i<N;i++){float p=dot(uA[i].xy,u)+uA[i].w,s=sin(p),c=cos(p);a+=uA[i].z*vec3(uA[i].xy*(6.2831853/uSz.x)*c*(1.+.5*s),s-.25*cos(2.*p)*.5);
+p=dot(uB[i].xy,u)+uB[i].w;b.xy+=uB[i].z*uB[i].xy*(6.2831853/uSz.y)*cos(p);}
+o0=vec4(a.xy,b.xy);o1=vec4(a.z,0,0,1);}`);
+    var T = G.target(size, size, { n: 2, mip: true, repeat: true, aniso: true });
+    function fill(S, b, t) { S.forEach(function (w, i) { b[i * 4] = w.x; b[i * 4 + 1] = w.y; b[i * 4 + 2] = w.a; b[i * 4 + 3] = (w.p - w.w * t) % 6.2831853; }); return b; }
+    // 焦散：把一张细网格按坡度折射下去，挤在一起的地方亮——和游泳池底的光纹是同一回事
+    var M = G.phone ? 120 : 256, C = G.target(size, size, { mip: true, repeat: true });
+    var Q = G.program('in vec2 q;out vec4 o;void main(){vec2 a=dFdx(q),b=dFdy(q);float i=abs(a.x*b.y-a.y*b.x)*float(' + size * size + ');o=vec4(min(i,9.)*.25);}',
+      'out vec2 q;uniform sampler2D uW;uniform float uD;const int M=' + M + ';void main(){int c=gl_VertexID/6,k=gl_VertexID%6;ivec2 g=ivec2(c%M,c/M)+ivec2(k==1||k==2||k==4,k==2||k==4||k==5);vec2 u=(vec2(g)/float(M))*1.4-.2;vec2 s=textureLod(uW,u,2.).xy;q=u;gl_Position=vec4((u-s*uD)*2.-1.,0,1);}');
+    return {
+      size: [o.sizeA, o.sizeB], tex: T.tex, caustic: C.tex[0],
+      step: function (t) {
+        gl.disable(gl.BLEND);
+        T.bind(); P.use({ uA: fill(A, bufA, t), uB: fill(B, bufB, t), uSz: [o.sizeA, o.sizeB, size] }); G.fill(); T.mips();
+        C.bind(); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+        Q.use({ uW: T.tex[0], uD: o.depth }); gl.drawArrays(gl.TRIANGLES, 0, M * M * 6); gl.disable(gl.BLEND); C.mips();
+      }
+    };
+  }
+  return { create: create, glsl: glsl, water: water };
+})();

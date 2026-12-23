@@ -1,0 +1,82 @@
+/* 场景「樱花」：原壁纸（Wallpaper Engine「Sakura」）的图层。字和目录的位置就是 home.css 的默认排版，这里只管画面和花饰 */
+:root {
+  /* 原壁纸是 3840×2160 的画布：横屏按 cover 居中铺满、两边等量裁（--s 是一个设计像素在屏上多宽，--ox/--oy 是画布左上角的偏移），
+   * 构图和原壁纸一样；各层用离自己那一角的距离来定位，竖屏只改这三个数 */
+  --s: max(calc(100vw / 3840), calc(100vh / 2160));
+  --ox: calc((100vw - var(--s) * 3840) / 2); --oy: calc((100vh - var(--s) * 2160) / 2);
+}
+/* 竖屏：画布按宽度收小，三根樱枝仍各占一角，中下部留给天空和字 */
+@media (max-aspect-ratio: 1/1) { :root { --s: min(calc(100vw / 1500), calc(100vh / 2600)); --ox: 0px; --oy: 0px; --f1-drop: -24vh; } }  /* 远景粉色花团往下压，商标落在天空上 */
+@media (max-aspect-ratio: 1/1) { .f1 img { -webkit-mask-image: linear-gradient(transparent, #000 32%); mask-image: linear-gradient(transparent, #000 32%); } }  /* 压下来以后图片的平直上沿会露出来，渐隐掉 */
+
+/* ================= 背景：原壁纸的图层 ================= */
+.layer { position: absolute; }
+.layer img { display: block; width: 100%; height: auto; }
+.sky { inset: -2%; }  /* 视差移动时不露边 */
+.sky { background: url(sky-poster.webp) center / cover; }  /* 原壁纸后处理层的虚化（Blur 0.5）已烘进视频和海报（gblur σ 2.6），运行时不再滤镜 */
+/* <video> 直接上屏时，花枝的半透明边缘在部分显卡上会发黑，截图拍不到；画到画布上就没有。
+ * 所以视频只当片源、不上屏，由 home.js 逐帧画到画布；还没画过时画布是透明的，露出 .sky 的海报 */
+.sky video { display: none; }
+.sky canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 位置、缩放照 scene.json（换算成左上角原点）：f1 远景虚化樱枝贴右下，f2 中景垂枝贴右上，f3 近景樱枝贴左上 */
+.f1 { width: calc(var(--s) * 4193); right: calc(var(--ox) + var(--s) * -72); bottom: calc(var(--oy) + var(--s) * -47 + var(--f1-drop, 0px)); }
+.f2 { width: calc(var(--s) * 2921); right: calc(var(--ox) + var(--s) * -43); top: calc(var(--oy) + var(--s) * -314); }
+.f3 { width: calc(var(--s) * 1037); left: calc(var(--ox) + var(--s) * -46); top: calc(var(--oy) + var(--s) * -132); }
+/* 摇摆绕枝根转：远景右缘、中景右上、近景左上（home.js 按 speeduv 1.2 / 1.6 / 2.2 写 transform） */
+.f1 img { transform-origin: 100% 70%; }
+.f2 img { transform-origin: 100% 12%; }
+.f3 img { transform-origin: 0 28%; }
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* 体积光：三道暖光从右上斜下（原层 light_shafts，旋转约 18.5°），慢慢明灭。
+ * 不用 filter 模糊、不用混合模式（没有显卡加速时这两样最贵），柔边靠渐变本身拉开 */
+.shafts { position: absolute; inset: 0; }
+.shafts i { position: absolute; top: -30%; height: 160%; width: 16vmax; transform: rotate(18.5deg); transform-origin: 50% 0;
+  background: linear-gradient(90deg, rgba(255, 226, 180, 0), rgba(255, 226, 180, .10) 30%, rgba(255, 236, 205, .2) 50%, rgba(255, 226, 180, .10) 70%, rgba(255, 226, 180, 0));
+  opacity: .55; }
+.shafts i:nth-child(1) { left: 52%; }
+.shafts i:nth-child(2) { left: 64%; width: 9vmax; opacity: .4; }
+.shafts i:nth-child(3) { left: 41%; width: 11vmax; opacity: .3; }
+/* 托字：左下一团压暗的天蓝，白字落在云上也读得清；别处保持明亮 */
+.veil { position: absolute; inset: 0;
+  background: radial-gradient(62% 58% at 24% 82%, rgba(22, 58, 122, .42), rgba(22, 58, 122, 0) 100%),
+              linear-gradient(0deg, rgba(22, 58, 122, .32), rgba(22, 58, 122, 0) 34%); }  /* 底边那片白云上压着目录最后一行，压到 4.5 以上 */
+/* 花饰页码：当前的盛开，其余合成花苞 */
+.b-sakura path { fill: #F7C9D6; transition: transform 900ms var(--enter), opacity 400ms ease; }
+.b-sakura .p { transform: rotate(calc(var(--k) * 6deg)) scale(.4, .8); }
+.b-sakura .c { fill: #F3B4C8; }  /* 合着的花苞，张开时淡掉、露出里面五瓣 */
+.b-sakura .s { fill: var(--leaf); }
+.b-sakura circle { fill: #E893AD; opacity: 0; transition: opacity 400ms ease; }
+.bud[aria-current] .b-sakura .p { transform: rotate(calc(var(--k) * 72deg)); }
+.bud[aria-current] .b-sakura :is(.c, .s) { opacity: 0; }
+.bud[aria-current] .b-sakura circle { opacity: 1; }
+/* ================= 第二屏：同一片天空往下走 ================= */
+/* 景深：几张预先虚化好的小图叠在原图上，home.js 按滚动改 opacity，不做实时 blur */
+.sky i { position: absolute; inset: 0; background: url(../../assets/members/sky.webp) center / cover; opacity: 0; will-change: opacity; }
+/* 花枝的虚化图四边各多留 5% 的宽度给虚边；转轴按原图那一点换算过来 */
+.layer img.soft { position: absolute; left: 50%; top: 50%; width: 110%; translate: -50% -50%; opacity: 0; will-change: opacity; }
+.f2 img.soft { transform-origin: 95.5% 16.6%; }
+.f3 img.soft { transform-origin: 4.5% 29.4%; }
+/* 远景那张图下沿是平的，往上走会露出切口：它的虚化图下半截渐隐，刚开始滚就换上，换好才往上走 */
+.f1 img.soft { width: 100%; transform-origin: 100% 70%; }
+/* 白云落到字下面时压得住，别处仍是亮的蓝天 */
+.dusk { position: absolute; inset: 0; opacity: 0; will-change: opacity; background: radial-gradient(64% 72% at 50% 50%, rgba(14, 62, 136, .6), rgba(14, 62, 136, .5) 60%, rgba(14, 62, 136, .2)); }
+/* 手机、竖屏 */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .veil { background: linear-gradient(0deg, rgba(22, 58, 122, .74), rgba(22, 58, 122, .58) 45%, rgba(22, 58, 122, .22) 68%, rgba(22, 58, 122, 0) 88%); }  /* 竖屏的 motto 和目录落在压下来的远景花团上：整片从底往上渐变压暗，不出边、看不出块 */
+  .dusk { background: linear-gradient(rgba(14, 62, 136, .42), rgba(14, 62, 136, .6) 16%); }  /* 字从上排到下，整片压匀 */
+}
+/* ================= 动效 ================= */
+@keyframes h-f1 { from { opacity: 0; translate: 6% 5%; filter: blur(14px); } }
+@keyframes h-f2 { from { opacity: 0; translate: 5% -7%; } }
+@keyframes h-f3 { from { opacity: 0; translate: -9% -6%; } }
+@keyframes h-sky { from { scale: 1.08; } }
+@keyframes h-shaft { 0%, 100% { opacity: .15; } 50% { opacity: .65; } }
+.js:not(.is-ready) :is(.f1, .f2, .f3) { opacity: 0; }
+.is-ready .sky { animation: h-sky 3200ms var(--enter) backwards; }
+.is-ready .f1 { animation: h-f1 2400ms var(--enter) 150ms backwards; }
+.is-ready .f2 { animation: h-f2 2200ms var(--enter) 250ms backwards; }
+.is-ready .f3 { animation: h-f3 2000ms var(--enter) 350ms backwards; }
+.js .shafts i { animation: h-shaft 14s ease-in-out infinite; }
+.js .shafts i:nth-child(2) { animation-duration: 19s; animation-delay: -6s; }
+.js .shafts i:nth-child(3) { animation-duration: 23s; animation-delay: -13s; }
+html:not(.js) .shafts { display: none; }  /* 静态拼图不要光束 */
