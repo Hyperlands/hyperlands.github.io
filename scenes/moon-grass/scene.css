@@ -1,0 +1,72 @@
+/* 场景「芒草与满月」：排版（竖屏商标在天上、目录在草影里；横屏整块靠左上）、月相花饰、没有 WebGL 时的静态图 */
+.s-grass { background: linear-gradient(#262A66, #55508A 26%, #D9A79A 33%, #6B5550 44%, #4A3228 70%, #171019); }
+.s-grass.no-gl { background: url(still-l.webp) 50% 40% / cover; }
+@media (max-aspect-ratio: 1/1) { .s-grass.no-gl { background: url(still-p.webp) 50% 40% / cover; } }
+
+/* ================= 字：同一套字，换位置和投影颜色 ================= */
+[data-scene="moon-grass"] { --deep: 22, 14, 38; }
+[data-scene="moon-grass"] :is(.brand, .projects, .more) { text-shadow: 0 1px 3px rgba(var(--deep), .6), 0 2px 24px rgba(var(--deep), .5); }
+[data-scene="moon-grass"] .mark { filter: drop-shadow(0 2px 10px rgba(var(--deep), .5)) drop-shadow(0 8px 26px rgba(var(--deep), .3)); }
+[data-scene="moon-grass"] :is(.brand, .projects)::before { display: none; }  /* 天和草影本来就暗，不用再垫暗晕 */
+[data-scene="moon-grass"] .project > span { color: rgba(255, 255, 255, .92); }
+[data-scene="moon-grass"] .top::before { display: none; }
+[data-scene="moon-grass"] .pill { color: #fff; text-shadow: 0 1px 3px rgba(var(--deep), .65), 0 0 14px rgba(var(--deep), .6); }
+[data-scene="moon-grass"] .pill svg { filter: drop-shadow(0 1px 3px rgba(var(--deep), .65)); }
+[data-scene="moon-grass"] .pill::after { box-shadow: 0 0 4px rgba(var(--deep), .6); }
+[data-scene="moon-grass"] .pill:focus-visible { outline-color: #fff; box-shadow: 0 0 0 3px rgba(var(--deep), .6); }
+
+/* 横屏：整块在左上的天空里，隔着天和右边的月亮、大穗对望 */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  [data-scene="moon-grass"] .hero { justify-content: flex-start; padding: 8.6vh 5.9vw 0; }
+  [data-scene="moon-grass"] .brand { width: auto; text-align: left; }
+  [data-scene="moon-grass"] .mark { width: clamp(100px, min(9.2vw, 16.4vh), 270px); margin: 0 0 max(2px, .3vh) -10px; }
+  [data-scene="moon-grass"] .name { padding-left: 0; margin-left: -.04em; font-size: clamp(38px, min(4.7vw, 8.3vh), 136px); }
+  [data-scene="moon-grass"] .motto { margin-top: 1.5vh; font-size: clamp(19px, min(1.68vw, 3vh), 48px); }
+  [data-scene="moon-grass"] .projects { width: clamp(330px, 31.4vw, 800px); margin: clamp(14px, 2.9vh, 44px) 0 0; }
+  [data-scene="moon-grass"] .projects-h::before { display: none; }
+}
+/* 竖屏：商标在天上，目录在下面的草影里，中间让给月亮和草海 */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  [data-scene="moon-grass"] .hero { justify-content: space-between; padding-top: max(76px, 7.4svh); }
+  [data-scene="moon-grass"] .projects { margin-inline: 0; }
+  [data-scene="moon-grass"] .mark { width: clamp(84px, min(30vw, 12svh), 140px); }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+  [data-scene="moon-grass"] .hero { --bw: 72vw; padding-top: 6.2svh; }
+  [data-scene="moon-grass"].has-more .hero { padding-bottom: 11.8svh; }
+  [data-scene="moon-grass"] .mark { width: 14.4vw; }
+  [data-scene="moon-grass"] .name { font-size: 6.0vw; }
+  [data-scene="moon-grass"] .motto { font-size: 2.36vw; margin-top: 16px; }
+  [data-scene="moon-grass"] .projects { --pw: 44.5vw; }
+  [data-scene="moon-grass"] .hero .project { grid-template-columns: 46px minmax(0, 1fr) 22px; }
+  [data-scene="moon-grass"] .hero .project img { width: 46px; height: 46px; }
+  [data-scene="moon-grass"] .hero .project b { font-size: 27px; }
+  [data-scene="moon-grass"] .hero .project > span { font-size: 18.5px; }
+  [data-scene="moon-grass"] .bud { width: 44px; flex-basis: auto; }
+  [data-scene="moon-grass"] .bud svg.b-moon-grass { width: 30px; height: 30px; margin: -4px auto; }
+  [data-scene="moon-grass"] .top { padding: 26px 30px; }
+  [data-scene="moon-grass"] .pill { font-size: 16px; }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机 */
+  [data-scene="moon-grass"] .hero { padding-top: 62px; }
+  .has-more[data-scene="moon-grass"] .hero { padding-bottom: 56px; }
+  [data-scene="moon-grass"] .mark { width: 68px; }
+  [data-scene="moon-grass"] .motto { margin-top: 2px; }
+  [data-scene="moon-grass"] .hero .project { padding-block: 8px 9px; }
+}
+
+/* ================= 花饰页码：当前的是满月，其余是盈亏不同的月相 ================= */
+.b-moon-grass { filter: drop-shadow(0 0 5px rgba(255, 232, 190, .35)) drop-shadow(0 1px 3px rgba(22, 14, 38, .6)); }
+.b-moon-grass circle { fill: #FFF4D6; }
+.b-moon-grass .sea { fill: #E3CFA4; opacity: .7; }
+.b-moon-grass .ph path { fill: #F3E6CC; opacity: 0; }
+.bud svg.b-moon-grass g { transform: none; }
+.bud svg.b-moon-grass .ph { opacity: .88; transition: transform 700ms var(--enter), opacity 400ms ease; }
+.bud svg.b-moon-grass .full { opacity: 0; transform: scale(.45); transition: transform 1000ms var(--enter), opacity 500ms ease; }
+.bud:nth-child(4n+1) .b-moon-grass .p4, .bud:nth-child(4n+2) .b-moon-grass .p1, .bud:nth-child(4n+3) .b-moon-grass .p2, .bud:nth-child(4n) .b-moon-grass .p3 { opacity: 1; }
+.bud[aria-current] svg.b-moon-grass .full { opacity: 1; transform: none; }
+.bud[aria-current] svg.b-moon-grass .ph { opacity: 0; transform: scale(1.35); }
+@media (hover: hover) { .bud:not([aria-current]):hover svg.b-moon-grass .ph { transform: translateY(-1px) scale(1.25); } }
+
+/* 入场：幕布是暮色，很快让开，光由那阵风自己带亮 */
+[data-scene="moon-grass"].is-ready:not(.is-leaving, .from-back) .curtain { animation-duration: 700ms; }
