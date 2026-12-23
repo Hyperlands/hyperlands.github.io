@@ -160,6 +160,8 @@ uniform vec4 uSkyMo;   // 挪动的最大值（uv），这一程走到哪 0～1�
 uniform float uSkyT;   // 云的时间
 uniform vec3 uSun;     // 日光强弱，其余留给场景
 vec2 skyUV(vec2 p){return vec2((p.x-uSky.x)/uSky.y,1.-(uSky.w-p.y)/uSky.z);}
+// 每张天空的小图：上半（lo=0）是往哪鼓 xy、有多厚 z；下半（lo=.5）是先后 x、要化开的云瓣 y、从上面多远借画面 z
+vec3 skyM(sampler2D m,vec2 uv,float lo){float h=.5/float(textureSize(m,0).y);return textureLod(m,vec2(uv.x,clamp(uv.y*.5,h,.5-h)+lo),0.).xyz;}
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 vec3 sky(vec2 p){
   vec2 uv=skyUV(p);float up=1.-uv.y,asp=uSky.y/uSky.z,t=uSkyMo.z;
@@ -168,11 +170,14 @@ vec3 sky(vec2 p){
   uv+=vec2(w.x/asp,w.y)*smoothstep(.0,.16,up);
   // 每张天空匀速经过自己的那一刻：前一程从后面赶来，后一程接着往前走，所以没有停住的时候。高处风快，贴着海平线的远云慢
   vec2 wind=vec2(uSkyMo.w*mix(.35,1.,smoothstep(0.,.75,up)),0.);
-  vec2 ua=uv-((textureLod(uSkyAm,uv,0.).xy*2.-1.)*uSkyMo.xy+wind)*t,ub=uv+((textureLod(uSkyBm,uv,0.).xy*2.-1.)*uSkyMo.xy+wind)*(1.-t);
+  vec2 ua=uv-((skyM(uSkyAm,uv,0.).xy*2.-1.)*uSkyMo.xy+wind)*t,ub=uv+((skyM(uSkyBm,uv,0.).xy*2.-1.)*uSkyMo.xy+wind)*(1.-t);
   vec3 a=texture(uSkyA,ua).rgb,b=texture(uSkyB,ub).rgb,s0=textureLod(uSkyS,uv,0.).rgb;
-  float ta=textureLod(uSkyAm,ua,0.).z,tb=textureLod(uSkyBm,ub,0.).z,n=noise(q*38.).x-.5;
+  float ta=skyM(uSkyAm,ua,0.).z,tb=skyM(uSkyBm,ub,0.).z,n=noise(q*38.).x-.5;
   // 新云从厚的地方冒出来、盖在前面；旧云从薄边往里散，露出蓝天。边界跟着云瓣的明暗走，所以是云的轮廓，不是一片白雾
   float ea=ta+((lum(a)-lum(textureLod(uSkyA,ua,5.).rgb))*.9+n*.08)*smoothstep(.22,.5,ta),eb=tb+((lum(b)-lum(textureLod(uSkyB,ub,5.).rgb))*.9+n*.08)*smoothstep(.22,.5,tb);
+  // 先后以小图为准（cloud.py 算好的，不会有孤零零的小碎块），明暗只在边上添细节
+  vec3 oa=skyM(uSkyAm,ua,.5);float ob=skyM(uSkyBm,ub,.5).x*1.6;ea=clamp(ea,oa.x*1.6-.12,oa.x*1.6+.04);eb=clamp(eb,ob-.04,ob+.01);
+  a=mix(a,textureLod(uSkyA,ua-vec2(0.,oa.z*.25),2.).rgb,oa.y*smoothstep(.08,.30,t));   // 会被新云切得只剩一小块的亮云瓣，先化成后面那片云
   float x=smoothstep(0.,1.,t),g=smoothstep(.10,.26,up),wa=mix(1.-x,smoothstep(-.12,.12,ea-(t-.34)/.66*1.42+.12),smoothstep(0.,.12,ta)*g),wb=mix(x,smoothstep(-.05,.05,eb-(1.-t/.74)*1.4+.05),smoothstep(0.,.12,tb)*g);   // 贴着海平线的云底只慢慢过渡
   float al=max(clamp((b.r-s0.r)/max((.9-s0.r)*.72,.05),0.,1.),smoothstep(.2,.4,tb));
   vec3 c=s0+(a-s0)*wa,mx=max(c,b);c=min(c+wb*(b-s0+al*(s0-c)),mx);

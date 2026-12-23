@@ -115,26 +115,22 @@ void main(){
   vec2 p=vec2(gl_FragCoord.x,-gl_FragCoord.y)/uR.z+vec2(0,uR.y);
   float yl=line(p.x),sl=(line(p.x+2.)-line(p.x-2.))*.25,u=(uR.x*.001+.35)*mix(1.,.78,step(uSea.z,.5));   // u：细节尺度，1440 宽时约 1.8
   float dt=noise(vec2(p.x/(26.*u)+uSt.x*.5,uSt.x*.35)).x+.5*noise(vec2(p.x/(9.*u)-uSt.x*.8,uSt.x*.6)).y-.75;
-  yl+=dt*1.6*u;float d=(p.y-yl)/sqrt(1.+sl*sl);                                          // d：离水线多远，上负下正
-  float wd=u*(7.+6.*noise(vec2(p.x/(150.*u)-uSt.x*.12,uSt.x*.09)).z);                    // 水膜这一段多厚
+  yl+=dt*.9*u;float d=(p.y-yl)/sqrt(1.+sl*sl);                                          // d：离水线多远，上负下正
+  vec4 lv=noise(vec2(p.x/(150.*u)-uSt.x*.12,uSt.x*.09));float px=1./uR.z,wd=max(u*(.75+.65*lv.z),px*.8);   // 水线这一段的半宽；再细也不小于一个多像素点，高分屏和手机上不断线
+  vec3 lc=mix(vec3(.56,.77,.83),vec3(.94,.985,1.),smoothstep(.25,.75,noise(vec2(p.x/(70.*u)+uSt.x*.25,uSt.x*.2)).w));   // 水线自己的颜色，左右明暗不一
   vec3 c;
   if(d<0.){
     vec2 q=p;
     // 刚出水：镜头上一层水往下淌，画面跟着化开又收拢
     if(uSt.w>.003){vec2 f=noise(vec2(p.x/(120.*u),p.y/(420.*u)-uSt.x*.8)).xy-.5+(noise(vec2(p.x/(48.*u),p.y/(210.*u)-uSt.x*1.3)).zw-.5)*.35;
       float hz=p.y-uL.x;q+=f*vec2(34.,46.)*u*uSt.w*smoothstep(-uR.y*.16,0.,d)*(hz>0.?smoothstep(0.,uR.y*.05,hz):smoothstep(uR.y*.05,uR.y*.13,-hz));}   // 只扭水线上方正在流走的一小片，海平线和陆地始终是直的
-    float e=smoothstep(-wd,0.,d);                                                        // 水膜里的景是虚的，只剩一片天光
-    vec2 g=q;
-    if(g.y<uL.x){c=sky(g);vec4 l=land(g,-1.);c=mix(c,l.rgb,l.a);}else c=sea(g,yl);
-    if(e>0.){vec3 soft=mix(skySoft(vec2(p.x,uL.x-uSky.z*(.10+.25*e)),5.),vec3(.50,.64,.71),.55)*(.86+.2*noise(vec2(p.x/(90.*u)+uSt.x*.1,e*1.5)).y);float ed=smoothstep(0.,.55,e);c=mix(c,soft,ed*.88);
-      c*=1.-.16*exp(-pow((e-.22)/.16,2.));                                     // 上沿一道暗
-      float sh=.55+.75*noise(vec2(p.x/(70.*u)+uSt.x*.25,uSt.x*.2)).w;
-      c+=vec3(.62,.72,.74)*exp(-pow((e-.62)/.17,2.))*.16*sh+vec3(.9,.97,1.)*exp(-pow((e-.90)/.06,2.))*.30*sh*sh;}   // 膜上的高光，左右明暗不一
-    c=mix(c,vec3(.03,.17,.22),smoothstep(-1.6/uR.z,0.,d));
+    if(q.y<uL.x){c=sky(q);vec4 l=land(q,-1.);c=mix(c,l.rgb,l.a);}else c=sea(q,yl);
+    c=mix(c,lc,.30*exp(d/(u*3.2)));                                                      // 往水线渐渐亮起来
+    c=mix(c,lc,exp(-pow(d/wd,2.)));
   }else{
     c=under(p,yl);
-    c*=1.-.62*exp(-pow((d-u*1.1)/(u*1.5),2.));                                            // 水线下沿的暗边
-    c+=vec3(.20,.50,.52)*exp(-pow((d-u*5.5)/(u*2.8),2.))*.22;                             // 折进水里的一道亮
+    c+=vec3(.16,.36,.36)*exp(-d/(u*7.))*(.35+.5*lv.w);                                   // 光从水线折进水里，往下慢慢收
+    c=mix(c,lc,exp(-pow(d/(wd*1.25),2.)));
   }
   float dn=smoothstep(.56,1.,p.y/uR.y);c=mix(c,vec3(.008,.115,.235),dn*uGl.w*(1.-uSt.y));
   c=calm(clamp(c,0.,1.),p);
@@ -222,12 +218,12 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;vec2 p=a.xy+
       if (b.y < -40 || b.h > 26) { bub.splice(i, 1); continue; }
       push(b.x, b.y, b.r * wob, b.r * flat / wob, 1, Math.min(1, b.h * 3) * .85, b.p, 0);
     }
-    for (i = ring.length - 1; i >= 0; i--) { b = ring[i]; b.t += dt / .55; if (b.t >= 1) { ring.splice(i, 1); continue; } push(b.x, lineAt(b.x), b.r * 4.2, b.r * 1.5, 2, .8, 0, b.t); }
+    for (i = ring.length - 1; i >= 0; i--) { b = ring[i]; b.t += dt / .55; if (b.t >= 1) { ring.splice(i, 1); continue; } push(b.x, lineAt(b.x), b.r * 3.4, b.r * 1.05, 2, .7, 0, b.t); }
     hang.forEach(function (h) {
       h.t += dt; h.x += h.v * dt; if (h.t > h.l) { h.t = 0; h.l = rnd(5, 11); h.x = rnd(.02, .98); h.s = rnd(2.2, 6); h.v = rnd(-.005, .005); }
       var x = h.x * W, a = Math.min(1, h.t * 2.5, (h.l - h.t) * 4), e = 1 + .05 * Math.sin(t * 3 + h.l * 9);
-      push(x, lineAt(x) + 1 * s, h.s * s * 1.9 * e, h.s * s * .92 / e, 3, a * .9, 0, 0);
-      if (h.s > 4) push(x + h.s * s * 3, lineAt(x + h.s * s * 3) + 1.2 * s, h.s * s * .8, h.s * s * .5, 3, a * .8, 0, 0);
+      push(x, lineAt(x) + .5 * s, h.s * s * 1.25 * e, h.s * s * .66 / e, 3, a * .9, 0, 0);
+      if (h.s > 4) push(x + h.s * s * 2.1, lineAt(x + h.s * s * 2.1) + .6 * s, h.s * s * .55, h.s * s * .36, 3, a * .8, 0, 0);
     });
   }
 
