@@ -260,3 +260,5 @@ homeScenes.sakura.mount = function (box) {
 // 花饰页码：一朵五瓣樱花，当前的盛开、其余合成花苞（样式见 scene.css .b-sakura）
 homeScenes.sakura.bud = '<g>' + [-2, 2, -1, 1, 0].map(function (k) { return '<path class="p" style="--k:' + k + '" d="M0-1.2C-2.9-2.6-3.9-6.6-2.2-9.8L0-8.2 2.2-9.8C3.9-6.6 2.9-2.6 0-1.2Z"/>'; }).join('') +
   '<path class="c" d="M0 0C-4.6-1.4-4.8-6.4 0-11 4.8-6.4 4.6-1.4 0 0Z"/><path class="s" d="M0 .8C-3 .4-3.6-2-3.3-4.4-2-3.7-.9-3 0-1.8.9-3 2-3.7 3.3-4.4 3.6-2 3 .4 0 .8ZM-.45.4h.9v3.4h-.9Z"/><circle r="1.6"/></g>';
+// 只有一个项目时就是这一朵（和 index.html 里没有 JS 时摆的那朵一样）
+homeScenes.sakura.fleuron = '<g fill="#F7C9D6"><path id="petal" d="M0-1.2C-2.9-2.6-3.9-6.6-2.2-9.8L0-8.2 2.2-9.8C3.9-6.6 2.9-2.6 0-1.2Z"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></g><circle r="1.6" fill="#E893AD"/>';

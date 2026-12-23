@@ -40,12 +40,31 @@
 .veil { position: absolute; inset: 0;
   background: radial-gradient(62% 58% at 24% 82%, rgba(22, 58, 122, .42), rgba(22, 58, 122, 0) 100%),
               linear-gradient(0deg, rgba(22, 58, 122, .32), rgba(22, 58, 122, 0) 34%); }  /* 底边那片白云上压着目录最后一行，压到 4.5 以上 */
+/* ================= 字块的位置：按花枝量出来的，只用在这个场景 ================= */
+/* 目录后面那团再深一点：1920×1080 时介绍文字正好压在白云上 */
+[data-scene="sakura"] .projects::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .5), rgba(16, 40, 96, .26) 60%, rgba(16, 40, 96, 0)); }
+/* 竖屏：字块整体上移，落在近景花枝和远景花团之间的天上，向下提示仍在屏底。--lift 是底部留白：手机 12svh、宽一些的 20svh；
+ * 再受第二项限制（屏高 − 花枝下沿约 min(75vw, 52svh)，平板上是那根垂枝的梢 − 字块 360px），放不下就少抬或不抬，接近正方的窗口也不会顶进花里 */
+@media (max-aspect-ratio: 1/1) {
+  [data-scene="sakura"] .hero { --lift: min(12svh, 100svh - min(75vw, 52svh) - 360px); padding-bottom: max(28px, env(safe-area-inset-bottom), var(--lift)); }
+  [data-scene="sakura"].has-more .hero { padding-bottom: max(68px, env(safe-area-inset-bottom) + 58px, var(--lift)); }
+  [data-scene="sakura"] .brand::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .5), rgba(16, 40, 96, .26) 60%, rgba(16, 40, 96, 0)); }  /* 抬高以后标语离开了底边最深的那段压暗，暗晕跟着字深一点 */
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) { [data-scene="sakura"] .hero { --lift: min(20svh, 100svh - min(75vw, 52svh) - 360px); } }
+@media (max-aspect-ratio: 1/1) and (max-height: 770px) {  /* 矮手机（含浏览器工具栏占掉一截的大屏手机）：商标收一点，字块别被顶进上面的花枝 */
+  [data-scene="sakura"] .mark { width: 124px; }
+  [data-scene="sakura"].has-more .mark { width: 96px; }  /* 有向下提示时底部还要让 58px，字块内部再收紧一点 */
+  [data-scene="sakura"].has-more .hero { padding-bottom: max(60px, env(safe-area-inset-bottom) + 54px); }
+  [data-scene="sakura"].has-more .motto { margin-top: 6px; }
+  [data-scene="sakura"].has-more .projects { margin-top: 18px; }
+}
+
 /* 花饰页码：当前的盛开，其余合成花苞 */
-.b-sakura path { fill: #F7C9D6; transition: transform 900ms var(--enter), opacity 400ms ease; }
-.b-sakura .p { transform: rotate(calc(var(--k) * 6deg)) scale(.4, .8); }
-.b-sakura .c { fill: #F3B4C8; }  /* 合着的花苞，张开时淡掉、露出里面五瓣 */
-.b-sakura .s { fill: var(--leaf); }
-.b-sakura circle { fill: #E893AD; opacity: 0; transition: opacity 400ms ease; }
+.bud .b-sakura path { fill: #F7C9D6; transition: transform 900ms var(--enter), opacity 400ms ease; }
+.bud .b-sakura .p { transform: rotate(calc(var(--k) * 6deg)) scale(.4, .8); }
+.bud .b-sakura .c { fill: #F3B4C8; }  /* 合着的花苞，张开时淡掉、露出里面五瓣 */
+.bud .b-sakura .s { fill: var(--leaf); }
+.bud .b-sakura circle { fill: #E893AD; opacity: 0; transition: opacity 400ms ease; }
 .bud[aria-current] .b-sakura .p { transform: rotate(calc(var(--k) * 72deg)); }
 .bud[aria-current] .b-sakura :is(.c, .s) { opacity: 0; }
 .bud[aria-current] .b-sakura circle { opacity: 1; }

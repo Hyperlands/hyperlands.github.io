@@ -83,7 +83,7 @@
   // 花饰换成这个场景的（多个项目时每个按钮一朵）
   function dress(def, fade) {
     document.querySelectorAll('.bud svg, svg.fleuron').forEach(function (s) {
-      var put = function () { s.setAttribute('class', (s.closest('.bud') ? '' : 'fleuron ') + 'b-' + (def === S.sakura ? 'sakura' : def.name)); s.innerHTML = s.closest('.bud') ? def.bud : def.fleuron || s.innerHTML; };
+      var put = function () { s.setAttribute('class', (s.closest('.bud') ? '' : 'fleuron ') + 'b-' + def.name); s.innerHTML = s.closest('.bud') ? def.bud : def.fleuron; };
       if (!fade) return put();
       s.animate({ opacity: [1, 0] }, { duration: 350, easing: 'ease-in' }).onfinish = function () { put(); s.animate({ opacity: [0, 1] }, { duration: 600, easing: 'ease-out' }); };
     });
