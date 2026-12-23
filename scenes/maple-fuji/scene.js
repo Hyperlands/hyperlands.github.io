@@ -155,7 +155,7 @@ in vec2 q,pp,lo;in vec4 k,e;out vec4 o;uniform sampler2D uI;uniform vec4 uT;unif
 void main(){
   vec2 px=q*vec2(${ATLAS}.),n=(noise(px/e.y+k.w*37.+vec2(uT.x*.55,-uT.x*.4)).xy-.5)*.030+(noise(px/e.y+k.w*53.+vec2(-uT.x*2.3,uT.x*1.7)).zw-.5)*.075*min(k.z,1.3);                                      // 一片片叶子大小的格子，各颤各的
   vec4 t=textureLod(uI,q+n*e.y/vec2(${ATLAS}.),k.x);
-  if(e.x>2.5)t.a=smoothstep(.16,.66,t.a);float a=t.a*smoothstep(0.,.035,lo.y);if(a<.004)discard;
+  if(e.x>2.5)t.a=smoothstep(.07,.62,t.a);float a=t.a*smoothstep(0.,e.y>40.?.17:.035,lo.y);if(a<.004)discard;
   vec2 gv=px/(e.y*1.25)+k.w*91.;float g=mix(noise(gv+vec2(-uT.x*.35,uT.x*.27)).z,noise(gv+vec2(-uT.x*1.7,uT.x*1.3)+8.).x,clamp(k.z*.6,0.,.7)),L=dot(t.rgb,vec3(.3,.59,.11)),x=pp.x/uR.x,h=(uQ.y-pp.y)/uQ.z;
   // 逆光：越靠右下、越靠外沿越透亮；叶子一翻，亮度就变
   float sun=e.w*(.62+.75*g)*mix(.80,1.22,smoothstep(1.1,.25,h))*mix(.86,1.10,smoothstep(-.1,1.,x));
