@@ -135,7 +135,7 @@ void main(){
     float n=noise(vec2(x*7.+uT.x*.03,2.)).x,n2=noise(vec2(p.x/uR.y*26.-uT.x*.10,el*560.)).z*.6+noise(vec2(p.x/uR.y*7.+uT.x*.04,el*1300.)).y*.4,bd=smoothstep(.0006,.0045,el)*exp(-pow(el/(.011+.016*n),1.6))*(.45+.75*n2);
     c=mix(c,dome(.09,x)*vec3(.86,.80,.88)*mix(1.,mix(.62,1.,smoothstep(-.1,.7,x)),uQ.w),clamp(bd,0.,.78));
     // 低低的岸：伸进水里几个像素的一条暗边，有宽有窄，水边就不是一条直线
-    float u=p.x/uR.y+7.,sh=noise(vec2(u*9.,1.)).x*.55+noise(vec2(u*31.,4.)).y*.45,bk=uR.y*.0062*sh*sh;c=mix(c,dome(.10,x)*vec3(.150,.125,.175)*mix(.8,1.,uT.w),1.-smoothstep(bk-.9,bk+.9,dy));c*=1.-.35*exp(-max(dy-bk,0.)/(uR.y*.0014));
+    float u=p.x/uR.y+7.,sh=noise(vec2(u*9.,1.)).x*.55+noise(vec2(u*31.,4.)).y*.45,bk=uR.y*.0040*sh*sh;c=mix(c,dome(.10,x)*vec3(.150,.125,.175)*mix(.8,1.,uT.w),1.-smoothstep(bk-.9,bk+.9,dy));c*=1.-.35*exp(-max(dy-bk,0.)/(uR.y*.0014));
   }
   if(p.y>uQ.y-.10*uR.y&&p.y<uQ.y+.06*uR.y)c=fog(c,p);
   if(p.y<uQ.y)c*=1.-.42*smoothstep(.0065,.0005,(uQ.y-p.y)/uR.y);                                                                          // 林脚贴着水的一线暗下来
