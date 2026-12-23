@@ -6,18 +6,19 @@ homeScenes.sea.mount = function (box, opt) {
   var G = SceneGL.create(box);
   if (!G) { box.classList.add('no-gl'); return { ready: Promise.resolve(), start: function () {}, stop: function () {}, destroy: function () {} }; }  // 静态图见 scene.css
   var gl = G.gl, X = SceneGL.glsl, tall = null, art = null, sizes = {
-    // 天空图宽高比，B 图的位置，光流上限（工具/cloud.py 打印的），陆地条在天空图里的左上角和大小（按图宽、图高）
-    p: { asp: 1.5139, box: [0, .24627, .95034, 1], flow: [.03596, .05444], land: [0, 1457 / 1543, 1491 / 2336, 86 / 1543], deep: .8627 },
-    l: { asp: 4.2324, box: [0, .12448, .62745, 1], flow: [.01397, .05913], land: [0, 843 / 964, 2270 / 4080, 121 / 964], deep: .2004 }
+    // 天空图宽高比，挪动的最大值（工具/cloud.py 打印的），陆地条在天空图里的左上角和大小（按图宽、图高）
+    p: { asp: 1.5139, flow: [0.04666, 0.07064], land: [0, 1457 / 1543, 1491 / 2336, 86 / 1543], deep: .8627 },
+    l: { asp: 4.2324, flow: [0.01985, 0.08402], land: [0, 843 / 964, 2270 / 4080, 121 / 964], deep: .2004 }
   };
   var url = {
-    p: ['scenes/sea/sky-p-a.webp', 'scenes/sea/sky-p-b.webp', 'scenes/sea/sky-p-m.webp', 'scenes/sea/land-p.webp', 'scenes/sea/deep-p.png'],
-    l: ['scenes/sea/sky-l-a.webp', 'scenes/sea/sky-l-b.webp', 'scenes/sea/sky-l-m.webp', 'scenes/sea/land-l.webp', 'scenes/sea/deep-l.png']
+    p: ['scenes/sea/sky-p-a.webp', 'scenes/sea/sky-p-am.webp', 'scenes/sea/sky-p-b.webp', 'scenes/sea/sky-p-bm.webp', 'scenes/sea/sky-p-c.webp', 'scenes/sea/sky-p-cm.webp', 'scenes/sea/sky-p-s.png', 'scenes/sea/land-p.webp', 'scenes/sea/deep-p.png'],
+    l: ['scenes/sea/sky-l-a.webp', 'scenes/sea/sky-l-am.webp', 'scenes/sea/sky-l-b.webp', 'scenes/sea/sky-l-bm.webp', 'scenes/sea/sky-l-c.webp', 'scenes/sea/sky-l-cm.webp', 'scenes/sea/sky-l-s.png', 'scenes/sea/land-l.webp', 'scenes/sea/deep-l.png']
   }, sets = {};
   function load(k) {
     if (sets[k]) return sets[k];
-    var u = url[k], s = sets[k] = { a: G.image(u[0], { mip: true }), b: G.image(u[1], { mip: true }), m: G.image(u[2]), land: G.image(u[3], { mip: true, alpha: true }), deep: G.image(u[4]) };
-    s.ready = Promise.all([s.a.ready, s.b.ready, s.m.ready, s.land.ready, s.deep.ready]);
+    var u = url[k], sky = function (i) { return { a: G.image(u[i], { mip: true }), m: G.image(u[i + 1]) }; }, s = sets[k] = { sky: [sky(0), sky(2)], blue: G.image(u[6]), land: G.image(u[7], { mip: true, alpha: true }), deep: G.image(u[8]) };
+    s.ready = Promise.all([s.sky[0].a, s.sky[0].m, s.sky[1].a, s.sky[1].m, s.blue, s.land, s.deep].map(function (x) { return x.ready; }));   // 先画第一程，第三张天空随后到
+    s.ready.then(function () { s.sky[2] = sky(4); });
     return s;
   }
 
@@ -120,7 +121,8 @@ void main(){
   if(d<0.){
     vec2 q=p;
     // 刚出水：镜头上一层水往下淌，画面跟着化开又收拢
-    if(uSt.w>.003){vec2 f=noise(vec2(p.x/(120.*u),p.y/(420.*u)-uSt.x*.8)).xy-.5+(noise(vec2(p.x/(48.*u),p.y/(210.*u)-uSt.x*1.3)).zw-.5)*.35;q+=f*vec2(34.,46.)*u*uSt.w*smoothstep(-uR.y*.75,0.,d);}
+    if(uSt.w>.003){vec2 f=noise(vec2(p.x/(120.*u),p.y/(420.*u)-uSt.x*.8)).xy-.5+(noise(vec2(p.x/(48.*u),p.y/(210.*u)-uSt.x*1.3)).zw-.5)*.35;
+      float hz=p.y-uL.x;q+=f*vec2(34.,46.)*u*uSt.w*smoothstep(-uR.y*.16,0.,d)*(hz>0.?smoothstep(0.,uR.y*.05,hz):smoothstep(uR.y*.05,uR.y*.13,-hz));}   // 只扭水线上方正在流走的一小片，海平线和陆地始终是直的
     float e=smoothstep(-wd,0.,d);                                                        // 水膜里的景是虚的，只剩一片天光
     vec2 g=q;
     if(g.y<uL.x){c=sky(g);vec4 l=land(g,-1.);c=mix(c,l.rgb,l.a);}else c=sea(g,yl);
@@ -173,6 +175,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;vec2 p=a.xy+
     L.yH = H * (!tall ? .42 : W < 761 ? Math.max(.288, Math.min(.35, .35 - (a - .46) * .5)) : .3715 + Math.max(0, Math.min(1, (a - .5625) / .1875)) * .05);
     L.skyH = tall ? Math.min(L.skyW / d.asp, L.yH * 1.08) : L.skyW / d.asp;   // 矮手机上云塔压低一点，不伸到顶栏后面
     L.D = tall ? Math.min(W * .214, H * .118) : H * .172; L.yw = L.yH + L.D;
+    if (tall && W < 761 && H <= 700 && L.yw > H - 380) { L.yw = H - 380; L.yH = Math.min(L.yH, L.yw - H * .085); L.D = L.yw - L.yH; }   // 矮手机：字块贴着屏底、高度固定，水线停在商标上沿以上
     L.unit = tall ? W : W * .62;   // 起伏的尺度
     if (art && set && load(k) !== set) load(k).ready.then(function () { set = load(L.k); });   // 转屏：另一套下好再换
   };
@@ -229,9 +232,9 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;vec2 p=a.xy+
   }
 
   // —— 每一帧 ——
-  var born = -1, puff = 0, T0 = 37;  // T0：起手的时刻，水线正好是概念图的样子
+  var born = -1, puff = 0, sky = 0, SPAN = 14, T0 = 37;  // T0：起手的时刻，水线正好是概念图的样子
   G.frame = function () {
-    if (!set || !set.a.ok) return;
+    if (!set || !set.deep.ok) return;
     var W = G.W, H = G.H, t = G.t + T0, v = G.v, d = sizes[set === sets.p ? 'p' : 'l'];
     // 入场：镜头在水下，浮起来越过水线，晃两下停住
     var it = opt.intro && born >= 0 ? G.t - born : 99, off = opt.intro ? (it < 9 ? Math.exp(-1.25 * Math.max(0, it - .25)) * (Math.cos(1.55 * Math.max(0, it - .25)) + .81 * Math.sin(1.55 * Math.max(0, it - .25))) : 0) : 0;
@@ -240,16 +243,17 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;vec2 p=a.xy+
     shape(t);
     yw = rest - off * (L.yw + H * .22) - v * (L.yw + H * .36) - G.more * H * .25 - G.my * 9;
     var rise = Math.max(0, (rest - yw) / H), yH = L.yH - v * H * .20 - G.my * 3, dive = rise - lastDive; lastDive = rise; if (Math.abs(dive) > .4) dive = 0;
-    var wet = opt.intro ? Math.max(0, Math.min(1, (3.9 - it) / 2.4)) : 0; wet *= wet;
+    var wet = opt.intro ? Math.max(0, Math.min(1, (3.2 - it) / 1.7)) : 0; wet *= wet;
     var sun = .82 + .13 * Math.sin(t * .11 + 1) + .09 * Math.sin(t * .29);   // 日光极慢地明暗，云影、碎光、光柱一起跟着
     var gx = W * (tall ? .93 : .80) - G.mx * 4, cx = W * .5;
-    // 云：两个时刻之间来回，一程 48 秒；漂移 4 分钟一个来回
-    var m = .5 - .5 * Math.cos(t / 48 * Math.PI - 2.42), drift = .021 * Math.sin(t * 6.2832 / 240 - .97);
+    // 云：三个时刻首尾相接，A→B→C→A，一程 SPAN 秒，匀速走；下一程的图还没到就在这一程末尾等
+    var leg = Math.floor(sky) % 3; sky += G.dt / SPAN; if (Math.floor(sky) % 3 !== leg && !(set.sky[2] && set.sky[2].a.ok && set.sky[2].m.ok)) sky = leg + .9999;
+    leg = Math.floor(sky) % 3; var from = set.sky[leg], to = set.sky[(leg + 1) % 3];
     var skyX = -(L.skyW - W) / 2 - G.mx * 5, com = { uR: [W, H, G.K], uL: [yH, yw, L.D, L.F / L.D], uWv: wv, uTilt: tilt, uCam: [cx - G.mx * 14, L.F, G.mx, G.my] };
     water.step(t * 1.0);
     // 整幅
     G.screen(); main.use(com);
-    main.use({ uTx: G.text(), uNoise: G.noise, uSkyA: set.a.tex, uSkyB: set.b.tex, uMorph: set.m.tex, uSky: [skyX, L.skyW, L.skyH, yH], uSkyBox: d.box, uSkyMo: [d.flow[0], d.flow[1], m, drift], uSkyT: t * .8, uSun: [sun, 0, 0],
+    main.use({ uTx: G.text(), uNoise: G.noise, uSkyA: from.a.tex, uSkyB: to.a.tex, uSkyAm: from.m.tex, uSkyBm: to.m.tex, uSkyS: set.blue.tex, uSky: [skyX, L.skyW, L.skyH, yH], uSkyMo: [d.flow[0], d.flow[1], sky % 1, SPAN * .0014], uSkyT: t * .8, uSun: [sun, 0, 0],
       uLand: set.land.tex, uLandR: [skyX + d.land[0] * L.skyW, yH - L.skyH + d.land[1] * L.skyH, d.land[2] * L.skyW, d.land[3] * L.skyH], uDeep: set.deep.tex, uW0: water.tex[0], uW1: water.tex[1], uCa: water.caustic, uSunP: [W * (tall ? .92 : .73) - G.mx * 10, yw - H * (tall ? .24 : .30), W * (tall ? .97 : .51), W * (tall ? .20 : .13)],
       uSea: [water.size[0], water.size[1], d.deep, L.unit * (tall ? .040 : .030)], uSt: [t, v, rise, wet], uGl: [gx, yH, W * (tall ? .30 : .17), tall ? .30 : .55] });
     G.fill();

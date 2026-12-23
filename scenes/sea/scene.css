@@ -44,10 +44,12 @@
   [data-scene="sea"] .pill { font-size: 16px; }
 }
 
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机 */
-  [data-scene="sea"] .mark { width: 80px; }
-  [data-scene="sea"] .motto { margin-top: 6px; }
-  [data-scene="sea"] .projects { margin-top: 20px; }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标整个落在水线以下（scene.js 里水线也跟着让） */
+  .has-more[data-scene="sea"] .hero { padding-bottom: 56px; }
+  [data-scene="sea"] .mark { width: 72px; }
+  [data-scene="sea"] .motto { margin-top: 2px; }
+  [data-scene="sea"] .projects { margin-top: 14px; }
+  [data-scene="sea"] .hero .project { padding-block: 8px 9px; }
 }
 
 /* ================= 花饰页码：当前的是一颗大气泡，其余是小气泡 ================= */

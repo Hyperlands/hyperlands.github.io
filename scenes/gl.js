@@ -152,38 +152,40 @@ uniform vec4 uTx[2];
 vec3 calm(vec3 c,vec2 p){float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw-6.,0.);m=max(m,smoothstep(1.,0.,length(d)/(36.+uTx[i].z*.22)));}
   float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=.155*(1.-exp(-l/.155*1.05));return c*mix(1.,sqrt(min(k/l,1.)),m);}
 `,
-    // 会变形的天空：A、B 是同一片天的两个时刻，uMorph 记着每一处怎么挪、什么时候变（素材由 工具/cloud.py 生成）
+    // 会变形的天空：同一片天的几个时刻首尾相接，这一程从 uSkyA 走到 uSkyB。每张天空带一张自己的「往哪鼓、有多厚」，uSkyS 是没有云的蓝天（素材由 工具/cloud.py 生成）
     sky: `
-uniform sampler2D uSkyA,uSkyB,uMorph;
+uniform sampler2D uSkyA,uSkyB,uSkyAm,uSkyBm,uSkyS;
 uniform vec4 uSky;     // 天空图在屏上的 左、宽、高（CSS 像素），海平线 y
-uniform vec4 uSkyBox;  // B 图占 A 图的哪一块（uv：左上右下）
-uniform vec4 uSkyMo;   // 光流的最大值（uv），变形进度 0～1，漂移量（uv）
+uniform vec4 uSkyMo;   // 挪动的最大值（uv），这一程走到哪 0～1，一程里高处的风吹过多远（uv）
 uniform float uSkyT;   // 云的时间
 uniform vec3 uSun;     // 日光强弱，其余留给场景
 vec2 skyUV(vec2 p){return vec2((p.x-uSky.x)/uSky.y,1.-(uSky.w-p.y)/uSky.z);}
+float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 vec3 sky(vec2 p){
-  vec2 uv=skyUV(p);float up=1.-uv.y,asp=uSky.y/uSky.z;
-  uv.x-=uSkyMo.w*mix(.3,1.,smoothstep(0.,.75,up));                                    // 高处走得快，贴着海平线的远云走得慢
+  vec2 uv=skyUV(p);float up=1.-uv.y,asp=uSky.y/uSky.z,t=uSkyMo.z;
   vec2 q=vec2(uv.x*asp,uv.y);
-  vec2 w=(noise(q*6.+vec2(-.02,.05)*uSkyT).xy-.5)*.011+(noise(q*17.+vec2(.03,.16)*uSkyT+7.).zw-.5)*.0055;   // 小云团不停翻卷，往上冒
+  vec2 w=(noise(q*6.+vec2(-.05,.10)*uSkyT).xy-.5)*.012+(noise(q*17.+vec2(-.06,.34)*uSkyT+7.).zw-.5)*.0060;   // 小云团不停翻卷，往上冒
   uv+=vec2(w.x/asp,w.y)*smoothstep(.0,.16,up);
-  vec2 b=(uv-uSkyBox.xy)/(uSkyBox.zw-uSkyBox.xy),bc=clamp(b,vec2(0),vec2(1,.992));
-  float in_=step(0.,b.y)*step(b.x,1.);
-  vec3 m=textureLod(uMorph,vec2(bc.x,max(bc.y,.004)*.5),0.).rgb;float e=textureLod(uMorph,vec2(bc.x,max(bc.y,.008)*.5+.5),0.).r*in_;
-  vec2 f=(m.xy*2.-1.)*uSkyMo.xy*in_;float t=uSkyMo.z,s=1.-.78*e,tau=clamp(m.z+(noise(q*30.).x-.5)*.16*e,0.,1.);
-  float k=smoothstep(0.,1.,(t-tau*(1.-s))/s)*in_;                                       // 新云从云体往外长，旧云从外缘往里消
-  vec3 a=texture(uSkyA,uv-f*t*.9).rgb,c=texture(uSkyB,(uv+f*(1.-t)*.9-uSkyBox.xy)/(uSkyBox.zw-uSkyBox.xy)).rgb;
-  c=mix(a,c,k);
+  // 每张天空匀速经过自己的那一刻：前一程从后面赶来，后一程接着往前走，所以没有停住的时候。高处风快，贴着海平线的远云慢
+  vec2 wind=vec2(uSkyMo.w*mix(.35,1.,smoothstep(0.,.75,up)),0.);
+  vec2 ua=uv-((textureLod(uSkyAm,uv,0.).xy*2.-1.)*uSkyMo.xy+wind)*t,ub=uv+((textureLod(uSkyBm,uv,0.).xy*2.-1.)*uSkyMo.xy+wind)*(1.-t);
+  vec3 a=texture(uSkyA,ua).rgb,b=texture(uSkyB,ub).rgb,s0=textureLod(uSkyS,uv,0.).rgb;
+  float ta=textureLod(uSkyAm,ua,0.).z,tb=textureLod(uSkyBm,ub,0.).z,n=noise(q*38.).x-.5;
+  // 新云从厚的地方冒出来、盖在前面；旧云从薄边往里散，露出蓝天。边界跟着云瓣的明暗走，所以是云的轮廓，不是一片白雾
+  float ea=ta+((lum(a)-lum(textureLod(uSkyA,ua,5.).rgb))*.9+n*.08)*smoothstep(.22,.5,ta),eb=tb+((lum(b)-lum(textureLod(uSkyB,ub,5.).rgb))*.9+n*.08)*smoothstep(.22,.5,tb);
+  float x=smoothstep(0.,1.,t),g=smoothstep(.10,.26,up),wa=mix(1.-x,smoothstep(-.09,.09,ea-(t-.34)/.66*1.4+.09),smoothstep(0.,.12,ta)*g),wb=mix(x,smoothstep(-.05,.05,eb-(1.-t/.74)*1.4+.05),smoothstep(0.,.12,tb)*g);   // 贴着海平线的云底只慢慢过渡
+  float al=max(clamp((b.r-s0.r)/max((.9-s0.r)*.92,.05),0.,1.),smoothstep(.38,.6,tb));
+  vec3 c=s0+(a-s0)*wa;c+=wb*(b-s0+al*(s0-c));
   float cl=smoothstep(.45,.85,c.r/max(c.b,.01));
-  c*=1.+cl*(noise(q*2.2+vec2(-.035,.01)*uSkyT).z-.5)*.13;                               // 云影在云身上慢慢移
-  float h=fbm(vec2(q.x*1.1-q.y*.8,q.y*4.6)+vec2(-.022,.004)*uSkyT),h2=fbm(vec2(q.x*2.1+q.y*.5,q.y*7.)+vec2(-.05,.0)*uSkyT+11.);
-  c+=(vec3(.93,.96,1.)-c)*(smoothstep(.5,.82,h)*.20+smoothstep(.55,.85,h2)*.10)*smoothstep(.22,.6,up)*(1.-cl);   // 高空薄云，两层速度
+  c*=1.+cl*(noise(q*2.2+vec2(-.09,.02)*uSkyT).z-.5)*.17;                               // 云影在云身上慢慢移
+  c*=1.+(noise(vec2(q.x*.7,q.y*1.3)+vec2(-.045,.012)*uSkyT+3.).w-.5)*.10*(1.-cl);      // 天光一片片明暗
+  float h=fbm(vec2(q.x*1.1-q.y*.8,q.y*4.6)+vec2(-.060,.010)*uSkyT),h2=fbm(vec2(q.x*2.1+q.y*.5,q.y*7.)+vec2(-.13,.0)*uSkyT+11.);
+  c+=(vec3(.93,.96,1.)-c)*(smoothstep(.48,.82,h)*.26+smoothstep(.52,.85,h2)*.14)*smoothstep(.22,.6,up)*(1.-cl);   // 高空薄云，两层速度
   return c*(1.+(uSun.x-.5)*.09);
 }
 vec3 skySoft(vec2 p,float lod){                                                          // 给水面倒影用：虚的，不算细节
-  vec2 uv=skyUV(p);uv.x-=uSkyMo.w*.7;vec2 b=(uv-uSkyBox.xy)/(uSkyBox.zw-uSkyBox.xy);
-  vec3 a=textureLod(uSkyA,uv,lod).rgb;float in_=smoothstep(0.,.05,b.y)*smoothstep(1.,.96,b.x);
-  return mix(a,textureLod(uSkyB,b,lod).rgb,uSkyMo.z*in_)*(1.+(uSun.x-.5)*.09);
+  vec2 uv=skyUV(p);float t=uSkyMo.z,d=uSkyMo.w*.7;
+  return mix(textureLod(uSkyA,uv-vec2(d*t,0.),lod).rgb,textureLod(uSkyB,uv+vec2(d*(1.-t),0.),lod).rgb,t)*(1.+(uSun.x-.5)*.09);
 }
 `
   };
