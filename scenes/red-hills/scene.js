@@ -65,24 +65,25 @@ void main(){
   float s1=noise(B*vec2(.42,.80)+vec2(-T*.007,0.)).x,s2=noise(B*vec2(1.05,2.0)+vec2(-T*.017,T*.003)+7.).y,s3=noise(B*vec2(2.5,5.2)+vec2(-T*.044,T*.008)+3.).z;
   vec4 k=smoothstep(vec4(.75),vec4(.22),vec4(.8,2.,5.2,7.)*fp);
   float fd=textureLod(uFd,folds(A+w*.35),max(log2(fp*.62*768.),0.)).r-.5;                         // 实拍云面的褶皱当最细的一档起伏
-  float h=(s1-.5)*.40*k.x+(1.-abs(2.*s2-1.)-.5)*.15*k.y+(s3-.5)*.085*k.z+fd*.10*k.w*smoothstep(1.2,3.,z);
+  float h=(s1-.5)*mix(.40,.24,smoothstep(.25,.6,q))*k.x+(1.-abs(2.*s2-1.)-.5)*.15*k.y+(s3-.5)*.085*k.z+fd*.10*k.w*smoothstep(1.2,3.,z);
   h=h*uLv.y+uLv.x;
   for(int i=0;i<${POOLS};i++){vec2 d=vec2(u-uPool[i].x,log(q/uPool[i].y)*.42)/uPool[i].z;h+=uPool[i].w*exp(-dot(d,d));}
   h+=uTp.y*mix(1.,smoothstep(.0,-.20,u),uT.w)*smoothstep(.22,.42,q)*smoothstep(1.6,.8,q/qa());                                          // 近处的云托到字块上沿，山坡不压字
   float gu=(u-uLv.z+(log(q)+1.)*.22-(s2-.5)*.34)/.26;h+=uLv.w*.21*(gu<0.?exp(-gu*gu*1.6):exp(-gu*gu*.7))*(.65+.7*s1)*smoothstep(.9,.25,q);                         // 一阵风推着的一道浪
+  float fl=mix(-1.,.17,uT.w*smoothstep(-.02,-.17,u)*smoothstep(.19,.26,q));h=max(h,fl)+log(1.+exp(-abs(h-fl)*22.))/22.;    // 横屏字块那一片，云再低也盖得住底下的坡脚
   o=vec4(h,mix(.045,.12,s1),fd,1.);
 }`);
   // —— 受光：太阳低低地在右后方。朝太阳那边走几步，有更高的云挡着就在影子里 ——
   var light = G.program(VIEW + `
 out vec4 o;uniform vec2 uMz;uniform sampler2D uTop;
-float hh(vec2 P){vec2 b=back(P),m=vec2((b.x*uQ.z+uQ.x)/uR.x,sqrt(b.y/uQ.w));m.x=(m.x-uXr.x)/(uXr.y-uXr.x);return textureLod(uTop,clamp(m,.002,.998),0.).x;}
+float hh(vec2 P,float lod){vec2 b=back(P),m=vec2((b.x*uQ.z+uQ.x)/uR.x,sqrt(b.y/uQ.w));m.x=(m.x-uXr.x)/(uXr.y-uXr.x);return textureLod(uTop,clamp(m,.002,.998),lod).x;}
 void main(){
   vec2 m=gl_FragCoord.xy/uMz;vec4 t=textureLod(uTop,m,0.);float px=mix(uXr.x,uXr.y,m.x)*uR.x,q=max(m.y*m.y,1e-5)*uQ.w,z=1./q;vec2 P=spot((px-uQ.x)/uQ.z,q);z=max(z,1./qa());
   const vec2 e=vec2(.90,.43);float oc=0.,st=.05*max(1.,z*.35),d=st;
-  for(int i=0;i<7;i++){oc=max(oc,(hh(P+e*d)-t.x-d*.20)*min(1.,d*7.));d*=1.62;}
-  float sl=(t.x-hh(P+e*st*1.2))/(st*1.2),sun=exp(-oc*16.);                                           // 迎光的坡、有没有被挡
+  for(int i=0;i<7;i++){oc=max(oc,(hh(P+e*d,2.2+float(i)*.42)-t.x-d*.20)*min(1.,d*7.));d*=1.62;}                          // 越远的云投下的影子越虚
+  float sl=(t.x-hh(P+e*st*1.2,1.))/(st*1.2),sun=exp(-oc*mix(14.,7.,smoothstep(.25,.6,q)));                                           // 迎光的坡、有没有被挡
   float bk=textureLod(uTop,m,3.).x,up=clamp((t.x-bk)*5.+.5,0.,1.);                                     // 高出周围的顶上亮，凹处暗
-  float l=(.30+.70*clamp(.5+sl*1.5,0.,1.))*mix(.45,1.,sun)*mix(.72,1.14,up);
+  float nr=smoothstep(.22,.55,q),a=sl*mix(1.5,.75,nr),l=(.30+.70*(.5+a/sqrt(1.+4.*a*a)))*mix(mix(.45,.72,nr),1.,sun)*mix(.72,1.14,up);
   o=vec4(t.x,l*mix(.55,1.12,beam(P)),t.y,t.z);
 }`);
   // —— 走一遍云：每座山前面还剩多少光透过来（uA），云有多亮（uB）；第三张是远山和天边 ——
