@@ -1,6 +1,6 @@
 # 首页场景：结构与写法
 
-给继续做其余场景的人看：一个场景要放哪些文件、写哪些函数、哪些能直接复用。成品例子是 `scenes/sea/`（全用着色器画）、`scenes/pink-peak/`（照片分层加着色器，有静水倒影）、`scenes/rain-hills/`（一张带前后关系的照片，雾在山与山之间流）、`scenes/snow-creek/`（照片贴片加着色器，镜头能往前走）、`scenes/moon-grass/`（一株株自己弯的草）、`scenes/milky-way/`（星空、萤火、水里的倒影）、`scenes/maple-fuji/`（成片垂下的枝叶、落叶和涟漪）和 `scenes/sakura/`（图层加画布粒子）、`scenes/terraces/`（一张照片里几十块水田，倒影全由着色器重算）。
+给继续做其余场景的人看：一个场景要放哪些文件、写哪些函数、哪些能直接复用。成品例子是 `scenes/sea/`（全用着色器画）、`scenes/pink-peak/`（照片分层加着色器，有静水倒影）、`scenes/rain-hills/`（一张带前后关系的照片，雾在山与山之间流）、`scenes/snow-creek/`（照片贴片加着色器，镜头能往前走）、`scenes/moon-grass/`（一株株自己弯的草）、`scenes/milky-way/`（星空、萤火、水里的倒影）、`scenes/maple-fuji/`（成片垂下的枝叶、落叶和涟漪）、`scenes/terraces/`（一张照片里几十块水田，倒影全由着色器重算）和 `scenes/sakura/`（图层加画布粒子）。
 
 ## 分工
 
