@@ -59,7 +59,7 @@ homeScenes.sakura.mount = function (box) {
   var W, H, DPR, U, lift;
   function resize() {
     W = innerWidth; H = innerHeight;
-    DPR = Math.min(devicePixelRatio || 1, small ? 1.25 : 1.5);
+    DPR = Math.min(devicePixelRatio || 1, small ? 1.25 : 9, Math.sqrt(8294400 / (W * H)));
     [back, front].forEach(function (c) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
     U = Math.min(2, Math.max(.62, Math.sqrt(W * H / 2073600)));  // 相对 1920×1080 的尺度
     // 滚完一屏，各层往上走多远：近的快、远的慢，至少走到整枝出画面
