@@ -261,8 +261,8 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1
 
   // —— 取景 ——
   G.onresize = function () {
-    var W = G.W, H = G.H, k = W < H ? 'p' : 'l', d = sizes[k]; L.k = k; L.d = d;
-    L.s = W * 1.02 / d.w; L.F = d.F * L.s; L.yH = Math.min(d.hz * L.s, H * .363); L.at = 0;   // 天是算的，地平线放哪儿都行：矮的屏往上提，让出字的位置（竖屏每帧按字块再定）
+    var W = G.W, H = G.H, k = W < H || W < 761 ? 'p' : 'l', d = sizes[k]; L.k = k; L.d = d;
+    L.s = W * 1.02 / d.w; L.F = d.F * L.s; L.at = 0;   // 字居中排的（宽不到 761 或竖屏）用竖图
     var fw = k === 'p' ? 540 : 960, fh = Math.round(fw * H / W); fw = Math.min(fw, 960); fh = Math.min(fh, 1100); if (fog) { fog.free(); fog2.free(); } fog = G.target(fw, fh, { n: 3 }); fog2 = G.target(fw, fh, { n: 3 });
     if (set && load(k) !== set) load(k).ready.then(function () { set = load(L.k); });   // 转屏：另一套下好再换
   };
@@ -278,7 +278,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1
     if (!set || !set.ok || set !== sets[L.k]) return;
     var W = G.W, H = G.H, t = G.t + T0, d = L.d, s = L.s, v = G.v, page = v + G.more, it = opt.intro ? (born < 0 ? 0 : G.t - born) : 99, D = ease((it - .2) / 5);
     var tx = G.text(), nt = (tx[1] - tx[3] + scrollY) / H, mk = document.querySelector('.mark').offsetHeight, e = L.at ? 1 - Math.exp(-G.dt / .5) : 1; L.at = L.at ? L.at + (nt - L.at) * e : nt;
-    if (L.k === 'p') L.yH = Math.min(H * (W < 761 ? .245 : .333), Math.max(H * .2, L.at * H - mk - 370 * s));   // 矮的竖屏：地平线往上提，字块上面还看得见右坡的红叶
+    L.yH = L.k === 'l' ? Math.min(d.hz * s, H * .363, Math.max(H * .2, L.at * H - 130 * s)) : Math.min(H * (W < 761 ? .245 : .333), Math.max(H * .2, L.at * H - mk - 370 * s));   // 天是算的，地平线放哪儿都行：矮的屏往上提，让出字的位置，竖屏字块上面还看得见右坡的红叶
     var yH = L.yH - page * H - G.my * 3, cx = W / 2 - G.mx * 4, px = function (x) { return cx + (x - d.cx) * s; }, py = function (y) { return yH + (y - d.hz) * s; }, far = (H - yH) / L.F;
     var wind = 0; gusts = gusts.filter(function (g) { return G.t - g < GUST; }); for (var i = 0; i < 3; i++) { var g = gusts[i] === undefined ? GUST : G.t - gusts[i], a = Math.sin(g / GUST * Math.PI); gs.set([.80 - g * .115, a], i * 2); wind = Math.max(wind, a); } com.uGs = gs;
     pools(t, it);
