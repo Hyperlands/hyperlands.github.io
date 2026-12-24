@@ -7,7 +7,7 @@ homeScenes.wisteria.mount = function (box, opt) {
   if (!G) { box.classList.add('no-gl'); return { ready: Promise.resolve(), start: function () {}, stop: function () {}, destroy: function () {} }; }  // 静态图见 scene.css
   var gl = G.gl, X = SceneGL.glsl;
   // 图集里每一片：左、上、宽、高、挂在哪一点（flowers.avif 的像素，由 flowers.py 打印）
-  var FR = [[12,12,159,882,84.3],[372,12,162,838,74.5],[183,12,177,870,78.0],[1095,12,154,754,96.2],[911,12,172,760,85.5],[1602,12,182,706,68.3],[546,12,164,798,95.9],[1261,12,165,748,101.0],[1438,12,152,712,63.3],[722,12,177,780,78.0],[1796,12,137,389,105.4],[150,906,137,279,60.4],[421,906,109,260,54.7],[12,906,126,336,64.4],[299,906,110,271,61.7]], ATLAS = [2048, 1264];
+  var FR = [[12,12,159,882,84.3],[372,12,162,838,74.5],[183,12,177,870,78.0],[1095,12,154,754,96.2],[911,12,172,760,85.5],[1602,12,182,706,68.3],[546,12,164,798,95.9],[1261,12,165,748,101.0],[1438,12,152,712,63.3],[722,12,177,780,78.0],[342,906,149,424,115.0],[12,906,168,470,72.9],[653,906,150,305,65.8],[947,906,119,284,59.7],[503,906,138,366,70.3],[1796,12,206,477,99.3],[192,906,138,452,59.4],[815,906,120,295,67.3],[1078,906,206,241,90.4],[253,1388,260,220,102.4],[1779,906,199,228,92.5],[12,1388,229,220,125.6],[1296,906,214,239,101.8],[525,1388,222,213,133.8],[1522,906,245,229,117.2],[759,1388,203,201,95.8]], ATLAS = [2048, 1632], FL = 18;   // 前 FL 片是花串，后面是叶枝
   var CH = 0.5563;   // 云的长卷：高是宽的几倍
   var LF = [[837,12,109,104],[128,12,92,126],[462,12,118,109],[709,12,116,106],[592,12,105,108],[232,12,102,118],[12,161,113,104],[346,12,104,112],[12,12,104,137]], LATLAS = [1024, 288];
   // 都按照片像素记（竖 1530×2720，横 2720×1530）。hz 远岸的水边；yw 树下的水面在哪（倒影从这里对折）；lamp 花后面的暖光 [x，y，多大，多强]；land、tree 两张图在照片里的位置
@@ -92,7 +92,7 @@ void main(){
   else{
     float dy=max(p.y-uHz.x,.3),z=uLk.y/dy;vec2 w=vec2((p.x-uLk.x)/uLk.y*z,z+uLk.z),d=vec2(0),wv;float ring=0.;
     for(int i=0;i<${RN};i++){vec4 q=uRp[i];if(q.w<=0.)continue;vec2 e=w-q.xy;float r=length(e),R=q.z*.105,s=.035+q.z*.024,a=exp(-pow((r-R*.80)/s,2.))*q.w*exp(-q.z*.50)*smoothstep(0.,.22,q.z)*smoothstep(R+.03,R,r);if(a<.004)continue;
-      float f=sin((r-R)*(190./(1.+q.z*.35)));d+=e/max(r,.001)*f*a*.050;ring+=f*a;}
+      float f=sin((r-R)*(190./(1.+q.z*.35)));d+=e/max(r,.001)*f*a*.036;ring+=f*a*.7;}
     c=lake(p,d,wv);
     float el=dy/uR.y,x=p.x/uR.x,py=p.y/uR.y+uGd.z,e0=clamp((py*uR.y-uGd.x)/uGd.y,0.,1.6);                                   // e0：在第一屏里离水边多深，跟着页面走
     float k=mix(1.05,.95,smoothstep(0.,.14,e0));k=mix(k,.62,smoothstep(.12,.42,e0));k=mix(k,.44,smoothstep(.40,.70,e0));k=mix(k,.36,smoothstep(.66,1.,e0));k=mix(k,.52,smoothstep(1.,1.5,e0));
@@ -134,26 +134,27 @@ void main(){
   float g=lum(t.rgb),w=field(pp),r=reach(pp),s=k.z,n=noise(pp/(uQ.z*150.)+vec2(uT.x*.05,s*9.)).x;
   // 夜里的本色：紫，近白的瓣边带一点冷光；每串深浅、偏蓝偏粉都差一点
   float rim=smoothstep(.15,.95,r);vec3 cool=mix(t.rgb,vec3(g),.18)*mix(mix(vec3(.50,.43,.80),vec3(.64,.47,.76),s),vec3(.36,.34,.70),rim*.75)*mix(.55,1.,smoothstep(.0,.34,lo.y))*mix(.80,.66,rim)*k.y;cool+=t.rgb*t.rgb*vec3(.13,.12,.18)*k.y*(1.-.4*rim);
-  cool*=mix(.70,1.12,smoothstep(.25,.75,noise(pp/(uQ.z*230.)+7.).y));                                                       // 整棵树一片明一片暗，不是平的一层
+  cool*=mix(.78,1.12,smoothstep(.25,.75,noise(pp/(uQ.z*230.)+7.).y));                                                       // 整棵树一片明一片暗，不是平的一层
   // 暖光从背后透过花瓣：薄的、浅的地方最亮，花心和重叠处暗；越靠里越金，越往外越玫瑰
   float th=smoothstep(.18,.78,g),edge=1.-abs(lo.x*2.-1.);vec3 hot=mix(vec3(.95,.40,.50),vec3(1.18,.74,.46),clamp(w*.90-.15,0.,1.));
   float in_=w*(k.x<.5?1.18:.72)*(.72+.56*n);vec3 warm=(t.rgb*.55+t.rgb*t.rgb*.95)*hot*(.35+.85*th)*in_;
   vec3 c=cool*mix(1.,.62,clamp(w*1.1,0.,1.))*(k.x<.5?.42:1.)*mix(.05,1.,lit(r,.30))+warm;
+  if(k.x>1.5){c=(mix(t.rgb,vec3(g),.55)*mix(vec3(.30,.34,.44),vec3(.25,.28,.46),rim)*k.y*mix(.7,1.15,n)+vec3(.004,.006,.014))*mix(.05,1.,lit(r,.30))+t.rgb*(.4+g)*vec3(1.02,.74,.36)*w*(.42+.4*n);if(uMi>.5)c=lum(c)*vec3(1.0,.74,1.15);}   // 叶子：夜里的墨绿，暖光照透时发金
   c*=mix(1.,uTp.x,smoothstep(uTp.y,uTp.y*.35,pp.y+uTp.z));c=c/(1.+max(lum(c)-.50,0.)*.75);
   o=vec4(c,1.)*a;}`, VIEW + PUT + `
 layout(location=0) in vec4 a;layout(location=1) in vec4 b;   // a：挂点 x y、多长（照片像素），哪一片（负数左右翻）；b：层，明暗，种子，左右宽窄
 uniform vec4 uGu,uF[${NF + 1}];uniform float uAx[${NF}];out vec2 q,pp,lo;out vec4 k,e;   // uGu：两阵风各自的前沿（屏宽）和大小
 float wind(float x,float y,float d){
   float t=uT.x-d,n=noise(vec2(x*1.9-t*.24,y*1.5+t*.04)).x,w=.04+.36*smoothstep(.32,.90,n);
-  for(int i=0;i<2;i++){vec2 s=i==0?uGu.xy:uGu.zw;float u=s.x-d*.50-x-(noise(vec2(y*4.,x*3.)).y-.5)*.14;w+=s.y*1.55*smoothstep(0.,.24,u)*exp(-max(u,0.)*1.5);}return w;}
+  for(int i=0;i<2;i++){vec2 s=i==0?uGu.xy:uGu.zw;float u=s.x-d*.50-x-(noise(vec2(y*4.,x*3.)).y-.5)*.14;w+=s.y*1.9*smoothstep(0.,.24,u)*exp(-max(u,0.)*1.5);}return w;}
 void main(){
   int g=gl_VertexID/6,m=gl_VertexID%6;ivec2 c=ivec2(g%${NX},g/${NX})+ivec2(m==1||m==2||m==4,m==2||m==4||m==5);lo=vec2(c)/vec2(${NX},${NY});
   int id=int(abs(a.w)+.5);vec4 r=uF[id];float f=sign(a.w+.5),L=a.z*uQ.z,K=L/r.w,s=lo.y,sd=b.z;
-  vec2 A=uQ.xy+a.xy*uQ.z;float wx=A.x/uR.x,wy=(a.y+sd*90.)/1500.,om=1.75*sqrt(330./a.z)*(.88+.24*sd),z=.62,lag=s*(.20+.30*a.z/400.),B=0.;
-  for(int i=0;i<14;i++){float d=.15+.30*float(i);B+=wind(wx+sd*.05,wy+sd*.4,d+lag)*sin(om*d)*exp(-z*d);}B*=.30*(z*z+om*om)/om;
-  float amp=.17*(.75+.5*fract(sd*7.3))*mix(.85,1.15,clamp((a.z-200.)/250.,0.,1.)),th=(-(B-.16)*amp*(.45+.75*s))+(fract(sd*3.7)-.5)*.05+.010*s*sin(uT.x*(.9+sd)+sd*40.-s*2.2);
+  vec2 A=uQ.xy+a.xy*uQ.z;float wx=A.x/uR.x,wy=(a.y+sd*90.)/1500.,om=1.75*sqrt(330./a.z)*(.80+.42*fract(sd*11.7)),z=.62,lag=s*(.20+.30*a.z/400.),B=0.;
+  for(int i=0;i<14;i++){float d=.15+.30*float(i);B+=wind(wx+(sd-.5)*.10,wy+fract(sd*5.3)*1.7,d+lag+sd*.35)*sin(om*d)*exp(-z*d);}B*=.30*(z*z+om*om)/om;
+  float amp=.17*(.75+.5*fract(sd*7.3))*mix(.85,1.15,clamp((a.z-200.)/250.,0.,1.)),th=(-(B-.16)*amp*(.45+.75*s))+(fract(sd*3.7)-.5)*.05+(b.x>1.5?b.w:0.)+.014*s*sin(uT.x*(.55+.7*sd)+sd*40.-s*2.2);
   float ta=th+(-(B-.16)*amp*.75*s);vec2 dir=vec2(-sin(th),cos(th)),pr=vec2(cos(ta),sin(ta));
-  float X=(lo.x*r.z-uAx[id])*f*K*b.w*(1.+.05*sin(uT.x*(.35+.3*sd)+sd*50.));pp=A+dir*s*L+pr*X;
+  float X=(lo.x*r.z-uAx[id])*f*K*(b.x>1.5?1.:b.w)*(1.+.05*sin(uT.x*(.35+.3*sd)+sd*50.));pp=A+dir*s*L+pr*X;
   q=(r.xy+lo*r.zw)/uF[${NF}].xy;k=vec4(b.x,b.y,sd,B);e=vec4(b.x<.5?1.1:-.35,a.z,0,0);if(uMi>.5)e.x+=.4;gl_Position=put(pp);
 }`);
 
@@ -187,8 +188,15 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
       var P = [], i, j; for (i = 4; i < r.length; i += 2) P.push([r[i], r[i + 1]]);
       for (i = 0; i < r[1]; i++) {
         var h = hash(++n), h2 = hash(n + .37), h3 = hash(n + .71), x = P[0][0] + (P[P.length - 1][0] - P[0][0]) * (i + .5 + (h - .5) * .75) / r[1]; for (j = 0; j < P.length - 2 && x > P[j + 1][0]; j++); var y = P[j][1] + (P[j + 1][1] - P[j][1]) * (x - P[j][0]) / (P[j + 1][0] - P[j][0]) + (h2 - .5) * 46;
-        var len = r[2] + (r[3] - r[2]) * h3, big = FR.map(function (f, k) { return k; }).filter(function (k) { return k !== last && (len > 270 ? FR[k][3] > 600 : FR[k][3] < 500 || FR[k][3] < 760 && len > 220); }), id = big[Math.floor(h2 * 97 + h * 31) % big.length]; last = id;
+        var len = r[2] + (r[3] - r[2]) * h3, big = FR.slice(0, FL).map(function (f, k) { return [Math.abs(Math.log(len / f[3] / .45)), k]; }).filter(function (k) { return k[1] !== last; }).sort(function (a, b) { return a[0] - b[0]; }), id = big[Math.floor(h2 * 97 + h * 31) % 4][1]; last = id;
         A.push([x, y, len, (h > .5 ? id : -id - (id ? 0 : 0)), r[0], .80 + .40 * hash(n + .13), hash(n + .53), .92 + .20 * h2]);
+      }
+    });
+    d.rows.forEach(function (r) {   // 叶子盖住每条枝顶上的花梗
+      var x0 = r[4], x1 = r[r.length - 2], m = Math.round((x1 - x0) / (r[0] ? 78 : 130)); if (r[0] ? r[1] < 9 : r[2] < 280) return;
+      for (var i = 0; i <= m; i++) {
+        var h = hash(++n), h2 = hash(n + .37), h3 = hash(n + .71), x = x0 + (x1 - x0) * (i + (h - .5) * .9) / m, j = 4; while (j < r.length - 4 && x > r[j + 2]) j += 2; var y = r[j + 1] + (r[j + 3] - r[j + 1]) * (x - r[j]) / (r[j + 2] - r[j]);
+        if (h3 < .18) continue; A.push([x, y - 34 - 40 * h2, 72 + 62 * h3, FL + Math.floor(h * 97) % (FR.length - FL), 2, .75 + .5 * h2, hash(n + .53), (h - .5) * 1.9]);
       }
     });
     return A.sort(function (a, b) { return a[4] - b[4] || a[1] - b[1]; });
@@ -196,7 +204,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   function load(k) {
     if (sets[k]) return sets[k];
     var d = sizes[k], o = sets[k] = { ok: false, land: G.image(k === 'p' ? 'scenes/wisteria/land-p.avif' : 'scenes/wisteria/land-l.avif', { alpha: true, mip: true }), tree: G.image(k === 'p' ? 'scenes/wisteria/tree-p.avif' : 'scenes/wisteria/tree-l.avif', { alpha: true, mip: true }) };
-    var A = hang(d); o.list = A.filter(function (a) { return a[4]; }); o.n = A.length; o.back = A.length - o.list.length; o.ys = new Float32Array(YN); for (var i = 0; i < YN; i++) o.ys[i] = d.ys[Math.min(i, d.ys.length - 1)];
+    var A = hang(d); o.list = A.filter(function (a) { return a[4] === 1; }); o.n = A.length; o.back = A.filter(function (a) { return !a[4]; }).length; o.ys = new Float32Array(YN); for (var i = 0; i < YN; i++) o.ys[i] = d.ys[Math.min(i, d.ys.length - 1)];
     var flat = []; A.forEach(function (a) { flat.push.apply(flat, a); }); o.vao = gl.createVertexArray(); o.vbo = gl.createBuffer(); gl.bindVertexArray(o.vao); gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(flat), gl.STATIC_DRAW);
     [0, 1].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
     o.ready = Promise.all([all, o.land.ready, o.tree.ready]).then(function () { o.ok = true; }); return o;
@@ -208,7 +216,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   var L = {}, set = null;
   G.onresize = function () {
     var W = G.W, H = G.H, k = W < H ? 'p' : 'l', d = sizes[k]; L.key = k; L.d = d;
-    L.yH = k === 'l' ? H * .66 : W < 761 ? H - (H > 700 ? 452 : 360) - 6 : H * Math.min(.588, .588 - (W / H - .5625) * .2);   // 手机：字块高度固定，商标要整个落在水面上
+    L.yH = k === 'l' ? H * .66 : W < 761 ? H - (H > 700 ? 468 : 374) : H * (.588 - Math.max(0, W / H - .5625) * .36);   // 手机：字块高度固定，商标要整个落在水面上
     L.k = k === 'l' ? Math.max(W * 1.02 / d.w, L.yH * 1.012 / d.hz) : W * 1.02 / d.w; L.F = k === 'p' ? W : W * .62; L.ox = k === 'l' ? W * 1.01 - d.w * L.k : W / 2 - d.w * L.k / 2; L.S = Math.max(L.yH, d.hz * L.k * .8); L.u = Math.max(.42, Math.min(1.5, L.k * (k === 'p' ? 1.06 : 1.4)));
     if (set && load(k) !== set) load(k).ready.then(function () { set = load(L.key); });   // 转屏：另一套下好再换
   };
