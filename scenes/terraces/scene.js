@@ -142,7 +142,7 @@ void main(){
       vec3 r=lake(pr,d,wv);
       float py=p.y+uGd.z*uR.y,e0=(py-uGd.x)/(uGd.y-uGd.x);                                                 // 跟着页面走：静水多深
       float k=mix(1.10,.98,arr);k=mix(k,.86,own*smoothstep(-.7,.0,e0));k=mix(k,.50,own*smoothstep(-.10,.42,e0));k=mix(k,.34,own*smoothstep(.35,1.,e0));k=mix(k,.40,own*smoothstep(1.1,1.8,e0));
-      float dk=own*smoothstep(-.35,.55,e0);r=mix(r,lum(r)*mix(vec3(.80,.90,1.42),mix(vec3(1.04,.84,1.32),vec3(.80,.84,1.40),smoothstep(.3,1.1,e0)),smoothstep(-.24,.16,r.r-r.b)),mix(.70,.86,smoothstep(.5,1.2,e0))*dk);r=r*k+vec3(.030,.034,.085)*dk*mix(.5,1.,D);
+      float dk=own*smoothstep(-.35,.55,e0);r=mix(r,lum(r)*mix(vec3(.80,.90,1.42),mix(vec3(.99,.84,1.34),vec3(.80,.84,1.40),smoothstep(.3,1.1,e0)),smoothstep(-.24,.16,r.r-r.b)),mix(.70,.86,smoothstep(.5,1.2,e0))*dk);r=r*k+vec3(.030,.034,.085)*dk*mix(.5,1.,D);
       r*=1.+clamp((wv.y+d.y*.6)*mix(9.,7.,own),-.22,.40);
       // 日出处的光落在水上：正对着的几块田最亮，一阶阶往下传的时候带一层碎金
       float gw=exp(-pow(sx/.30,2.))*(1.-own*.85),sp=smoothstep(.0,.05,wv.y+d.y)*.5+.5;

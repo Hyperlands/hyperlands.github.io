@@ -2,6 +2,8 @@
 .s-terraces { background: linear-gradient(#C4A4CC, #F2BEB4 20%, #7F7C9C 32%, #6A6A62 48%, #7D79B4 62%, #3A3F7A 78%, #232752); }
 .s-terraces.no-gl { background: url(still-l.webp) 50% 60% / cover; }
 @media (max-aspect-ratio: 1/1) { .s-terraces.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
+@media (max-aspect-ratio: 1/1) and (max-width: 999px) { .s-terraces.no-gl { background-position: 50% 88%; } }
+@media (max-aspect-ratio: 1/1) and (max-width: 760px) { .s-terraces.no-gl { background: url(still-m.webp) 50% 100% / cover; } }  /* 手机上田埂离底边是定长，另拍一张，贴着底边放 */
 /* 静态图不会跟着往下沉，第二屏背后垫上静水的深色，白字才读得清 */
 [data-scene="terraces"]:has(.s-terraces.no-gl) .more { border-image: linear-gradient(rgba(24, 26, 62, 0), rgba(24, 26, 62, .92) 15vh) fill 0 / 0 / 0 100vw; }  /* 用 border-image 往两边铺满整幅：它不受 .more 的裁切，也不撑出滚动条 */
 
