@@ -73,7 +73,7 @@ void main(){
   h+=uTp.y*mix(1.,smoothstep(.0,-.20,u),uT.w)*smoothstep(.22,.42,q)*smoothstep(1.6,.8,q/qa());                                          // 近处的云托到字块上沿，山坡不压字
   for(int i=0;i<3;i++){float gu=(u-uGs[i].x+(log(q)+1.)*.22-(s2-.5)*.34)/.28;h+=uGs[i].y*.12*(gu<0.?exp(-gu*gu*1.6):exp(-gu*gu*.7))*(.65+.7*s1)*smoothstep(.9,.25,q);}   // 一阵风推着的浪：前坡陡、后坡缓，前后几道可以叠着走
   // 近处的云有个下限，照开场停下那一刻的云线定：云再低，坡脚也埋在云里，只有团与团之间高高低低
-  float fl=mix(.03+.24*clamp(u,0.,.5)+.24*smoothstep(.05,-.22,u),mix(.27,.02,smoothstep(-.06,.44,u)),uT.w)+rl*.42+(rl+sqrt(rl*rl+.003))*.42*uT.w*smoothstep(.06,-.26,u)*mix(1.,.45,smoothstep(.22,.42,q)),lf=uT.w*smoothstep(-.12,-.34,u),fm=smoothstep(mix(.19,.08,lf),mix(.29,.21,lf),q);h=mix(h,max(h,fl)+log(1.+exp(-abs(h-fl)*24.))/24.,fm);
+  float fl=mix(.03+.24*clamp(u,0.,.5)+.24*smoothstep(.05,-.22,u),mix(.27,.02,smoothstep(-.06,.44,u)),uT.w)+rl*mix(.42,.24,uT.w)+(rl+sqrt(rl*rl+.003))*.42*uT.w*smoothstep(.06,-.26,u)*mix(1.,.45,smoothstep(.22,.42,q)),lf=uT.w*smoothstep(-.12,-.34,u),fm=smoothstep(mix(.19,.08,lf),mix(.29,.21,lf),q);h=mix(h,max(h,fl)+log(1.+exp(-abs(h-fl)*24.))/24.,fm);
   o=vec4(h,mix(.045,.10,s1),b1,1.);
 }`);
   // —— 受光：太阳低低地在右后方。朝太阳那边走几步，有更高的云挡着就在影子里 ——
@@ -157,7 +157,7 @@ void main(){
     float mx=(x-uXr.x)/(uXr.y-uXr.x),q0=s/(1.-uLv.x),lv=max(clamp(log2(2.2/max(s*6.,.2))+1.3,0.,3.2),4.4*smoothstep(.22,.75,s));vec4 b=vec4(0);for(int i=0;i<3;i++){float hs=textureLod(uTop,vec2(mx,sqrt(min(q0/uQ.w,.99))),4.3).x;q0=mix(q0,(s<qa()?s/(1.-hs):s+qa()*(1./(1.-hs)-1.)),.75);}b=textureLod(uTop,vec2(mx,sqrt(min(q0/uQ.w,.99))),lv);
     float r=clamp(b.y/max(fc.w/max(1.-fc.z,.02),.05),.45,1.9);r=mix(1.,r,.85*smoothstep(.01,.06,s)*mix(1.,.55,smoothstep(.7,1.2,f)));fb*=r;fc.yw*=r;
     float ks=smoothstep(.34,.62,f);fb=mix(fb,b.y*(1.-fa),ks);fc.w=mix(fc.w,b.y*(1.-fc.z),ks);}                                                              // 近处整个换成云顶表面的受光，山前面、山外面同一个数，不会有接缝
-  {float k=smoothstep(.62,1.25,f);fc.w=mix(fc.w,clamp(.42+(fc.w-.42)*.95+de*.05,0.,1.),k);}                                      // 第二屏更安静一点
+  {float k=smoothstep(.42,.95,f);fc.w=mix(fc.w,clamp(.42+(fc.w-.42)*mix(.55,.80,smoothstep(1.,1.5,f))+de*.05,0.,1.),k);}                                      // 第二屏更安静一点
   if(s>0.)c=FOG(c,fc.z,fc.w);
   vec2 ur=(p-uRs.xy)/uRs.zw,un=(p-uNr.xy)/uNr.zw;float sink=smoothstep(-.10,.10,p.y/uR.y-uVe.y+de*.10);
   if(ur.y>0.&&ur.y<1.){
@@ -176,7 +176,7 @@ void main(){
       vec2 cv2=vec2(p.x+p.y*.35,p.y)/uQ.z*mix(1.,1.7,uT.w);float cl=(noise(cv2*vec2(9.,5.)+vec2(-T*.030,T*.045)).x-.5)*.058+(noise(cv2*vec2(24.,13.)+vec2(-T*.06,T*.10)).y-.5)*.026+(noise(cv2*vec2(60.,40.)+vec2(-T*.10,T*.2)).z-.5)*.010;
       vec2 fq=fu-vec2(cl*.5*uQ.z/uR.x*mix(1.,.4,uT.w),mix(1.,.42,uT.w)*mix(.45,1.,w*smoothstep(-.16,.0,u))*(cl+(texture(uFd,cv2*vec2(1.7,1.5)+vec2(-T*.006,T*.010)).r-.5)*.085+(texture(uFd,cv2*vec2(5.1,4.3)+vec2(-T*.012,T*.022)).r-.5)*.030)*uQ.z/uR.y);vec4 ga=textureLod(uFa,fq,0.),gb=textureLod(uFb,fq,0.);ga*=smoothstep(.05,.30,ga);
       float ht=clamp((g-lum(textureLod(uNear,un,4.2).rgb))*3.2,-.6,.9);ga.zw=clamp(ga.zw+ht*1.5*ga.zw*(1.-ga.zw),0.,1.);
-      float tr=mix(ga.z,ga.w,w),l=mix(gb.z,gb.w,w),lo=smoothstep(1.,.86,un.y+de*.06);l+=tr*(1.-lo)*.35;tr*=lo;                              // 图的下沿永远埋在云里
+      float tr=mix(ga.z,ga.w,w),l=mix(mix(gb.z,gb.w,w),fc.w/max(1.-fc.z,.05)*(1.-tr),.85),lo=                                                                       smoothstep(1.,.86,un.y+de*.06);l+=tr*(1.-lo)*.35;tr*=lo;                              // 图的下沿永远埋在云里
       if(uRv[2].x>0.&&w<1.){                                                                            // 云从山口漫过来，顺着两座山之间的沟往下淌
         vec2 a0=uRv[0].xy,a1=uRv[0].zw,a2=uRv[1].xy;float k=clamp((a0.x-p.x)/(a0.x-a2.x),-.12,1.1),yc=mix(mix(a0.y,a1.y,clamp(k,0.,1.)),mix(a1.y,a2.y,clamp(k,0.,1.)),clamp(k,0.,1.)),hw=mix(uRv[1].z,uRv[1].w,clamp(k,0.,1.)),e=(p.y-yc)/hw;
         vec2 q=vec2(k*1.15-T*.030,e*.13+k*.2);float n=textureLod(uFd,q,2.5).r*.60+textureLod(uFd,q*2.3+vec2(-T*.022,.4),2.5).r*.40+(noise(vec2(k*3.2-T*.10,e*.9)).x-.5)*.7,
