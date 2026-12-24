@@ -164,33 +164,36 @@ void main(){
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(T)),1.);
 }`);
 
-  // —— 秧苗：第二屏两侧几行刚插下的，一丛七片叶子，全在顶点着色器里弯；倒过来再画一遍是倒影 ——
+  // —— 秧苗：第二屏两侧几行刚插下的，一丛三到七片叶子，全在顶点着色器里弯；倒过来再画一遍是倒影。颜色照天刚亮时的水来：叶身偏蓝灰、比水只亮一点，叶尖沾一点霞光 ——
   var BL = 7, SG = 12, MAXR = 220, rb = new Float32Array(MAXR * 4), rn = 0, rfor = '', rvbo = gl.createBuffer(), rvao = gl.createVertexArray();
   var rice = G.program(X.noise + `
-in vec4 k;in float e;out vec4 o;uniform vec4 uT;uniform float uFl;   // k：离叶片中线几个点，从根到尖 0～1，亮暗，种子；e：半宽几个点
+in vec4 k;in vec2 e;out vec4 o;uniform vec4 uT;uniform float uFl;   // k：离叶片中线几个点，从根到尖 0～1，亮暗，种子；e：半宽几个点，离得多远 0～1
 void main(){
-  float w=max(e,.55),x=k.x/w,a=clamp(w+.5-abs(k.x),0.,1.)*clamp(e/.55,.0,1.);
-  vec3 c=mix(vec3(.10,.20,.12),mix(vec3(.36,.56,.20),vec3(.62,.80,.34),k.z),smoothstep(.0,.65,k.y));x=clamp(x,-1.,1.);c*=1.+.22*x-.18*smoothstep(.28,.0,abs(x))*smoothstep(.8,2.,w);c+=vec3(.20,.13,.10)*smoothstep(.55,1.,k.y)*k.z;
-  c*=mix(.35,1.,uT.w);if(uFl>.5){c=c*vec3(.42,.46,.62);a*=.62*smoothstep(1.1,.15,k.y)*(.75+.5*noise(vec2(gl_FragCoord.y*.05,uT.x*.9+k.w*9.)).x);}else c*=smoothstep(-.12,.10,k.y)*.35+.65;
+  float w=max(e.x,.55),x=k.x/w,a=clamp(w+.5-abs(k.x),0.,1.)*clamp(e.x/.55,.0,1.);
+  vec3 c=mix(vec3(.070,.095,.145),mix(vec3(.175,.255,.290),vec3(.300,.400,.365),k.z),smoothstep(.0,.60,k.y));x=clamp(x,-1.,1.);c*=1.+.20*x-.14*smoothstep(.28,.0,abs(x))*smoothstep(.8,2.,w);
+  c+=vec3(.330,.190,.130)*smoothstep(.50,1.,k.y)*(.35+.65*k.z);c=mix(c,vec3(.200,.210,.350),e.y*.35);
+  c*=mix(.35,1.,uT.w);if(uFl>.5){c=mix(c*.8,vec3(.105,.110,.205),.45);a*=.46*smoothstep(.85,.05,k.y)*smoothstep(.22,.62,noise(vec2(k.w*31.,gl_FragCoord.y*.16+uT.x*.8)).x+.30*(1.-k.y));}   // 倒影被细波切成一截一截的
+  else a*=smoothstep(-.02,.10,k.y)*(1.-.25*e.y);
   if(a<.004)discard;o=vec4(c,1.)*a;}`, X.noise + `
-layout(location=0) in vec4 a;uniform vec3 uR;uniform vec4 uT,uRw;uniform float uFl;out vec4 k;out float e;   // a：根在页面上的 x、y，多高，种子；uRw：页面滚了多少像素，横着偏多少，这阵风的前沿（屏高）和大小
+layout(location=0) in vec4 a;uniform vec3 uR;uniform vec4 uT,uRw;uniform float uFl;out vec4 k;out vec2 e;   // a：根在页面上的 x、y，多高，种子；uRw：页面滚了多少像素，横着偏多少，这阵风的前沿（屏高）和大小
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
 void main(){
   int b=gl_VertexID/${6 * SG},v=gl_VertexID%${6 * SG},g=v/6,m=v%6;float s=(m==1||m==2||m==4)?1.:-1.,t=(float(g)+((m==2||m==4||m==5)?1.:0.))/${SG}.;
-  float q=float(b)+a.w*61.,L=a.z*(.62+.45*h1(q)),an=(float(b)/${BL - 1}.-.5)*1.15+(h1(q+3.)-.5)*.35,bend=an*.75+(h1(q+5.)-.5)*.5;
+  float q=float(b)+a.w*61.,L=a.z*(.50+.58*h1(q))*(b>1&&h1(q+17.)<.34?0.:1.),lean=(h1(a.w*97.+2.)-.5)*.46,an=(float(b)/${BL - 1}.-.5)*mix(.45,.95,h1(a.w*53.+4.))+(h1(q+3.)-.5)*.30+lean,bend=an*.70+(h1(q+5.)-.5)*.75;   // 每丛的片数、散开多少、往哪边歪都不一样
   float f=(a.y-uRw.x)/uR.y,gu=uRw.w*exp(-pow((f-uRw.z)/.35,2.)),w=(noise(vec2(a.x/uR.y*2.-uT.x*.32,a.y/uR.y*2.+uT.x*.1)).x-.5)*.34+sin(uT.x*(1.3+h1(q+7.)*.7)+q)*.030+gu*(.55+.16*sin(uT.x*5.+q));
-  float th=an*.55+(bend+w)*t*t*.9,W2=a.z*.019*(1.-pow(t,2.2))*(.55+.75*smoothstep(0.,.25,t)),hw=(max(W2*uR.z,.55)+1.)/uR.z;vec2 d=vec2(sin(th),-cos(th)),P=vec2(a.x+uRw.y,a.y-uRw.x)+vec2((h1(q+9.)-.5)*a.z*.07,(h1(q+11.)-.5)*a.z*.03)+d*L*t+vec2(-d.y,d.x)*s*hw;
-  if(uFl>.5){float y0=a.y-uRw.x+(h1(q+11.)-.5)*a.z*.03;P.y=2.*y0-P.y-.6/uR.z;P.x+=(noise(vec2(P.y*.045,uT.x*.7+a.w*9.)).x-.5)*a.z*.05*t;}
-  k=vec4(s*hw*uR.z,t,h1(q+13.),a.w);e=W2*uR.z;gl_Position=vec4(P.x/uR.x*2.-1.,1.-P.y/uR.y*2.,0,1);
+  float th=an*.55+(bend+w)*t*t*.9,W2=a.z*.017*(1.-pow(t,2.2))*(.55+.75*smoothstep(0.,.25,t)),hw=(max(W2*uR.z,.55)+1.)/uR.z;vec2 d=vec2(sin(th),-cos(th)),P=vec2(a.x+uRw.y,a.y-uRw.x)+vec2((h1(q+9.)-.5)*a.z*.07,(h1(q+11.)-.5)*a.z*.03)+d*L*t+vec2(-d.y,d.x)*s*hw;
+  if(uFl>.5){float y0=a.y-uRw.x+(h1(q+11.)-.5)*a.z*.03;P.y=2.*y0-P.y-.6/uR.z;P.y=y0+(P.y-y0)*.82;P.x+=(noise(vec2(P.y*.09,uT.x*.7+a.w*9.)).x-.5)*a.z*.16*t;}
+  k=vec4(s*hw*uR.z,t,h1(q+13.),a.w+float(b)*.7);e=vec2(W2*uR.z,clamp(2.-a.y/uR.y,0.,1.));gl_Position=vec4(P.x/uR.x*2.-1.,1.-P.y/uR.y*2.,0,1);
 }`);
   gl.bindVertexArray(rvao); gl.bindBuffer(gl.ARRAY_BUFFER, rvbo); gl.bufferData(gl.ARRAY_BUFFER, rb.byteLength, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.vertexAttribDivisor(0, 1); gl.bindVertexArray(null);
   function plant() {   // 一行行往远处收拢；避开字，行头疏、越往下越齐
     var W = G.W, H = G.H, end = document.documentElement.scrollHeight, box = document.querySelector('.more .all'), half = (box && box.offsetWidth ? Math.min(W, box.offsetWidth) : W * .8) / 2 + 46, key = [W, H, end, half].join(); if (key === rfor) return; rfor = key; rn = 0; if (W < 761) return;   // 手机两边没有地方
-    var F = L.F, step = L.k === 'p' ? .037 : .066, dz = step * .82, i = 0;
+    var F = L.F, P = L.k === 'p', step = P ? .036 : .062, dz = step * 1.10, i = 0;
     for (var z = F / (end + 120 - L.eye); z < F / (H * .98 - L.eye); z += dz) for (var c = -30; c <= 30; c++) {
-      var h = hash(c * 17 + Math.round(z / dz) * 5.3), h2 = hash(c * 7 + Math.round(z / dz) * 11.7), dy = F / (z + (h - .5) * dz * .35), x = (c + .5 + (h2 - .5) * .30) * step * dy, y = L.eye + dy, sz = clamp(step * dy * 1.05, 30, 170) * (.85 + .3 * h);
-      if (Math.abs(x) < half + sz * .42 || Math.abs(x) > W / 2 + sz * .5 || rn >= MAXR || hash(i++ * 3.1) > ease((y - H * 1.0) / (H * .3)) * .86) continue;
-      rb.set([W / 2 + x, y, sz, h], rn++ * 4);
+      var n = Math.round(z / dz), h = hash(c * 17 + n * 5.3), h2 = hash(c * 7 + n * 11.7), dy = F / (z + (h - .5) * dz * .20), x = (c + .5 + (h2 - .5) * .20) * step * dy, y = L.eye + dy, sz = clamp(step * dy * (P ? 1.05 : .86), 26, 100) * (.62 + .66 * hash(c * 3.3 + n * 23.1));
+      var out = clamp((Math.abs(x) - half - sz * .3) / Math.max(1, (W / 2 - half) * .85), -1, 1);   // 离字越近越疏
+      if (out < 0 || Math.abs(x) > W / 2 + sz * .5 || rn >= MAXR || hash(i++ * 3.1) > (P ? .34 + .56 * out : .14 + .70 * out) * ease((y - H * 1.02) / (H * .34))) continue;
+      rb.set([W / 2 + x, y, sz * (.72 + .28 * out), h], rn++ * 4);
     }
     var o = []; for (i = 0; i < rn; i++) o.push(Array.from(rb.subarray(i * 4, i * 4 + 4))); o.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (r, i) { rb.set(r, i * 4); });   // 从远到近画
     gl.bindBuffer(gl.ARRAY_BUFFER, rvbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, rb);
