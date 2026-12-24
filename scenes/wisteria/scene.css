@@ -2,6 +2,9 @@
 .s-wisteria { background: linear-gradient(#12142E, #1B1C42 34%, #2C2648 56%, #14142F 64%, #0B0C20); }
 .s-wisteria.no-gl { background: url(still-l.webp) 100% 66% / cover; }
 @media (max-aspect-ratio: 1/1) { .s-wisteria.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
+@media (max-aspect-ratio: 1/1) and (max-width: 760px) { .s-wisteria.no-gl { background: url(still-m.webp) 50% 100% / cover; } }  /* 手机上水边离底边是定长，另拍一张，贴着底边放 */
+/* 静态图不会跟着往下沉，第二屏背后垫上水的深色，白字才读得清；用 border-image 往两边铺满整幅，不撑出滚动条 */
+[data-scene="wisteria"]:has(.s-wisteria.no-gl) .more { border-image: linear-gradient(rgba(22, 20, 52, 0), rgba(22, 20, 52, .92) 15vh) fill 0 / 0 / 0 100vw; }
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="wisteria"] { --deep: 10, 10, 30; }

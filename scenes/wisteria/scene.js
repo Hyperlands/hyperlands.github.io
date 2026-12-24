@@ -8,7 +8,7 @@ homeScenes.wisteria.mount = function (box, opt) {
   var gl = G.gl, X = SceneGL.glsl;
   // 图集里每一片：左、上、宽、高、挂在哪一点（flowers.avif 的像素，由 flowers.py 打印）
   var FR = [[12,12,159,882,84.3],[372,12,162,838,74.5],[183,12,177,870,78.0],[1095,12,154,754,96.2],[911,12,172,760,85.5],[1602,12,182,706,68.3],[546,12,164,798,95.9],[1261,12,165,748,101.0],[1438,12,152,712,63.3],[722,12,177,780,78.0],[342,906,149,424,115.0],[12,906,168,470,72.9],[653,906,150,305,65.8],[947,906,119,284,59.7],[503,906,138,366,70.3],[1796,12,206,477,99.3],[192,906,138,452,59.4],[815,906,120,295,67.3],[1078,906,206,241,90.4],[253,1388,260,220,102.4],[1779,906,199,228,92.5],[12,1388,229,220,125.6],[1296,906,214,239,101.8],[525,1388,222,213,133.8],[1522,906,245,229,117.2],[759,1388,203,201,95.8]], ATLAS = [2048, 1632], FL = 18;   // 前 FL 片是花串，后面是叶枝
-  var CH = 0.5563;   // 云的长卷：高是宽的几倍
+  var CH = .4844;   // 云的长卷：高是宽的几倍
   var LF = [[837,12,109,104],[128,12,92,126],[462,12,118,109],[709,12,116,106],[592,12,105,108],[232,12,102,118],[12,161,113,104],[346,12,104,112],[12,12,104,137]], LATLAS = [1024, 288];
   // 都按照片像素记（竖 1530×2720，横 2720×1530）。hz 远岸的水边；yw 树下的水面在哪（倒影从这里对折）；lamp 花后面的暖光 [x，y，多大，多强]；land、tree 两张图在照片里的位置
   // ys 每一列石头脚下的水边，一列隔 ds；rows 花串沿着哪条枝挂 [第几层（0 枝后，1 枝前），串数，最短，最长，折线…]
@@ -49,7 +49,7 @@ vec3 night(vec2 p){   // 没有云的夜空：深靛蓝，往地平线泛一点�
 vec3 sky(vec2 p,float lod){
   float h=(uHz.x-p.y)/uHz.y;vec3 c=night(p);if(h<0.)return c;
   vec2 a=vec2(p.x-uHz.w,uHz.x-p.y)/uHz.y,w=(noise(a*3.1+vec2(-uT.x*.020,uT.x*.012)).xy-.5)*.060+(noise(a*8.3+vec2(uT.x*.03,-uT.x*.022)+5.).zw-.5)*.016+(noise(a*24.+vec2(-uT.x*.05,uT.x*.04)).xy-.5)*.0045;
-  vec2 u=vec2((p.x-uHz.w)/uCl.x-uT.z*uR.x/uCl.x+w.x*uHz.y/uCl.x,1.-(uHz.x-p.y-uCl.z)/uCl.y+w.y*uHz.y/uCl.y*.6);float al=0.,s=0.;
+  vec2 u=vec2((p.x-uHz.w)/uCl.x-uT.z*uR.x/uCl.x+w.x*uHz.y/uCl.x,1.-(uHz.x-p.y-uCl.z-(p.x-uHz.w)*.10)/uCl.y+w.y*uHz.y/uCl.y*.6);float al=0.,s=0.;
   if(u.y<.995&&u.y>.005){vec4 t=textureLod(uCd,u,lod);float g=noise(vec2(a.x*1.5-uT.z*2.2,h*3.4+uT.x*.007)+3.).x,th=mix(.80,-.10,smoothstep(.28,.72,g));
     al=t.a*smoothstep(th,th+.42,t.g*.60+t.a*.30+.05+(noise(a*vec2(4.2,13.)+vec2(-uT.x*.02,uT.x*.015)+4.).y-.5)*.20+(noise(a*vec2(14.,34.)+vec2(-uT.x*.05,uT.x*.04)).z-.5)*.10)*smoothstep(.12,.34,h)*smoothstep(.995,.92,u.y)*smoothstep(.005,.08,u.y);
     s=clamp((t.r-.38)/.46+(t.b-.5)*.55,0.,1.);}
@@ -119,7 +119,7 @@ vec4 put(vec2 p){return uMi>.5?vec4((p.x-uMirR.x)/uMirR.y*2.-1.,(uMirR.w-p.y+uHz
 `;
   var wood = G.program(VIEW + `
 in vec2 q,pp;out vec4 o;uniform sampler2D uTree;uniform float uMi;uniform vec4 uTp;
-void main(){vec4 t=texture(uTree,q);float a=t.a*smoothstep(1.,.965,q.y);if(a<.004)discard;float g=lum(t.rgb),w=field(pp);
+void main(){vec4 t=texture(uTree,q);float a=t.a*smoothstep(1.,.965,q.y);if(a<.004)discard;float g=lum(t.rgb),w=field(pp);t.rgb/=1.+max(g-.22,0.)*2.6;g=lum(t.rgb);
   vec3 c=mix(t.rgb,vec3(g)*vec3(.92,.92,1.2),.45)*vec3(.50,.50,.78)*mix(.18,1.,lit(reach(pp),.35))+vec3(.006,.006,.020);c+=t.rgb*vec3(1.10,.68,.44)*w*.62;
   c*=mix(1.,uTp.x,smoothstep(uTp.y,uTp.y*.35,pp.y+uTp.z));o=vec4(c,1.)*a;}`, VIEW + PUT + `
 uniform vec4 uTr;out vec2 q,pp;   // 树图在屏上的 左、上、宽、高
@@ -305,7 +305,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     leaves(t, dt, page, yH, rp);
     d.lamp.forEach(function (l, i) { var s = t - T0 - 7; lamps.set([ox + l[0] * k, oy + l[1] * k, l[2] * k, l[3] * (.90 + .13 * Math.cos(s * .26 + i * .9) + .07 * Math.sin(s * .11 + i * 2.1))], i * 4); });   // 暖光缓缓明暗，几处不同步；入场刚停下时正好最亮
     var mh = Math.max((d.hz + (d.yw - d.hz) * 2 - (P ? 160 : 0)) * k, L.yH), sq = 1 + 1.1 * ease(v) + .5 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.35, L.yH * 1.2) : Math.max(W * 1.04, L.yH * 2.2), dw = (d.yw - d.hz) * k;
-    com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [ox, oy, k, P ? 0 : 1]; com.uHz = [yH, L.S, dw, cx]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uLp = lamps; com.uCl = [cw, cw * CH * (P ? .80 : .56), L.S * .16, 0];
+    com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [ox, oy, k, P ? 0 : 1]; com.uHz = [yH, L.S, dw, cx]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uLp = lamps; com.uCl = [cw, cw * CH * (P ? 1.0 : .62), L.S * (P ? .24 : .30), 0];
     com.uLa = [ox + d.land[0] * k, oy + d.land[1] * k, (d.land[2] - d.land[0]) * k, (d.land[3] - d.land[1]) * k]; com.uTr = [ox + d.tree[0] * k, oy + d.tree[1] * k, (d.tree[2] - d.tree[0]) * k, (d.tree[3] - d.tree[1]) * k];
     com.uCd = cd.tex; com.uLand = set.land.tex; com.uTree = set.tree.tex; com.uNoise = G.noise; com.uTx = bx; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex; com.uTp = [P ? .62 : .42, W < 761 ? 90 : 130, page * H, 0];
     water.step(t);
