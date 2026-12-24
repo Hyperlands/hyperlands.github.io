@@ -1,18 +1,18 @@
-/* 场景「梯田晨光」：排版（竖屏叠放居中，横屏照概念图左右分开，都落在湖面上）、小绿叶花饰、没有 WebGL 时的静态图 */
-.s-hills { background: linear-gradient(#C4A4CC, #F2BEB4 20%, #7F7C9C 32%, #6A6A62 48%, #7D79B4 62%, #3A3F7A 78%, #232752); }
-.s-hills.no-gl { background: url(still-l.webp) 50% 60% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-hills.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
-/* 静态图不会跟着往下沉，第二屏背后垫上湖水的深色，白字才读得清 */
-[data-scene="terraces"]:has(.s-hills.no-gl) .more { border-image: linear-gradient(rgba(24, 26, 62, 0), rgba(24, 26, 62, .92) 15vh) fill 0 / 0 / 0 100vw; }  /* 用 border-image 往两边铺满整幅：它不受 .more 的裁切，也不撑出滚动条 */
+/* 场景「梯田晨光」：排版（竖屏叠放居中，横屏收在左下，都落在脚下的静水上）、秧苗花饰、没有 WebGL 时的静态图 */
+.s-terraces { background: linear-gradient(#C4A4CC, #F2BEB4 20%, #7F7C9C 32%, #6A6A62 48%, #7D79B4 62%, #3A3F7A 78%, #232752); }
+.s-terraces.no-gl { background: url(still-l.webp) 50% 60% / cover; }
+@media (max-aspect-ratio: 1/1) { .s-terraces.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
+/* 静态图不会跟着往下沉，第二屏背后垫上静水的深色，白字才读得清 */
+[data-scene="terraces"]:has(.s-terraces.no-gl) .more { border-image: linear-gradient(rgba(24, 26, 62, 0), rgba(24, 26, 62, .92) 15vh) fill 0 / 0 / 0 100vw; }  /* 用 border-image 往两边铺满整幅：它不受 .more 的裁切，也不撑出滚动条 */
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
-/* 顶栏在亮云上，用深字；所以不写 --deep（见 README），湖面上的投影颜色单独叫 --lake */
+/* 顶栏在亮云上，用深字；所以不写 --deep（见 README），静水上的投影颜色单独叫 --lake */
 [data-scene="terraces"] { --lake: 20, 18, 52; --dusk: 66, 52, 104; }
 [data-scene="terraces"] :is(.brand, .projects, .more) { text-shadow: 0 1px 3px rgba(var(--lake), .6), 0 2px 24px rgba(var(--lake), .55); }
 [data-scene="terraces"] .mark { filter: drop-shadow(0 2px 10px rgba(var(--lake), .55)) drop-shadow(0 8px 26px rgba(var(--lake), .35)); }
-[data-scene="terraces"] :is(.brand, .projects)::before { display: none; }  /* 湖水本来就暗，不用再垫暗晕 */
+[data-scene="terraces"] :is(.brand, .projects)::before { display: none; }  /* 静水本来就暗，不用再垫暗晕 */
 [data-scene="terraces"] .project > span { color: rgba(255, 255, 255, .92); }
-[data-scene="terraces"] .top::before { display: none; }  /* 角上的云在画面里透亮（scene.js 的 uTp），不垫底 */
+[data-scene="terraces"] .top::before { display: none; }  /* 天本来就亮，深字不用垫底 */
 [data-scene="terraces"] .pill { color: #2B1F45; text-shadow: 0 0 2px rgba(255, 246, 250, .85), 0 0 10px rgba(255, 240, 248, .7); }
 [data-scene="terraces"] .pill svg { filter: drop-shadow(0 0 2px rgba(255, 246, 250, .85)) drop-shadow(0 0 6px rgba(255, 240, 248, .6)); }
 [data-scene="terraces"] .pill:focus-visible { outline-color: #2B1F45; }
@@ -29,7 +29,7 @@
   [data-scene="terraces"] .motto { align-self: start; margin-top: .8vh; font-size: clamp(18px, min(1.45vw, 2.6vh), 41px); }
   [data-scene="terraces"] .projects { width: clamp(400px, 31vw, 790px); margin: 2.4vh 0 0; }
 }
-/* 竖屏：叠放居中，落在湖心 */
+/* 竖屏：叠放居中，落在静水中间 */
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   [data-scene="terraces"] .projects { margin-inline: 0; }
   [data-scene="terraces"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
@@ -49,7 +49,7 @@
   [data-scene="terraces"] .top { padding: 26px 30px; }
   [data-scene="terraces"] .pill { font-size: 16px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在湖面上 */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在静水上 */
   .has-more[data-scene="terraces"] .hero { padding-bottom: 52px; }
   [data-scene="terraces"] .mark { width: 72px; }
   [data-scene="terraces"] .motto { margin-top: 2px; }
@@ -57,10 +57,10 @@
   [data-scene="terraces"] .hero .project { padding-block: 8px 9px; }
 }
 
-/* ================= 花饰页码：当前的是一片展开的亮叶，其余是小嫩叶 ================= */
+/* ================= 花饰页码：当前的是一丛散开的秧苗，其余是刚冒头的小苗 ================= */
 .b-terraces { filter: drop-shadow(0 1px 4px rgba(20, 18, 52, .6)); }
 .b-terraces .lf { fill: #A9DB6A; }
-.b-terraces .vn { fill: none; stroke: #3F7A33; stroke-width: 1; stroke-linecap: round; }
+.b-terraces .wt { fill: none; stroke: #F3C9C4; stroke-width: 1.1; stroke-linecap: round; opacity: .8; }  /* 秧苗脚下的一道水光 */
 .b-terraces .shut { display: none; }
 .bud svg.b-terraces { width: 26px; height: 26px; margin: -2px; }
 .bud svg.b-terraces g { transform: none; }
@@ -71,5 +71,5 @@
 .bud[aria-current] svg.b-terraces .shut { opacity: 0; transform: rotate(20deg) scale(1.7); }
 @media (hover: hover) { .bud:not([aria-current]):hover svg.b-terraces .shut { transform: rotate(-8deg) scale(1.25); } }
 
-/* 入场：幕布是雨云的灰，退开时云正好打开 */
+/* 入场：幕布是天亮前的蓝紫，退开时第一道光正好出来 */
 [data-scene="terraces"].is-ready:not(.is-leaving, .from-back) .curtain { animation-duration: 1100ms; }

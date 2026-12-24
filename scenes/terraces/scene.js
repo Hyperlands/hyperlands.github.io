@@ -110,7 +110,6 @@ uniform vec4 uLa;        // 照片在屏上的 左、上、宽、高
 uniform vec4 uPu;        // 一阶阶传下去的光：前沿到哪（0 最远，1 脚下）、多强；一阵风：前沿、多大
 uniform vec4 uGd;        // 静水从哪开始变深（没滚动时的 y）、到哪最深；页面滚过几屏；雾图高是照片高的几分之几
 uniform vec4 uTx[2];     // 字块的位置，见 gl.js 的 G.text()
-uniform vec2 uWd;        // 横屏 1；手机 1
 vec3 cap(vec3 c,float top,float m){float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/top,4.),-.25);return c*mix(1.,sqrt(k/l),m);}   // 亮处柔和封顶，暗处不动
 float band(float a,float f,float w,float tail){float d=f-a;return smoothstep(-w,w*.4,d)*exp(-max(d,0.)/tail);}                                  // 前沿清楚，后面慢慢停
 void main(){
@@ -161,17 +160,17 @@ void main(){
     }
   }
   float py=p.y/uR.y+uGd.z;
-  {float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d/vec2(uR.x*.5,uR.y*.10))));}m*=own*wet;c=cap(c,.150,m*m);c=cap(c,.110,own*wet*smoothstep(.95,1.25,py));}   // 字背后只收亮处；第二屏整幅一起收
+  {float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d/vec2(uR.x*.5,uR.y*(uR.x>uR.y?.20:.10)))));}m*=own*wet;c=cap(c,uR.x>uR.y?.168:.150,m*m);c=cap(c,.110,own*wet*smoothstep(.95,1.25,py));}   // 字背后只收亮处；第二屏整幅一起收
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(T)),1.);
 }`);
 
   // —— 秧苗：第二屏两侧几行刚插下的，一丛七片叶子，全在顶点着色器里弯；倒过来再画一遍是倒影 ——
-  var BL = 7, SG = 6, MAXR = 220, rb = new Float32Array(MAXR * 4), rn = 0, rfor = '', rvbo = gl.createBuffer(), rvao = gl.createVertexArray();
+  var BL = 7, SG = 12, MAXR = 220, rb = new Float32Array(MAXR * 4), rn = 0, rfor = '', rvbo = gl.createBuffer(), rvao = gl.createVertexArray();
   var rice = G.program(X.noise + `
-in vec4 k;in float e;out vec4 o;uniform vec4 uT;uniform float uFl;   // k：叶片横着 -1～1，从根到尖 0～1，亮暗，种子；e：半宽几个点
+in vec4 k;in float e;out vec4 o;uniform vec4 uT;uniform float uFl;   // k：离叶片中线几个点，从根到尖 0～1，亮暗，种子；e：半宽几个点
 void main(){
-  float w=max(e,.6),a=smoothstep(1.,1.-min(1.6/w,1.),abs(k.x))*min(e/.6,1.);
-  vec3 c=mix(vec3(.10,.20,.12),mix(vec3(.36,.56,.20),vec3(.62,.80,.34),k.z),smoothstep(.0,.65,k.y));c*=1.+.22*k.x-.18*smoothstep(.28,.0,abs(k.x));c+=vec3(.20,.13,.10)*smoothstep(.55,1.,k.y)*k.z;
+  float w=max(e,.55),x=k.x/w,a=clamp(w+.5-abs(k.x),0.,1.)*clamp(e/.55,.0,1.);
+  vec3 c=mix(vec3(.10,.20,.12),mix(vec3(.36,.56,.20),vec3(.62,.80,.34),k.z),smoothstep(.0,.65,k.y));x=clamp(x,-1.,1.);c*=1.+.22*x-.18*smoothstep(.28,.0,abs(x))*smoothstep(.8,2.,w);c+=vec3(.20,.13,.10)*smoothstep(.55,1.,k.y)*k.z;
   c*=mix(.35,1.,uT.w);if(uFl>.5){c=c*vec3(.42,.46,.62);a*=.62*smoothstep(1.1,.15,k.y)*(.75+.5*noise(vec2(gl_FragCoord.y*.05,uT.x*.9+k.w*9.)).x);}else c*=smoothstep(-.12,.10,k.y)*.35+.65;
   if(a<.004)discard;o=vec4(c,1.)*a;}`, X.noise + `
 layout(location=0) in vec4 a;uniform vec3 uR;uniform vec4 uT,uRw;uniform float uFl;out vec4 k;out float e;   // a：根在页面上的 x、y，多高，种子；uRw：页面滚了多少像素，横着偏多少，这阵风的前沿（屏高）和大小
@@ -180,9 +179,9 @@ void main(){
   int b=gl_VertexID/${6 * SG},v=gl_VertexID%${6 * SG},g=v/6,m=v%6;float s=(m==1||m==2||m==4)?1.:-1.,t=(float(g)+((m==2||m==4||m==5)?1.:0.))/${SG}.;
   float q=float(b)+a.w*61.,L=a.z*(.62+.45*h1(q)),an=(float(b)/${BL - 1}.-.5)*1.15+(h1(q+3.)-.5)*.35,bend=an*.75+(h1(q+5.)-.5)*.5;
   float f=(a.y-uRw.x)/uR.y,gu=uRw.w*exp(-pow((f-uRw.z)/.35,2.)),w=(noise(vec2(a.x/uR.y*2.-uT.x*.32,a.y/uR.y*2.+uT.x*.1)).x-.5)*.34+sin(uT.x*(1.3+h1(q+7.)*.7)+q)*.030+gu*(.55+.16*sin(uT.x*5.+q));
-  float th=an*.55+(bend+w)*t*t*.9,W2=a.z*.019*(1.-pow(t,2.2))*(.55+.75*smoothstep(0.,.25,t));vec2 d=vec2(sin(th),-cos(th)),P=vec2(a.x+uRw.y,a.y-uRw.x)+vec2((h1(q+9.)-.5)*a.z*.07,(h1(q+11.)-.5)*a.z*.03)+d*L*t+vec2(-d.y,d.x)*s*(W2+.7/uR.z);
-  if(uFl>.5){float y0=a.y-uRw.x;P.y=2.*y0-P.y+a.z*.02;P.x+=(noise(vec2(P.y*.045,uT.x*.7+a.w*9.)).x-.5)*a.z*.05*t;}
-  k=vec4(s*(W2+.7/uR.z)/max(W2,.01),t,h1(q+13.),a.w);k.x=clamp(k.x,-3.,3.);e=W2*uR.z;gl_Position=vec4(P.x/uR.x*2.-1.,1.-P.y/uR.y*2.,0,1);
+  float th=an*.55+(bend+w)*t*t*.9,W2=a.z*.019*(1.-pow(t,2.2))*(.55+.75*smoothstep(0.,.25,t)),hw=(max(W2*uR.z,.55)+1.)/uR.z;vec2 d=vec2(sin(th),-cos(th)),P=vec2(a.x+uRw.y,a.y-uRw.x)+vec2((h1(q+9.)-.5)*a.z*.07,(h1(q+11.)-.5)*a.z*.03)+d*L*t+vec2(-d.y,d.x)*s*hw;
+  if(uFl>.5){float y0=a.y-uRw.x+(h1(q+11.)-.5)*a.z*.03;P.y=2.*y0-P.y-.6/uR.z;P.x+=(noise(vec2(P.y*.045,uT.x*.7+a.w*9.)).x-.5)*a.z*.05*t;}
+  k=vec4(s*hw*uR.z,t,h1(q+13.),a.w);e=W2*uR.z;gl_Position=vec4(P.x/uR.x*2.-1.,1.-P.y/uR.y*2.,0,1);
 }`);
   gl.bindVertexArray(rvao); gl.bindBuffer(gl.ARRAY_BUFFER, rvbo); gl.bufferData(gl.ARRAY_BUFFER, rb.byteLength, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.vertexAttribDivisor(0, 1); gl.bindVertexArray(null);
   function plant() {   // 一行行往远处收拢；避开字，行头疏、越往下越齐
@@ -234,7 +233,7 @@ void main(){
     var n = mists(t, d); fog.bind(); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.bindVertexArray(mvao); gl.bindBuffer(gl.ARRAY_BUFFER, mvbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, mb, 0, n * 12); fogP.use({ uNoise: G.noise, uWisp: wisp.tex, uT: com.uT }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.bindVertexArray(null); gl.disable(gl.BLEND);
     G.screen(); main.use(com);
-    main.use({ uLand: set.land.tex, uMap: set.map.tex, uFog: fog.tex[0], uLa: [left, L.top - off, L.w, L.h], uPu: [fr(q1), fade(q1) * pulse[1], fr(q2), fade(q2) * gust[1]], uGd: [L.bar, H, page, FT / d.h], uTx: G.text(), uWd: [P ? 0 : 1, W < 761 ? 1 : 0],
+    main.use({ uLand: set.land.tex, uMap: set.map.tex, uFog: fog.tex[0], uLa: [left, L.top - off, L.w, L.h], uPu: [fr(q1), fade(q1) * pulse[1], fr(q2), fade(q2) * gust[1]], uGd: [P ? L.bar : H * .555, H, page, FT / d.h], uTx: G.text(),
       uMir: mir.tex[0], uW0: water.tex[0], uLk: [cx, L.F, v * .5 + G.more * .3, .34], uLs: [water.size[0], water.size[1], 0, 0] });
     G.fill();
     if (page > .12) {
@@ -253,5 +252,5 @@ void main(){
   };
 };
 // 花饰页码：刚插下的秧苗。当前那丛散开、嫩绿，其余是刚冒头的小苗
-homeScenes.terraces.bud = '<g class="full"><path class="lf" d="M-.5 9C-1.2 2-3.4-3.4-8.6-6.8-3.6-5.4 .2-.6 .6 5.4 .5-1.4-.6-6.6-.2-11 1.6-6.4 1.9-1 1.4 4.6 2.6-1 5.2-4.8 9.2-6 5.4-2.6 2.8 2.6 1.6 9Z"/><path class="wt" d="M-6.4 9.6C-2.6 8.2 3.4 8.2 7.2 9.6"/></g><g class="shut"><path class="lf" d="M-.6 5C-.8 1.4-1.8-1.6-4.4-3.6-1.8-2.8-.2-.6 .2 1.8 .2-1.6 0-4 .8-6.4 1.6-3.8 1.6-.8 1.2 1.8 1.8-.2 2.8-1.6 4.6-2.2 2.8-.4 1.6 2 1 5Z"/></g>';
+homeScenes.terraces.bud = '<g class="full"><path class="lf" d="M-.5 9C-1.2 2-3.4-3.4-8.6-6.8-3.6-5.4 .2-.6 .6 5.4 .5-1.4-.6-6.6-.2-11 1.6-6.4 1.9-1 1.4 4.6 2.6-1 5.2-4.8 9.2-6 5.4-2.6 2.8 2.6 1.6 9Z"/><path class="wt" d="M-6.4 9.6C-2.6 8.2 3.4 8.2 7.2 9.6"/></g><g class="shut"><path class="lf" d="M-.8 7C-1.1 2-2.6-2.2-6.4-5-2.7-3.9-.3-.8 .2 2.6 .2-2.2 0-5.6 1.1-9 2.2-5.3 2.2-1.1 1.6 2.6 2.5-.3 4-2.3 6.6-3.1 4-.6 2.3 2.8 1.4 7Z"/></g>';
 homeScenes.terraces.fleuron = homeScenes.terraces.bud;
