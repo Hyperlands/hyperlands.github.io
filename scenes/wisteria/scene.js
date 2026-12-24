@@ -79,13 +79,11 @@ void main(){vec2 u=gl_FragCoord.xy/uMz,p=vec2(uMirR.x+u.x*uMirR.y,uMirR.w-u.y*uM
   // —— 整幅：上面是天和远岸，下面是水和近岸的石头 ——
   var RN = 7, YN = 70, main = G.program(WORLD + X.lake.replace('uniform vec4 uMirR;', '').replace('+.0008;', '+.0008+.0075*smoothstep(.22,1.2,dy/uR.y);').replace('amp=uLk.w*(', 'amp=uLk.w*mix(1.,.42,smoothstep(.30,1.15,dy/uR.y))*(').replace(/uSt/g, 'uT') + `
 out vec4 o;
-uniform vec4 uTx[2];         // 字块的位置，见 gl.js 的 G.text()
 uniform vec4 uRp[${RN}];     // 涟漪：水面上的 x、z，过了几秒，多大
 uniform vec4 uGd;            // 没滚动时的水边 y、水边以下多高，页面滚过几屏，手机 1
 uniform float uYs[${YN}];    // 每一列石头脚下的水边（照片像素）
 uniform float uDs;           // 一列隔多少照片像素
-vec3 cap(vec3 c,float top,float m){float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/top,4.),-.25);return c*mix(1.,sqrt(k/l),m);}   // 亮处柔和封顶，暗处不动
-float near(vec2 p,vec2 r){float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d/r)));}return m;}
+vec3 cap(vec3 c,float top,float m){float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/top,4.),-.25);return c*mix(1.,sqrt(k/l),m);}   // 亮处柔和封顶，暗处不动；整幅横着一样，不跟着字块走，所以看不出边
 void main(){
   vec2 p=at(gl_FragCoord),u=(p-uLa.xy)/uLa.zw;vec3 c;
   if(p.y<uHz.x)c=world(p);
@@ -108,7 +106,7 @@ void main(){
   }
   if(p.y>uHz.x-.16*uR.y&&p.y<uHz.x+.08*uR.y)c=fog(c,p);
   float gl=field(p);c+=vec3(.170,.082,.052)*gl*(p.y<uHz.x?1.:exp(-(p.y-uHz.x)/(uR.y*.05)))*.75;                                       // 花后面的空气也被照亮
-  if(p.y>uHz.x){float m=near(p,vec2(uR.x*.5,uR.y*.10));c=cap(c,.135,m*m);c=cap(c,.100,smoothstep(-.10,.16,p.y/uR.y-(1.-uGd.z)));}
+  if(p.y>uHz.x){float e1=((p.y/uR.y+uGd.z)*uR.y-uGd.x)/uGd.y;c=cap(c,.142,smoothstep(.02,.20,e1));c=cap(c,.100,smoothstep(-.10,.16,p.y/uR.y-(1.-uGd.z)));}
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(uT.x)),1.);
 }`);
 
@@ -307,7 +305,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     var mh = Math.max((d.hz + (d.yw - d.hz) * 2 - (P ? 160 : 0)) * k, L.yH), sq = 1 + 1.1 * ease(v) + .5 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.35, L.yH * 1.2) : Math.max(W * 1.04, L.yH * 2.2), dw = (d.yw - d.hz) * k;
     com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [ox, oy, k, P ? 0 : 1]; com.uHz = [yH, L.S, dw, cx]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uLp = lamps; com.uCl = [cw, cw * CH * (P ? 1.0 : .62), L.S * (P ? .24 : .30), 0];
     com.uLa = [ox + d.land[0] * k, oy + d.land[1] * k, (d.land[2] - d.land[0]) * k, (d.land[3] - d.land[1]) * k]; com.uTr = [ox + d.tree[0] * k, oy + d.tree[1] * k, (d.tree[2] - d.tree[0]) * k, (d.tree[3] - d.tree[1]) * k];
-    com.uCd = cd.tex; com.uLand = set.land.tex; com.uTree = set.tree.tex; com.uNoise = G.noise; com.uTx = bx; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex; com.uTp = [P ? .62 : .42, W < 761 ? 90 : 130, page * H, 0];
+    com.uCd = cd.tex; com.uLand = set.land.tex; com.uTree = set.tree.tex; com.uNoise = G.noise; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex; com.uTp = [P ? .62 : .42, W < 761 ? 90 : 130, page * H, 0];
     water.step(t);
     function tree(mi) {   // 枝后的花、树干、枝前的花
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bloom.use(com); bloom.use({ uMi: mi }); part(0, set.back);
