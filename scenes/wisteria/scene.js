@@ -14,11 +14,11 @@ homeScenes.wisteria.mount = function (box, opt) {
   // ys 每一列石头脚下的水边，一列隔 ds；rows 花串沿着哪条枝挂 [第几层（0 枝后，1 枝前），串数，最短，最长，折线…]
   var sizes = {
     p: { w: 1530, h: 2720, hz: 1565, yw: 1672, lamp: [[1120, 1230, 330, 1], [1140, 930, 330, .78], [650, 1130, 300, .30], [1480, 1090, 260, .62]], land: [0, 760, 1530, 1999.6], foot: [686.9, 1571.8, 1530, 2165.1], tree: [0, 200, 1530, 1690], ds: 22,
-      ys: [1570,1570,1570,1570,1570,1569,1569,1569,1569,1568,1567,1567,1567,1567,1566,1567,1567,1566,1567,1568,1568,1568,1568,1568,1569,1569,1569,1569,1574,1582,1587,1590,1610,1616,1709,1714,1719,1724,1727,1730,1743,1745,1745,1754,1757,1845,1864,1868,1869,1869,1868,1867,1867,1865,1864,1808,1913,1914,1917,1922,1925,1925,1924,1923,1921,1916,1911,1899,1897,1897],
+      ys: [1569,1569,1570,1570,1570,1568,1567,1569,1569,1568,1566,1567,1567,1566,1566,1566,1566,1566,1567,1568,1567,1568,1568,1566,1566,1569,1569,1569,1573,1582,1587,1590,1610,1616,1709,1714,1719,1724,1727,1730,1743,1745,1745,1754,1757,1845,1864,1868,1869,1869,1868,1867,1867,1865,1864,1808,1913,1914,1917,1922,1925,1925,1924,1923,1921,1916,1911,1899,1897,1897],
       rows: [
         [0, 15, 300, 420, 640, 560, 900, 480, 1160, 400, 1540, 420], [0, 14, 280, 400, 420, 760, 700, 700, 1000, 640, 1300, 700, 1540, 700], [0, 24, 260, 400, 520, 930, 820, 850, 1160, 850, 1540, 860], [0, 22, 200, 320, 600, 1080, 860, 1120, 1160, 1020, 1540, 1010], [0, 15, 170, 270, 860, 1270, 1060, 1270, 1270, 1300],
         [1, 11, 260, 400, 1090, 330, 1230, 285, 1350, 320, 1540, 370], [1, 17, 330, 480, 590, 530, 720, 490, 860, 520, 1000, 500, 1110, 500], [1, 9, 170, 290, 390, 725, 480, 675, 610, 690], [1, 6, 320, 420, 640, 800, 960, 720], [1, 12, 340, 500, 1170, 660, 1290, 630, 1420, 620, 1540, 650], [1, 18, 330, 510, 118, 915, 240, 880, 360, 860, 520, 870, 670, 865], [1, 15, 230, 370, 262, 1265, 400, 1240, 520, 1225, 640, 1200], [1, 10, 190, 300, 645, 1455, 740, 1410, 880, 1390], [1, 5, 160, 240, 900, 1300, 1050, 1290]] },
-    l: { w: 2720, h: 1530, hz: 998, yw: 1120, lamp: [[1900, 740, 330, 1], [1930, 470, 340, .78], [1420, 650, 300, .30], [2280, 600, 280, .62]], land: [0, 0, 2720, 1440], foot: [1361.1, 958.3, 2720, 1548.6], tree: [660, 0, 2720, 1040], ds: 40, ys: [1021,1021,1020,1019,1019,1019,1019,1019,1018,1018,1015,1014,1014,1012,1010,1008,1007,1007,1006,1005,1004,1003,1003,1003,1001,1001,1002,1001,1001,1003,1002,1004,1006,1006,1023,1030,1033,1033,1035,1038,1115,1121,1131,1135,1155,1156,1166,1167,1267,1272,1270,1268,1269,1264,1194,1239,1246,1253,1378,1383,1388,1390,1388,1379,1374,1353,1359,1358,1348], rows: [
+    l: { w: 2720, h: 1530, hz: 998, yw: 1120, lamp: [[1900, 740, 330, 1], [1930, 470, 340, .78], [1420, 650, 300, .30], [2280, 600, 280, .62]], land: [0, 0, 2720, 1440], foot: [1361.1, 958.3, 2720, 1548.6], tree: [660, 0, 2720, 1040], ds: 40, ys: [1015,1017,1019,1019,1019,1018,1016,1019,1012,1015,1010,1014,1013,1011,1007,1008,1004,1005,1003,1005,1004,1001,1001,1002,1001,1000,1002,1000,999,1001,1002,1002,1004,1006,1023,1030,1033,1033,1035,1038,1115,1121,1131,1135,1155,1156,1166,1167,1267,1272,1270,1268,1269,1264,1194,1239,1246,1253,1378,1383,1388,1390,1388,1379,1374,1353,1359,1358,1348], rows: [
         [0, 20, 300, 430, 1120, 60, 1500, -50, 2100, -70, 2750, -40], [0, 20, 280, 420, 1230, 330, 1600, 250, 2000, 230, 2400, 200, 2750, 230], [0, 30, 260, 420, 1280, 440, 1650, 380, 2050, 420, 2750, 430], [0, 26, 200, 330, 1380, 640, 1650, 650, 1950, 560, 2300, 560, 2750, 520], [0, 17, 170, 280, 1610, 800, 1850, 795, 2050, 800],
         [1, 17, 300, 430, 1100, 70, 1350, 0, 1650, -60, 1950, -40], [1, 16, 360, 520, 1930, 50, 2220, 10, 2480, 20, 2750, -30], [1, 20, 340, 520, 800, 295, 960, 262, 1150, 245, 1450, 305], [1, 7, 320, 430, 1340, 250, 1640, 170], [1, 17, 240, 380, 962, 690, 1100, 655, 1250, 640, 1370, 620], [1, 12, 190, 310, 1380, 890, 1500, 845, 1660, 815], [1, 7, 160, 250, 1690, 760, 1870, 725], [1, 8, 240, 360, 2360, 370, 2750, 320]] }
   };
@@ -159,19 +159,22 @@ void main(){
   // —— 落下的花：空中的、浮着的、倒影，同一种小网格，三根轴由 CPU 算好 ——
   var MAX = 120, LS = 6, leafB = new Float32Array(MAX * 16), lvbo = gl.createBuffer(), lvao = gl.createVertexArray(), ln = 0;
   var leaf = G.program(X.noise + `
-in vec2 q,g;in vec4 k,e;out vec4 o;uniform sampler2D uI;uniform vec4 uT;   // k：亮，不透明，虚，倒影 1；e：透光，种子，浮着 1，弧度
+in vec2 q,g;in vec4 k,e;flat in vec4 fr;out vec4 o;uniform sampler2D uI;uniform vec4 uT;   // k：亮，不透明，虚，倒影 1；e：透光，种子，浮着 1，弧度
 void main(){
   vec2 u=q;if(k.w>.5)u.x+=(noise(vec2(gl_FragCoord.y*.07,uT.x*1.3+e.y*9.)).x-.5)*.010;
-  vec4 t=textureLod(uI,u,k.z);float a=t.a*k.y;if(a<.004)discard;float r=dot(g,g),L=dot(t.rgb,vec3(.3,.59,.11));
+  // 花瓣转到侧面，瓣尖不到一个点粗：只取点中心会漏成一串碎点，所以在一个点里取八处平均，细的地方自然淡下去
+  vec4 t=vec4(0);vec2 dx=dFdx(q)*.125,dy=dFdy(q)*.125;for(int i=0;i<8;i++){vec4 s=textureLod(uI,clamp(u+dx*(float(i)-3.5)+dy*(float(i*5%8)-3.5),fr.xy,fr.zw),k.z);t+=vec4(s.rgb*s.a,s.a);}t.rgb/=max(t.a,.001);t.a*=.125;
+  t.a*=mix(1.,smoothstep(0.,.7,t.a),smoothstep(.12,.30,max(length(dx),length(dy))*8./length(fr.zw-fr.xy)));
+  float a=t.a*k.y;if(a<.004)discard;float r=dot(g,g),L=dot(t.rgb,vec3(.3,.59,.11));
   vec3 c=t.rgb*vec3(.56,.47,.84)*k.x*(1.+e.w*(r*2.-.35));c+=(t.rgb*.5+t.rgb*t.rgb*.6)*vec3(1.05,.62,.46)*e.x;
   if(e.z>.5)c+=vec3(.05,.05,.09)*smoothstep(.10,.30,r)*(noise(g*5.+e.y*9.).x)*k.x;                     // 湿的瓣边映一点天光
   if(k.w>.5)c=c*vec3(.42,.38,.58);
   c=mix(L*vec3(.03,.03,.07),c,smoothstep(.12,.85,uT.w));o=vec4(c,1.)*a;}`, `
 layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;layout(location=3) in vec4 d;   // a：中心、横轴；b：竖轴、翘起的轴；c：哪一片，亮，不透明，虚；d：翘多少，倒影，透光，种子（负的是浮着）
-uniform vec3 uR;uniform vec4 uF[${LF.length + 1}];out vec2 q,g;out vec4 k,e;
+uniform vec3 uR;uniform vec4 uTp,uF[${LF.length + 1}];out vec2 q,g;out vec4 k,e;flat out vec4 fr;
 void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+ivec2(m==1||m==2||m==4,m==2||m==4||m==5);vec2 lo=vec2(i)/${LS}.;vec4 r=uF[int(c.x+.5)];
   g=(lo-vec2(.5,.45))*vec2(r.z/r.w,1.);float up=d.x*(dot(g,g)*3.2-.22+g.x*g.y*1.1);vec2 p=a.xy+a.zw*g.x-b.xy*g.y+b.zw*up;
-  q=(r.xy+lo*r.zw)/uF[${LF.length}].xy;k=vec4(c.y,c.z,clamp(log2(r.w/max(length(a.zw)*uR.z,1.))-.3+c.w,0.,5.),d.y);e=vec4(d.z,abs(d.w),step(d.w,0.),d.x);gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0,1);}`);
+  fr=vec4(r.xy,r.xy+r.zw)/uF[${LF.length}].xyxy;q=(r.xy+lo*r.zw)/uF[${LF.length}].xy;float th=abs(a.z*b.y-a.w*b.x)/max(length(a.zw),length(b.xy))*uR.z;k=vec4(c.y,c.z*smoothstep(.4,2.,th),clamp(log2(r.w/max(length(a.zw)*uR.z,1.))-.3+c.w,0.,5.),d.y);e=vec4(d.z,abs(d.w),step(d.w,0.),d.x);float tp=mix(1.,uTp.x,uTp.w*smoothstep(uTp.y,uTp.y*.35,a.y+uTp.z));k.x*=tp;e.x*=tp;gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0,1);}`);
   gl.bindVertexArray(lvao); gl.bindBuffer(gl.ARRAY_BUFFER, lvbo); gl.bufferData(gl.ARRAY_BUFFER, leafB.byteLength, gl.DYNAMIC_DRAW);
   [0, 1, 2, 3].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
 
@@ -214,7 +217,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   var L = {}, set = null;
   G.onresize = function () {
     var W = G.W, H = G.H, k = W < H ? 'p' : 'l', d = sizes[k]; L.key = k; L.d = d;
-    L.yH = k === 'l' ? H * .66 : W < 761 ? H - (H > 700 ? 468 : 374) : H * (.588 - Math.max(0, W / H - .5625) * .36);   // 手机：字块高度固定，商标要整个落在水面上
+    L.yH = k === 'l' ? (W < 761 ? Math.max(H * .30, H - (H > 700 ? 468 : 374)) : H * .66) : W < 761 ? H - (H > 700 ? 468 : 374) : H * (.588 - Math.max(0, W / H - .5625) * .36);   // 手机和窄窗口：字块高度固定，商标要整个落在水面上
     L.k = k === 'l' ? Math.max(W * 1.02 / d.w, L.yH * 1.012 / d.hz) : W * 1.02 / d.w; L.F = k === 'p' ? W : W * .62; L.ox = k === 'l' ? W * 1.01 - d.w * L.k : W / 2 - d.w * L.k / 2; L.S = Math.max(L.yH, d.hz * L.k * .8); L.u = Math.max(.42, Math.min(1.5, L.k * (k === 'p' ? 1.06 : 1.4)));
     if (set && load(k) !== set) load(k).ready.then(function () { set = load(L.key); });   // 转屏：另一套下好再换
   };
@@ -306,7 +309,9 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     var mh = Math.max((d.hz + (d.yw - d.hz) * 2 - (P ? 160 : 0)) * k, L.yH), sq = 1 + 1.1 * ease(v) + .5 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.35, L.yH * 1.2) : Math.max(W * 1.04, L.yH * 2.2), dw = (d.yw - d.hz) * k;
     com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [ox, oy, k, P ? 0 : 1]; com.uHz = [yH, L.S, dw, cx]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uLp = lamps; com.uCl = [cw, cw * CH * (P ? 1.0 : .62), L.S * (P ? .24 : .30), 0];
     com.uLa = [ox + d.land[0] * k, oy + d.land[1] * k, (d.land[2] - d.land[0]) * k, (d.land[3] - d.land[1]) * k]; com.uFo = [ox + d.foot[0] * k, oy + d.foot[1] * k, (d.foot[2] - d.foot[0]) * k, (d.foot[3] - d.foot[1]) * k]; com.uTr = [ox + d.tree[0] * k, oy + d.tree[1] * k, (d.tree[2] - d.tree[0]) * k, (d.tree[3] - d.tree[1]) * k];
-    com.uCd = cd.tex; com.uLand = set.land.tex; com.uFoot = set.foot.tex; com.uHvL = Math.log2(set.land.up); com.uTree = set.tree.tex; com.uNoise = G.noise; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex; com.uTp = [P ? .62 : .42, W < 761 ? 90 : 130, page * H, 0];
+    com.uCd = cd.tex; com.uLand = set.land.tex; com.uFoot = set.foot.tex; com.uHvL = Math.log2(set.land.up); com.uTree = set.tree.tex; com.uNoise = G.noise; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex;
+    var near = P ? Math.max(0, W / H - .76) / .24 : 0;   // 接近方形的窗口：顶栏正压在灯照亮的花上，顶上收得更暗、更高，飘过的花瓣也一起收
+    com.uTp = [P ? Math.max(.20, .62 - .56 * near) : .42, W < 761 ? 90 : 130 + 110 * near, page * H, Math.min(1, near * 3)];
     water.step(t);
     function tree(mi) {   // 枝后的花、树干、枝前的花
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bloom.use(com); bloom.use({ uMi: mi }); part(0, set.back);
