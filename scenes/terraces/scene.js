@@ -59,7 +59,7 @@ vec3 sky(vec2 p,float lod){
   vec4 t=textureLod(uCd,u,lod);float g=noise(vec2(a.x*1.35+h*3.2-uT.z*uR.x/uCl.w*1.3,h*6.5-a.x*.9+uT.x*.007)+3.).x;
   // 透明度从薄边往里收、往外长：g 小的地方云散掉，大的地方完整
   float th=mix(.80,-.20,smoothstep(.20,.66,g)),al=t.a*smoothstep(th,th+.46,t.g*.60+t.a*.30+.05+(noise(a*vec2(4.2,9.)+vec2(-uT.x*.02,uT.x*.015)+4.).y-.5)*.16+(noise(a*vec2(14.,22.)+vec2(-uT.x*.05,uT.x*.04)).z-.5)*.05);
-  al*=smoothstep(.02,.07,h)*smoothstep(.004,.04,y)*smoothstep(.996,.96,y);if(al<.003)return c;
+  al*=smoothstep(.05,.15,t.g)*smoothstep(.02,.07,h)*smoothstep(.004,.04,y)*smoothstep(.996,.96,y);if(al<.003)return c;
   // 云底朝着山后的光：背光的厚处淡紫灰，往亮处玫瑰、杏粉，最亮的底边淡金；离日出处越远越偏粉紫
   float s=clamp((t.r-.36)/.46+(t.b-.5)*.55,0.,1.),near=exp(-sx*sx*3.2),go=clamp(near*.75+.25-h*1.1+(uMood.y-.6)*.7,0.,1.);
   vec3 q=mix(vec3(.560,.495,.690),vec3(.835,.610,.725),smoothstep(0.,.5,s));q=mix(q,mix(vec3(.990,.770,.810),vec3(1.,.860,.760),go),smoothstep(.36,.95,s));
@@ -142,7 +142,7 @@ void main(){
       vec3 r=lake(pr,d,wv);
       float py=p.y+uGd.z*uR.y,e0=(py-uGd.x)/(uGd.y-uGd.x);                                                 // 跟着页面走：静水多深
       float k=mix(1.10,.98,arr);k=mix(k,.86,own*smoothstep(-.7,.0,e0));k=mix(k,.50,own*smoothstep(-.10,.42,e0));k=mix(k,.34,own*smoothstep(.35,1.,e0));k=mix(k,.40,own*smoothstep(1.1,1.8,e0));
-      float dk=own*smoothstep(-.35,.55,e0);r=mix(r,lum(r)*mix(vec3(.80,.90,1.42),mix(vec3(1.04,.84,1.32),vec3(.80,.84,1.40),smoothstep(.3,1.1,e0)),smoothstep(-.10,.06,r.r-r.b)),mix(.70,.86,smoothstep(.5,1.2,e0))*dk);r=r*k+vec3(.030,.034,.085)*dk*mix(.5,1.,D);
+      float dk=own*smoothstep(-.35,.55,e0);r=mix(r,lum(r)*mix(vec3(.80,.90,1.42),mix(vec3(1.04,.84,1.32),vec3(.80,.84,1.40),smoothstep(.3,1.1,e0)),smoothstep(-.24,.16,r.r-r.b)),mix(.70,.86,smoothstep(.5,1.2,e0))*dk);r=r*k+vec3(.030,.034,.085)*dk*mix(.5,1.,D);
       r*=1.+clamp((wv.y+d.y*.6)*mix(9.,7.,own),-.22,.40);
       // 日出处的光落在水上：正对着的几块田最亮，一阶阶往下传的时候带一层碎金
       float gw=exp(-pow(sx/.30,2.))*(1.-own*.85),sp=smoothstep(.0,.05,wv.y+d.y)*.5+.5;
