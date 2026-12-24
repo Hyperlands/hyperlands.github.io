@@ -9,16 +9,16 @@ homeScenes.terraces.mount = function (box, opt) {
   // 都按照片宽度记（照片左上角是 0,0）。h 照片高；eye 视平线；sun 日出的地方 x；bank 主田埂在字块上方那一段最低到哪
   // mist 每一缕雾：[第几层，x，y，宽，浓淡，每秒往右、往上走多少（万分之一），几秒一轮，起点（0～1），贴图]。层：0 远山前，1 蓝山前，2 两边林坡前，3 近林前、梯田后
   var sizes = {
-    p: { h: 1.03399, eye: .070, sun: .62, bank: .800, fly: .30, mist: [
-      [0, .80, .168, .52, .85, 21, 2, 71, .2, 0], [0, .62, .150, .40, .6, 24, 3, 64, .55, 2],
-      [1, .70, .212, .44, 1., 34, 12, 52, .22, 1], [1, .54, .196, .34, .6, 38, 9, 47, .30, 0], [1, .86, .226, .32, .8, 34, 8, 43, .25, 3],
-      [2, .66, .272, .48, 1., 46, 8, 49, .25, 3], [2, .52, .262, .34, .7, 52, 12, 45, .55, 1], [2, .76, .312, .36, .9, 40, 10, 51, .4, 0], [2, .40, .206, .30, .34, 36, 8, 57, .3, 2],
-      [3, .73, .352, .44, .95, 48, 14, 54, .30, 0], [3, .82, .318, .36, .7, 40, 16, 48, .42, 2], [3, .62, .344, .34, .75, 52, 12, 41, .35, 2], [3, .92, .372, .32, .35, 40, 16, 44, .7, 3]] },
-    l: { h: .54076, eye: .136, sun: .725, bank: .392, fly: .06, mist: [
-      [0, .770, .170, .34, .85, 14, 1, 71, .2, 0], [0, .690, .158, .27, .6, 16, 2, 64, .55, 2],
-      [1, .715, .192, .33, 1., 22, 7, 52, .22, 1], [1, .625, .180, .24, .6, 24, 6, 47, .30, 0], [1, .800, .184, .25, .6, 22, 5, 43, .25, 3],
-      [2, .680, .224, .34, 1., 29, 5, 49, .25, 3], [2, .560, .204, .25, .55, 33, 7, 45, .55, 1], [2, .735, .232, .24, .9, 26, 7, 51, .4, 0], [2, .420, .170, .22, .3, 24, 5, 57, .3, 2],
-      [3, .725, .254, .31, .95, 31, 9, 54, .30, 0], [3, .815, .226, .24, .55, 26, 10, 48, .42, 2], [3, .650, .248, .24, .7, 33, 8, 41, .35, 2]] }
+    p: { h: .91797, eye: .250, sun: .535, bank: .845, fly: .30, bed: [.800, .385, .190, .070], mist: [
+      [0, .80, .212, .50, .85, 21, 2, 71, .2, 0], [0, .62, .222, .40, .6, 24, 3, 64, .55, 2],
+      [1, .72, .272, .44, 1., 34, 12, 52, .22, 1], [1, .58, .262, .34, .6, 38, 9, 47, .30, 0], [1, .90, .250, .32, .8, 34, 8, 43, .25, 3],
+      [2, .76, .340, .46, 1., 46, 8, 49, .25, 3], [2, .64, .322, .34, .8, 52, 12, 45, .55, 1], [2, .90, .325, .36, .8, 40, 10, 51, .4, 0], [2, .33, .265, .32, .3, 36, 8, 57, .3, 2],
+      [3, .78, .410, .40, .9, 48, 14, 54, .30, 0], [3, .92, .395, .34, .6, 40, 16, 48, .42, 2], [3, .64, .390, .34, .6, 52, 12, 41, .35, 2], [3, .44, .350, .34, .4, 40, 16, 44, .7, 3]] },
+    l: { h: .46899, eye: .150, sun: .365, bank: .389, fly: .06, bed: [.470, .205, .090, .036], mist: [
+      [0, .470, .150, .30, .85, 14, 1, 71, .2, 0], [0, .580, .128, .26, .6, 16, 2, 64, .55, 2],
+      [1, .500, .165, .30, 1., 22, 7, 52, .22, 1], [1, .430, .172, .20, .6, 24, 6, 47, .30, 0], [1, .620, .140, .24, .6, 22, 5, 43, .25, 3],
+      [2, .460, .200, .28, 1., 29, 5, 49, .25, 3], [2, .520, .190, .24, .8, 33, 7, 45, .55, 1], [2, .600, .168, .22, .6, 26, 7, 51, .4, 0], [2, .250, .135, .24, .3, 24, 5, 57, .3, 2],
+      [3, .470, .222, .26, .9, 31, 9, 54, .30, 0], [3, .560, .205, .24, .5, 26, 10, 48, .42, 2], [3, .330, .178, .22, .45, 33, 8, 41, .35, 2]] }
   };
   // 天色：离视平线多高（第一列，0～1 是倒影够得着的整片天）处的颜色：前三个是离日出处远的地方，后三个是日出正上方
   var SKY = [[0, 232, 176, 178, 255, 214, 172], [.05, 230, 176, 186, 255, 208, 178], [.12, 216, 172, 198, 248, 198, 190], [.20, 196, 164, 206, 230, 184, 202], [.30, 170, 154, 206, 200, 170, 208], [.42, 140, 138, 200, 162, 150, 204], [.56, 112, 122, 188, 124, 130, 192], [.75, 82, 100, 172, 88, 105, 174], [1, 56, 76, 148, 60, 80, 150]];
@@ -41,7 +41,7 @@ uniform vec4 uCl;        // 云图：一张盖多宽、多高（CSS 像素），
 uniform vec3 uMood;      // 慢慢换：偏暖多少、云底霞光多强、日出处的光多强
 uniform sampler2D uSk,uCd;
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
-float wake(float r){return smoothstep(0.,1.,uT.w*2.5-r*1.25-.12);}   // 开场：光从日出处往外漫，r 是离它多远
+float wake(float r){return smoothstep(0.,1.,uT.w*2.9-r*1.25-.12);}   // 开场：光从日出处往外漫，r 是离它多远
 vec3 dome(float h,float x){   // 没有云的天。h：离视平线多高；x：离日出处多远（按天空坐标）
   float s=exp(-x*x*2.6);vec3 c=textureLod(uSk,vec2(mix(.25,.75,s),(clamp(h,0.,1.)*127.+.5)/128.),0.).rgb;
   c*=mix(vec3(.965,.985,1.035),vec3(1.035,.995,.955),uMood.x);
@@ -109,6 +109,8 @@ uniform sampler2D uLand,uMap,uFog;
 uniform vec4 uLa;        // 照片在屏上的 左、上、宽、高
 uniform vec4 uPu;        // 一阶阶传下去的光：前沿到哪（0 最远，1 脚下）、多强；一阵风：前沿、多大
 uniform vec4 uGd;        // 静水从哪开始变深（没滚动时的 y）、到哪最深；页面滚过几屏；雾图高是照片高的几分之几
+uniform vec4 uBed;       // 谷底常在的一层晨雾：中心 x、y，半宽，半高（都按照片宽）
+uniform float uUp;       // 取绿通道很糊的那一级：小图第 5 级，大图顺延
 uniform vec4 uTx[2];     // 字块的位置，见 gl.js 的 G.text()
 vec3 cap(vec3 c,float top,float m){float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/top,4.),-.25);return c*mix(1.,sqrt(k/l),m);}   // 亮处柔和封顶，暗处不动
 float band(float a,float f,float w,float tail){float d=f-a;return smoothstep(-w,w*.4,d)*exp(-max(d,0.)/tail);}                                  // 前沿清楚，后面慢慢停
@@ -119,13 +121,13 @@ void main(){
   float cov=smoothstep(.0,.5,l.a),wet=clamp(l.a*2.008-1.008,0.,1.),dep=mp.r,arr=dn?1.:mp.g,own=mp.b,sx=(p.x-uQ.x)/uQ.z;
   if(cov<1.)c=sky(p,0.);
   if(cov>0.){
-    float on=mix(1.,smoothstep(0.,1.,(D*1.62-.34-arr)/.20),step(D,.999)),flash=D<.999?exp(-pow((D*1.62-.40-arr)/.16,2.))*D:0.;                 // 开场：这一阶亮了没有；刚亮那一下多一点
+    float on=mix(1.,smoothstep(0.,1.,(D*1.80-.34-arr)/.24),step(D,.999)),flash=D<.999?exp(-pow((D*1.80-.42-arr)/.18,2.))*D:0.;                 // 开场：这一阶亮了没有；刚亮那一下多一点
     float pu=band(arr,uPu.x,.05,.13)*uPu.y,gu=band(arr,uPu.z,.05,.22)*uPu.w;
-    float ar=dn?1.:textureLod(uMap,clamp(u,vec2(.001),vec2(.999)),5.).g;                                          // 田埂上的光不分阶，平滑地往下走
+    float ar=dn?1.:textureLod(uMap,clamp(u,vec2(.001),vec2(.999)),uUp).g;                                          // 田埂上的光不分阶，平滑地往下走
     // 山和田埂
     vec3 g=l.rgb;float L=lum(g),gr=clamp((g.g-max(g.r,g.b))*7.,0.,1.),sh=noise(vec2(u.x*2.6-T*.018,u.y*3.4+T*.010)).x,sun=exp(-sx*sx*1.6);
     float lit=smoothstep(.30,.72,sh*.7+sun*.38)*mix(.55,1.,uMood.z);
-    vec3 e=g*mix(vec3(.88,.92,1.06),vec3(1.24,1.10,.92),lit)+gr*vec3(.030,.066,-.004)*(.45+lit);
+    vec3 e=g*mix(vec3(.88,.92,1.06),vec3(1.24,1.10,.92),lit)+gr*vec3(.018,.036,-.002)*(.45+lit);
     float far=smoothstep(.80,.25,dep);vec3 hz=dome(.05,sx);
     e=mix(e,mix(vec3(.500,.500,.700),hz*vec3(.74,.70,.88),.30+.30*sun)*mix(.35,1.,D),far*far*.60);                                                                 // 隔着清晨的空气
     e+=hz*vec3(.14,.07,.04)*sun*far*exp(-pow((uQ.y-p.y)/uLa.z*9.,2.));
@@ -141,20 +143,21 @@ void main(){
         float fl=noise(vec2(p.x/uR.y*5.-T*.22,dy/uR.y*13.-T*.10)).z;d=s*(ru*mix(1.5,.35+1.0*smoothstep(.35,.75,fl),own)+.12*own*smoothstep(.3,1.2,dy/uLk.y));}   // 静水上的风是一片一片的
       vec3 r=lake(pr,d,wv);
       float py=p.y+uGd.z*uR.y,e0=(py-uGd.x)/(uGd.y-uGd.x);                                                 // 跟着页面走：静水多深
-      float k=mix(1.10,.98,arr);k=mix(k,.86,own*smoothstep(-.7,.0,e0));k=mix(k,.50,own*smoothstep(-.10,.42,e0));k=mix(k,.34,own*smoothstep(.35,1.,e0));k=mix(k,.40,own*smoothstep(1.1,1.8,e0));
+      float k=mix(.98,.95,arr);k=mix(k,.86,own*smoothstep(-.7,.0,e0));k=mix(k,.50,own*smoothstep(-.10,.42,e0));k=mix(k,.34,own*smoothstep(.35,1.,e0));k=mix(k,.40,own*smoothstep(1.1,1.8,e0));
       float dk=own*smoothstep(-.35,.55,e0);r=mix(r,lum(r)*mix(vec3(.80,.90,1.42),mix(vec3(.99,.84,1.34),vec3(.80,.84,1.40),smoothstep(.3,1.1,e0)),smoothstep(-.24,.16,r.r-r.b)),mix(.70,.86,smoothstep(.5,1.2,e0))*dk);r=r*k+vec3(.030,.034,.085)*dk*mix(.5,1.,D);
-      r*=1.+clamp((wv.y+d.y*.6)*mix(9.,7.,own),-.22,.40);
+      float fr=smoothstep(.06,.55,dy/uLk.y);r*=1.+clamp(mix((wv.y*fr+d.y*(.2+.4*fr))*9.,(wv.y+d.y*.6)*7.,own),-.22,.40);                                        // 远处的田里细波挤成一道道横线，收掉
       // 日出处的光落在水上：正对着的几块田最亮，一阶阶往下传的时候带一层碎金
       float gw=exp(-pow(sx/.30,2.))*(1.-own*.85),sp=smoothstep(.0,.05,wv.y+d.y)*.5+.5;
-      r+=vec3(.20,.115,.030)*gw*uMood.z*(1.-arr*.6)*on;
+      r+=vec3(.15,.085,.020)*gw*uMood.z*(1.-arr*.6)*on;
       r+=vec3(.34,.21,.09)*pu*sp*(1.-own*.72)+vec3(.12,.085,.065)*gu*sp*(1.-own*.6)+vec3(.42,.26,.14)*flash*(1.-own*.95);
-      if(D<1.){vec3 rn=mix(vec3(.300,.230,.455),vec3(.088,.092,.215),smoothstep(-.2,.95,mix(arr*.55,.45+.55*clamp(e0,0.,1.),own)))*(1.+.35*(noise(vec2(p.x/uR.x*2.2-T*.02,py/uR.y*9.)).x-.5));r=mix(rn,r,on);}   // 还没亮的田映着蓝紫的夜空
+      if(D<1.){vec3 rn=mix(vec3(.285,.235,.420),vec3(.088,.092,.215),smoothstep(-.2,.95,mix(arr*.55,.45+.55*clamp(e0,0.,1.),own)))*(1.+.35*(noise(vec2(p.x/uR.x*2.2-T*.02,py/uR.y*9.)).x-.5));r=mix(rn,r,on);}   // 还没亮的田映着蓝紫的夜空
       vec3 rat=l.rgb/vec3(.76,.68,.70);c=mix(c,rat*r,wet);
     }
     // 雾：四层的浓淡在 uFog 四个通道，每层只露在挡住它的那座山后面
     float fv=u.y/uGd.w;if(fv>0.&&fv<1.&&dep<.97){
       vec4 o4=1.-smoothstep(vec4(.29,.45,.65,.80),vec4(.36,.52,.71,.94),vec4(dep));vec2 f=vec2(u.x,1.-fv);
-      float t=dot(texture(uFog,f),o4),t2=dot(texture(uFog,f+vec2((uQ.x-p.x)/uLa.z*.05,.030)),o4),rel=clamp((t-t2)*1.1,-.4,.8);
+      vec2 bq=(vec2(u.x,u.y*.5/uGd.w)-uBed.xy)/uBed.zw;bq+=(noise(bq*1.3+vec2(-T*.035,T*.02)).xy-.5)*.9;
+      float bed=exp(-dot(bq,bq))*(1.-smoothstep(.66,.78,dep))*1.9,t=dot(texture(uFog,f),o4),t2=dot(texture(uFog,f+vec2((uQ.x-p.x)/uLa.z*.05,.030)),o4),rel=clamp((t-t2)*1.1,-.4,.8)*exp(-bed);t+=bed;
       vec3 mc=mix(vec3(.64,.62,.79),vec3(1.,.86,.80),clamp(.30+rel*.8+.45*sun*uMood.z+.12*lit,0.,1.));mc=mix(vec3(.165,.155,.320),mc,wake(length(vec2(sx*.55,.10+.30*dep))));
       c=mix(c,mc,(1.-exp(-t*1.55))*cov*mix(.45,1.,D));
     }
@@ -203,7 +206,7 @@ void main(){
   var cd = G.image('scenes/terraces/cloud.avif', { alpha: true, mip: true, repeat: true }), sets = {};
   function load(k) {
     if (sets[k]) return sets[k];
-    var o = sets[k] = { ok: false, land: G.image(k === 'p' ? 'scenes/terraces/land-p.avif' : 'scenes/terraces/land-l.avif', { alpha: true, mip: true, aniso: true }), map: G.image(k === 'p' ? 'scenes/terraces/map-p.avif' : 'scenes/terraces/map-l.avif', { mip: true }) };
+    var o = sets[k] = { ok: false, land: G.image(k === 'p' ? 'scenes/terraces/land-p.avif' : 'scenes/terraces/land-l.avif', { alpha: true, mip: true, aniso: true, hd: k === 'p' ? 'scenes/terraces/land-p-4k.avif' : 'scenes/terraces/land-l-4k.avif' }), map: G.image(k === 'p' ? 'scenes/terraces/map-p.avif' : 'scenes/terraces/map-l.avif', { mip: true, hd: k === 'p' ? 'scenes/terraces/map-p-4k.avif' : 'scenes/terraces/map-l-4k.avif' }) };
     o.ready = Promise.all([cd, wisp, o.land, o.map].map(function (x) { return x.ready; })).then(function () { o.ok = true; }); return o;
   }
   var water = SceneGL.water(G, { sizeA: 1.7, sizeB: .36, slopeA: .013, slopeB: .017, g: .10, dir: [.25, -1], waves: 24, seed: 53 });
@@ -213,7 +216,7 @@ void main(){
   var L = {}, set = null, clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); }, ease = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, rnd = function (a, b) { return a + Math.random() * (b - a); };
   G.onresize = function () {
     var W = G.W, H = G.H, k = W < H ? 'p' : 'l', d = sizes[k]; L.k = k; L.d = d; L.w = W * 1.02;
-    var bar = k === 'l' ? .705 * H : W < 761 ? H - (H > 700 ? 452 : 360) : H * (W < 1000 ? .552 : .635);             // 主田埂最低到这儿，下面放字
+    var bar = k === 'l' ? .705 * H : W < 761 ? H - (H > 700 ? 452 : 360) : W < 1000 ? H - 462 : H * .640;             // 主田埂最低到这儿，下面放字
     L.sq = clamp((bar - (k === 'l' ? .045 : W < 761 ? .085 : .15) * H) / (d.bank * L.w), .72, 1); L.h = L.w * d.h * L.sq; L.top = bar - d.bank * L.w * L.sq; L.bar = bar;
     L.eye = L.top + d.eye * L.w * L.sq; L.S = k === 'p' ? Math.max(W * 1.15, H * .62) : H * 1.02; L.F = k === 'p' ? W : W * .62;
     if (set && load(k) !== set) load(k).ready.then(function () { set = load(L.k); });   // 转屏：另一套下好再换
@@ -236,7 +239,7 @@ void main(){
     var n = mists(t, d); fog.bind(); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.bindVertexArray(mvao); gl.bindBuffer(gl.ARRAY_BUFFER, mvbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, mb, 0, n * 12); fogP.use({ uNoise: G.noise, uWisp: wisp.tex, uT: com.uT }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.bindVertexArray(null); gl.disable(gl.BLEND);
     G.screen(); main.use(com);
-    main.use({ uLand: set.land.tex, uMap: set.map.tex, uFog: fog.tex[0], uLa: [left, L.top - off, L.w, L.h], uPu: [fr(q1), fade(q1) * pulse[1], fr(q2), fade(q2) * gust[1]], uGd: [P ? L.bar : H * .555, H, page, FT / d.h], uTx: G.text(),
+    main.use({ uLand: set.land.tex, uMap: set.map.tex, uFog: fog.tex[0], uLa: [left, L.top - off, L.w, L.h], uPu: [fr(q1), fade(q1) * pulse[1], fr(q2), fade(q2) * gust[1]], uGd: [P ? L.bar : H * .555, H, page, FT / d.h], uTx: G.text(), uBed: d.bed, uUp: 5 + Math.log2(set.map.up),
       uMir: mir.tex[0], uW0: water.tex[0], uLk: [cx, L.F, v * .5 + G.more * .3, .34], uLs: [water.size[0], water.size[1], 0, 0] });
     G.fill();
     if (page > .12) {
