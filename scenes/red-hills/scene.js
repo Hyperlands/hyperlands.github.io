@@ -73,7 +73,7 @@ void main(){
   h+=uTp.y*mix(1.,smoothstep(.0,-.20,u),uT.w)*smoothstep(.22,.42,q)*smoothstep(1.6,.8,q/qa());                                          // 近处的云托到字块上沿，山坡不压字
   for(int i=0;i<3;i++){float gu=(u-uGs[i].x+(log(q)+1.)*.22-(s2-.5)*.34)/.28;h+=uGs[i].y*.12*(gu<0.?exp(-gu*gu*1.6):exp(-gu*gu*.7))*(.65+.7*s1)*smoothstep(.9,.25,q);}   // 一阵风推着的浪：前坡陡、后坡缓，前后几道可以叠着走
   // 近处的云有个下限，照开场停下那一刻的云线定：云再低，坡脚也埋在云里，只有团与团之间高高低低
-  float fl=mix(.03+.24*clamp(u,0.,.5),mix(.27,.02,smoothstep(-.06,.44,u)),uT.w)+rl*.42,fm=smoothstep(.20,.27,q);h=mix(h,max(h,fl)+log(1.+exp(-abs(h-fl)*24.))/24.,fm);
+  float fl=mix(.03+.24*clamp(u,0.,.5)+.24*smoothstep(.05,-.22,u),mix(.27,.02,smoothstep(-.06,.44,u)),uT.w)+rl*.42,lf=uT.w*smoothstep(-.10,-.22,u),fm=smoothstep(mix(.20,.12,lf),mix(.27,.165,lf),q);h=mix(h,max(h,fl)+log(1.+exp(-abs(h-fl)*24.))/24.,fm);
   o=vec4(h,mix(.045,.10,s1),b1,1.);
 }`);
   // —— 受光：太阳低低地在右后方。朝太阳那边走几步，有更高的云挡着就在影子里 ——
@@ -148,11 +148,11 @@ void main(){
   vec3 c=sky(p),hz=dome(.03,x);
   // 云的细节：按水平面上的位置取实拍云面的细纹，让低清晰度的云图放大以后边上有丝、面上有褶
   float qz=max(s,.012)/(1.-uLv.x*.8),zz=max(1./qz,1./qa());vec2 P=spot(u,qz),A=wind(P),fl=folds(A+(noise(A*vec2(.50,.8)+vec2(-T*.010,T*.004)).xy-.5)*.4);
-  float fd=(texture(uFd,fl).r-.5)*smoothstep(9.,3.,zz),fe=(texture(uFd,fl*2.7+vec2(-T*.006,.3)).r-.5)*smoothstep(3.6,1.2,zz),de=fd*.50+fe*.26;
-  vec2 fu=vec2((x+.03)/1.06,1.-(p.y/uR.y+.02)/1.04)+vec2(fd,fe)*vec2(.008,.006)/max(zz,.6);
+  float fd=(texture(uFd,fl).r-.5)*smoothstep(14.,4.,zz),fe=(texture(uFd,fl*2.9+vec2(-T*.006,.3)).r-.5)*smoothstep(6.,2.,zz),fg=(texture(uFd,fl*7.7+vec2(-T*.012,.7)).r-.5)*smoothstep(3.6,1.2,zz),de=mix(fd*1.25+fe*.62+fg*.22,(textureLod(uFd,fl*.8,2.6).r-.5)*.8,smoothstep(.60,1.15,f));   // 实拍的云：大团、中团、细丝三档，越远越收
+  vec2 fu=vec2((x+.03)/1.06,1.-(p.y/uR.y+.02)/1.04)+vec2(fd,fe)*vec2(.012,.012)/max(zz,.6);
   vec4 fa=textureLod(uFa,fu,0.),fb=textureLod(uFb,fu,0.),fc=textureLod(uFc,fu,0.);
   #define FOG(col,t,l) fog(col,t,l,f,de)
-  {float k=smoothstep(.62,1.25,f);fc.w=mix(fc.w,clamp(.42+(fc.w-.42)*.95+fd*.10,0.,1.),k);}                                      // 第二屏更安静一点
+  {float k=smoothstep(.62,1.25,f);fc.w=mix(fc.w,clamp(.42+(fc.w-.42)*.95+de*.05,0.,1.),k);}                                      // 第二屏更安静一点
   if(s>0.)c=FOG(c,fc.z,fc.w);
   vec2 ur=(p-uRs.xy)/uRs.zw,un=(p-uNr.xy)/uNr.zw;float sink=smoothstep(-.10,.10,p.y/uR.y-uVe.y+de*.10);
   if(ur.y>0.&&ur.y<1.){
@@ -169,7 +169,7 @@ void main(){
       m=mix(m*vec3(.60,.60,.80),m*vec3(1.62,1.36,1.02)+vec3(.20,.09,.02)*g,L);
       // 云和树的交界：云一缕缕往上爬、往下淌，树冠先露出来，树缝里还留着云
       vec2 cv2=vec2(p.x+p.y*.35,p.y)/uQ.z;float cl=(noise(cv2*vec2(9.,5.)+vec2(-T*.030,T*.045)).x-.5)*.058+(noise(cv2*vec2(24.,13.)+vec2(-T*.06,T*.10)).y-.5)*.026+(noise(cv2*vec2(60.,40.)+vec2(-T*.10,T*.2)).z-.5)*.010;
-      vec2 fq=fu-vec2(cl*.5*uQ.z/uR.x,cl*uQ.z/uR.y);vec4 ga=textureLod(uFa,fq,0.),gb=textureLod(uFb,fq,0.);ga*=smoothstep(.01,.22,ga);
+      vec2 fq=fu-vec2(cl*.5*uQ.z/uR.x,(cl+(texture(uFd,cv2*vec2(1.7,1.5)+vec2(-T*.006,T*.010)).r-.5)*.085+(texture(uFd,cv2*vec2(5.1,4.3)+vec2(-T*.012,T*.022)).r-.5)*.030)*uQ.z/uR.y);vec4 ga=textureLod(uFa,fq,0.),gb=textureLod(uFb,fq,0.);ga*=smoothstep(.05,.30,ga);
       float ht=clamp((g-lum(textureLod(uNear,un,4.2).rgb))*3.2,-.6,.9);ga.zw=clamp(ga.zw+ht*1.5*ga.zw*(1.-ga.zw),0.,1.);
       float tr=mix(ga.z,ga.w,w),l=mix(gb.z,gb.w,w),lo=smoothstep(1.,.86,un.y+de*.06);l+=tr*(1.-lo)*.35;tr*=lo;                              // 图的下沿永远埋在云里
       if(uRv[2].x>0.&&w<1.){                                                                            // 云从山口漫过来，顺着两座山之间的沟往下淌
@@ -182,7 +182,7 @@ void main(){
   // 往下滚：云从下往上涨，把山整个吞没。边缘是翻着的云，不是一条线
   if(uVe.y<1.4){vec2 q=vec2(x*uR.x,p.y+uGd.z*uR.y)/uR.y;float n=texture(uFd,q*vec2(.55,.8)+vec2(-T*.004,T*.006)).g*.5+noise(q*vec2(2.6,3.4)+vec2(-T*.05,T*.06)).x*.5,a=smoothstep(-.16,.16,p.y/uR.y-uVe.y+(n-.5)*.42);
     float ff=clamp(max(f,.30+.5*a),0.,2.2);c=mix(c,seaC(ff,clamp(.10+n*.62+de*.4,0.,1.)),a*smoothstep(.02,.16,uGd.z)*smoothstep(1.5,.75,f));}
-  {float m=smoothstep(uTp.x-.18,uTp.x-mix(.04,-.02,uT.w),py);m=mix(m,m*smoothstep(.62,.36,x),uT.w*(1.-smoothstep(.95,1.2,py)));float l0=lum(c);c=cap(c,mix(.150,.30,smoothstep(1.24,1.04,py)*smoothstep(.86,1.,py)),m);float r=1.-lum(c)/max(l0,.001);c=mix(c,lum(c)*vec3(.86,.93,1.60),clamp(r*1.7,0.,.85));}                      // 字落着的那一段：横着整幅（横屏是左半边）把亮处收住，跟着页面走
+  {float m=smoothstep(uTp.x-.18,uTp.x-mix(.04,-.02,uT.w),py);m=mix(m,m*smoothstep(.62,.36,x),uT.w*(1.-smoothstep(.95,1.2,py)));float l0=lum(c);c*=mix(1.,.80,m*smoothstep(1.3,.9,py));c=cap(c,mix(.160,.30,smoothstep(1.24,1.04,py)*smoothstep(.86,1.,py)),m);float r=1.-lum(c)/max(l0,.001);c=mix(c,lum(c)*vec3(.86,.93,1.60),clamp(r*1.7,0.,.85));}                      // 字落着的那一段：横着整幅（横屏是左半边）把亮处收住，跟着页面走
   // 开场：先是一整片云，从薄处破开、往下沉，山一座座露出来
   if(uVe.x>0.){vec2 q=vec2(x*uR.x/uR.y,p.y/uR.y);float n=noise(q*vec2(1.9,2.6)+vec2(-T*.05,T*.03)).x*.5+noise(q*vec2(4.6,6.8)+vec2(-T*.10,T*.05)+3.).y*.27+texture(uFd,q*vec2(.5,.75)+vec2(-T*.012,T*.008)).r*.23,
       n2=noise(q*vec2(1.9,2.6)+vec2(-T*.05,T*.03)+vec2(.10,.05)).x*.5+noise(q*vec2(4.6,6.8)+vec2(-T*.10,T*.05)+3.+vec2(.24,.13)).y*.27+.115,th=uVe.x*1.70-.60+(q.y-.5)*.50,a=smoothstep(-.20,.24,th+n-.55);
