@@ -30,6 +30,9 @@
   [data-scene="snow-creek"] .top::before { height: clamp(112px, 15svh, 360px); }
   [data-scene="snow-creek"] .mark { width: clamp(92px, min(31vw, 14.5svh), 150px); }
 }
+@media (max-width: 500px) {  /* 手机：英文顶栏长，「场景」图标靠近屏幕中间；暗晕往左铺宽（伸出屏幕左边，看不见边） */
+  [data-scene="snow-creek"] .top::before { width: 145vw; }
+}
 @media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
   [data-scene="snow-creek"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 69svh; }
   [data-scene="snow-creek"] .mark { width: 13.9vw; }
