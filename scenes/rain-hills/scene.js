@@ -73,7 +73,7 @@ vec3 heaven(vec2 p){
   // 顶栏用深字：角上太暗的云抬到够读，本来就亮的云和蓝天不动，云的样子还在
   float m=smoothstep(uTp.x-uR.x*.45,uTp.x,p.x)*smoothstep(uTp.y*4.5,uTp.y*.8,p.y+uTp.w),l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4;return c*mix(1.,sqrt(pow(pow(l,5.)+pow(uTp.z,5.),.2)/l),m);
 }
-float nearK;             // 近树盖住这一点多少
+float nearK,backD;       // 近树盖住这一点多少；树背后那座山的前后
 // 照片一比一上屏：图比屏幕细时照常缩，差不多一样大时用 Catmull-Rom 取样，挪动零点几个像素叶子也不发虚
 vec4 photo(vec2 u){
   if(uHr>.35)return texture(uHill,u,-.5);
@@ -84,17 +84,20 @@ vec4 photo(vec2 u){
 // 一点的山：颜色、前后（0 天～1 近岸树）、照到多少光
 vec3 land(vec2 p,out float dep,out float L){
   float T=uSt.x,D=uSt.z;vec2 u=(p-uHl.xy)/uHl.zw,h=p/uSu.z,d=p-uSu.xy;
-  vec4 a=photo(u);vec3 c=a.rgb;dep=a.a*step(0.,u.y)*step(u.y,1.);nearK=smoothstep(.48,.98,dep);
+  vec4 a=photo(u);vec3 c=a.rgb;dep=a.a*step(0.,u.y)*step(u.y,1.);
+  // 近树的边上，透明通道是「背后的山」和「树」掺出来的：往四角看一眼，把两样分开，雾和空气才能从树梢后面过，不镶黑边
+  vec2 e=1.5*max(1./(uHl.zw*uR.z),1./vec2(textureSize(uHill,0)));vec4 q4=vec4(texture(uHill,u+e).a,texture(uHill,u-e).a,texture(uHill,u+vec2(e.x,-e.y)).a,texture(uHill,u+vec2(-e.x,e.y)).a);
+  float edge=step(.75,max(dep,max(max(q4.x,q4.y),max(q4.z,q4.w))));backD=mix(dep,min(dep,min(min(q4.x,q4.y),min(q4.z,q4.w))),edge);nearK=edge*clamp((dep-backD)/max(1.-backD,.01),0.,1.);if(backD>.75)nearK=1.;
   // 光：云缝漏下来的一片，走过山坡；每座山错开一点，看得出前后
-  float near=clamp(dep,.30,.46)*2.;                                                                                   // 每座山错开一点，边界照抠图走；近树和右坡一起亮一起暗，抠图的边才看不出来
+  float near=mix(clamp(backD,.30,.46),.46,nearK)*2.;                                                                                   // 每座山错开一点，边界照抠图走；近树和右坡一起亮一起暗，抠图的边才看不出来
   vec2 R=beam(d),q=h*vec2(1.7,2.3)+near*vec2(2.4,1.3);
   float n=noise(q+vec2(-T*.040,T*.010)).x*.65+noise(q*2.7+vec2(-T*.065,T*.02)).y*.35,s=0.;for(int i=0;i<3;i++){vec2 e=(p-uLt[i].xy)/uLt[i].zw;s+=exp(-dot(e,e))*(i==2?1.6:1.);}
   L=smoothstep(.40,.84,n*.66+R.y*.34+min(s,1.6)*.27)*(1.-.88*shade(p));
   L*=smoothstep(0.,.45,D*1.7-.45-clamp(1.-u.x,0.,1.)*.45);                                              // 开场：光从右边山头往左扫过来
-  c=mix(c,c*c*(3.-2.*c),.45);float l=dot(c,vec3(.3,.59,.11));                                                    // 照片是阴天，整体加一点反差；叶子自己的明暗不动
+  float fr=smoothstep(.46,.32,max(backD,.28))*(1.-nearK)*smoothstep(.72,.45,min(c.r,min(c.g,c.b)));c=mix(c,c*c*(3.-2.*c),.45+.45*fr)*mix(vec3(1.),vec3(1.03,1.07,.94),fr);float l=dot(c,vec3(.3,.59,.11));                                                    // 照片是阴天，整体加一点反差；远山罩着蓝灰的空气，多加一点、往绿里偏，照片里的薄雾和白石头不偏
   vec3 shade=c*mix(vec3(.30,.37,.42),vec3(.58,.69,.70),D),lit=c*mix(vec3(1.04,1.02,.97),vec3(1.25,1.18,.94),smoothstep(.02,.16,c.g-c.b))+vec3(.15,.13,.05)*l*l;
   c=mix(shade,lit,L);
-  float r=length(d)/uSu.z*uFall,in_=max(dep,textureLod(uHill,u+vec2(0.,9./uHl.w),2.+uHv).a),far=pow(clamp((.47-max(in_,.30))/.17,0.,1.),1.4);   // 挨着天的边按里面那座山算，不然会镶一道亮边
+  float r=length(d)/uSu.z*uFall,in_=dep<.285?textureLod(uHill,u+vec2(0.,9./uHl.w),2.+uHv).a:backD,far=pow(clamp((.47-max(in_,.30))/.17,0.,1.),1.4)*(1.-nearK);   // 挨着天的边按里面那座山算，不然会镶一道亮边
   c=mix(c,mix(vec3(.50,.585,.635),vec3(.97,.91,.79),clamp(exp(-r*1.5)*(.45+.8*R.y)*D*1.5,0.,1.))*mix(.58,1.,D),far*(.17+.30*exp(-r*1.7)*D));   // 远处的空气
   return c;
 }
@@ -106,7 +109,7 @@ vec3 world(vec2 p){
   c+=vec3(1.,.89,.66)*(R.x*exp(-r*1.15)*smoothstep(.10,.42,r)*mix(1.,.10,nearK)*mix(.35,1.,cov)*D*.68)*(1.-c*.62);
   // 雾：四层的浓淡存在 uFog 四个通道，每层只露在挡住它的那座山后面
   vec2 f=vec2(p.x/uR.x,1.-(p.y-uFg.x)/uFg.y);if(f.y>0.&&f.y<1.){
-    vec4 e0=vec4(.32,.405,.405,.50),e1=vec4(.355,.435,.435,.95),o=1.-smoothstep(e0,e1,vec4(dep));
+    vec4 e0=vec4(.32,.405,.405,.50),e1=vec4(.355,.435,.435,.95),o=(1.-smoothstep(e0,e1,vec4(backD)))*(1.-nearK);
     if(f.y<.98){float dp=textureLod(uHill,(p-uHl.xy)/uHl.zw,5.+uHv).a;o=max(o,.42*(1.-smoothstep(e0-.02,e1+.03,vec4(dp)))*(1.-nearK));}   // 雾漫过山脊一点点，不是齐着树梢切断
     float t=dot(texture(uFog,f),o),t2=dot(texture(uFog,f+vec2(.016,.012*uR.x/uFg.y)),o),rel=clamp((t-t2)*1.1,-.45,.9);                       // 朝太阳那边比一下厚薄，迎光的一面亮
     vec3 m=mix(vec3(.49,.565,.61),vec3(1.,.975,.93),clamp(.40+.34*L+rel*.75+.45*exp(-r*2.)*R.y,0.,1.))*mix(.55,1.,D);
@@ -151,9 +154,9 @@ void main(){vec2 u=gl_FragCoord.xy/uMz;o=vec4(world(vec2(uMirR.x+u.x*uMirR.y,uMi
 out vec4 o;
 uniform vec4 uTx[2];     // 字块的位置，见 gl.js 的 G.text()
 uniform vec4 uDp[8];     // 水滴落点：水面上的 x z、过了几秒、多大
-vec3 hush(vec3 c,vec2 p,float hz){                                                  // 兜底：字背后只压超过上限的亮处，本来就暗的水不变
+vec3 hush(vec3 c,vec2 p,float hz){                                                  // 兜底：字背后只压超过上限的亮处，本来就暗的水不变；手机横放时字叠到岸上，岸也压
   float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d/vec2(1.6,1.))/(uR.y*.17)));}
-  m*=smoothstep(hz,hz+uR.y*.05,p.y);float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/.150,4.),-.25);return c*mix(1.,sqrt(k/l),m);
+  if(uR.y>500.)m*=smoothstep(hz,hz+uR.y*.05,p.y);float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/.150,4.),-.25);return c*mix(1.,sqrt(k/l),m);
 }
 void main(){
   vec2 p=vec2(gl_FragCoord.x,-gl_FragCoord.y)/uR.z+vec2(0,uR.y);float hz=uMirR.w,D=uSt.z,T=uSt.x;vec3 c;
