@@ -89,18 +89,20 @@ void main(){
   if(p.y<uHz.x)c=world(p);
   else{
     float dy=max(p.y-uHz.x,.3),z=uLk.y/dy;vec2 w=vec2((p.x-uLk.x)/uLk.y*z,z+uLk.z),d=vec2(0),wv;float ring=0.;
-    for(int i=0;i<${RN};i++){vec4 q=uRp[i];if(q.w<=0.)continue;vec2 e=w-q.xy;float r=length(e),R=q.z*.105,s=.035+q.z*.024,a=exp(-pow((r-R*.80)/s,2.))*q.w*exp(-q.z*.50)*smoothstep(0.,.22,q.z)*smoothstep(R+.03,R,r);if(a<.004)continue;
-      float f=sin((r-R)*(190./(1.+q.z*.35)));d+=e/max(r,.001)*f*a*.036;ring+=f*a*.7;}
+    for(int i=0;i<${RN};i++){vec4 q=uRp[i];if(q.w<=0.)continue;vec2 e=w-q.xy;float r=length(e),R=q.z*.095,s=.045+q.z*.026,a=exp(-pow((r-R*.80)/s,2.))*q.w*exp(-q.z*.50)*smoothstep(0.,.7,q.z)*smoothstep(R+.03,R,r);if(a<.004)continue;
+      a*=smoothstep(.7,2.4,.05*dy*dy/uLk.y*uR.z);float f=sin((r-R)*(125./(1.+q.z*.35)));d+=e/max(r,.001)*f*a*.045;ring+=f*a;}
     c=lake(p,d,wv);
     float el=dy/uR.y,x=p.x/uR.x,py=p.y/uR.y+uGd.z,e0=clamp((py*uR.y-uGd.x)/uGd.y,0.,1.6);                                   // e0：在第一屏里离水边多深，跟着页面走
     float k=mix(1.05,.95,smoothstep(0.,.14,e0));k=mix(k,.62,smoothstep(.12,.42,e0));k=mix(k,.44,smoothstep(.40,.70,e0));k=mix(k,.36,smoothstep(.66,1.,e0));k=mix(k,.52,smoothstep(1.,1.5,e0));
+    k*=mix(1.,1.55,uQ.w*smoothstep(.45,.72,x)*smoothstep(1.5,.9,e0));   // 横屏字在左边，右边的紫金倒影可以亮些
     float g=lum(c);c=mix(c,g*vec3(1.05,.86,1.42),.22*smoothstep(.06,.5,e0));
     c=c*k+vec3(.020,.022,.066)*smoothstep(.0,.5,e0)*mix(.25,1.,uT.w);
-    c*=1.+clamp(wv.y*8.,-.22,.36)*mix(1.,.7,smoothstep(.2,.8,e0));c+=ring*(vec3(.16,.13,.22)+c*.9)*(.35+k);
+    c*=1.+clamp(wv.y*8.,-.22,.36)*mix(1.,.7,smoothstep(.2,.8,e0));ring=max(ring,-.45);c+=ring*(vec3(.17,.14,.24)+c*.8)*(.35+k);
     // 石头和岸的倒影：按每一列自己的水边对折
     float px=(p.x-uQ.x)/uQ.z,i=clamp(px/uDs,0.,${YN - 1}.),ys=mix(uYs[int(i)],uYs[min(int(i)+1,${YN - 1})],fract(i)),y0=(p.y-uQ.y)/uQ.z,m=2.*ys-y0;
     float hp=(uHz.x-uQ.y)/uQ.z;if(y0>ys-60.&&m>hp-60.){vec2 q=(vec2(px+wv.x*260.,m+wv.y*420.)*uQ.z+uQ.xy-uLa.xy)/uLa.zw;vec4 l=bank(q,3.5);float a=l.a*smoothstep(-60.,20.,y0-ys)*smoothstep(4.,80.,ys-hp)*smoothstep(hp-60.,hp+40.,m)*exp(-max(y0-ys,0.)/130.);c=mix(c,earth(l.rgb,p,0.)*vec3(.42,.42,.62),a*.82);}
     
+    float gd=lum(c);c=mix(c,gd*vec3(.92,.86,1.62),smoothstep(.15,.06,gd)*.75);                                                              // 暗水里不留褐色和绿色，都归到靛紫
     float dp=smoothstep(.85,1.4,e0);c=mix(c,vec3(.062,.056,.138)*(.80+.40*noise(vec2(p.x/uR.y*1.6+uT.x*.02,py*2.2)).x)+c*.62,dp*.78);                            // 第二屏：水深下去，倒影只剩隐约几分
     if(u.y<1.){vec4 l=texture(uLand,clamp(u,vec2(.001),vec2(.999)));c=mix(c,earth(l.rgb,p,1.-smoothstep(mix(.22,.34,uQ.w),.52,u.x))*mix(1.,.80,smoothstep(.55,1.,u.y)),l.a);}
   }
@@ -245,7 +247,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     var W = G.W, H = G.H, a = set.list[Math.floor(rnd(0, set.list.length))], x0, y0, x1, y1, i = 0;
     if (o.first) a = set.list.reduce(function (m, b) { return b[1] + b[2] > m[1] + m[2] ? b : m; });   // 开场那朵从垂得最低的一串上落
     x0 = L.ox + a[0] * L.k + rnd(-14, 14) * L.u; y0 = L.yH + (a[1] + a[2] * rnd(.55, .9) - L.d.hz) * L.k;
-    if (o.first) { x1 = x0 - W * (W < 761 ? .16 : .07); y1 = L.yH + (H - L.yH) * (W < 761 ? .09 : L.key === 'p' ? .17 : .30); }
+    if (o.first) { x1 = W * (W < 761 ? .16 : L.key === 'p' ? .17 : .53); y1 = L.yH + (H - L.yH) * (W < 761 ? .20 : L.key === 'p' ? .36 : .56); }
     else do { x1 = Math.max(.03, Math.min(.97, x0 / W + rnd(-.24, .20))) * W; y1 = L.yH + (H - L.yH) * (Math.random() < .3 ? rnd(.07, .20) : rnd(.24, .96)); if (i > 5) x1 = (Math.random() < .5 ? rnd(.02, .20) : rnd(.80, .98)) * W; } while ((!free(x1, y1, 20 * L.u + 14) || shore(x1, y1)) && i++ < 20);
     var f = float(x1, y1, { s: rnd(.8, 1.15) }), near = !o.to && !o.many && Math.random() < .08; if (near) { x0 = (L.key === 'l' || Math.random() < .5 ? rnd(.80, .92) : rnd(.03, .12)) * W; x1 = x0 + rnd(-.03, .06) * W; }   // 贴着镜头的只从两边落，不经过字
     air.push(Object.assign(f, { x0: x0, y0: y0, x1: x1, y1: y1, T: o.T || rnd(7.5, 11) * (o.many ? .62 : 1), t: G.t + (o.wait || 0), w1: rnd(1.5, 2.6) * (Math.random() < .5 ? -1 : 1), w2: rnd(1.3, 2.3), w3: rnd(.8, 1.7), sway: rnd(.5, 1.15), near: near, s0: rnd(.80, 1.15), push: o.many ? rnd(.10, .30) : 0 }));
@@ -281,7 +283,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
       var text = Math.min(W, W > 999 && W < H ? 1040 : W < H ? 860 : 1240), gap = (W - text) / 2 + (W < 761 ? 20 : 44);
       side.forEach(function (s) {
         s.y -= dt * (.008 + .006 * s.w); if (s.y < -.08) s.y += 1.2; s.spin += dt * (s.vs + wv * .5); var size = (30 + 24 * s.w) * Math.max(.62, L.u) * s.z, room = Math.max(8, gap - size * .55 - 10), xx = room < 30 ? size * (.16 * s.w - .06) : 6 + room * (.12 + .78 * s.w), yy = H * s.y + (1 - v) * H * 1.0 - G.more * H * .9 + Math.sin(t * .5 + s.p) * 5;
-        if (yy < -120 || yy > H + 120) return; pose(U, s.spin, Math.acos(.80), Math.sin(t * .9 + s.p) * .07, size); var X0 = W / 2 + s.s * (W / 2 - xx), al = ease((v - .12) / .3) * (W < 761 ? .8 : 1);
+        if (yy < -120 || yy > H + 120) return; pose(U, s.spin, Math.acos(.80), Math.sin(t * .9 + s.p) * .07, size); var X0 = W / 2 + s.s * (W / 2 - xx), al = ease((v - .12) / .3) * (W < 761 ? .8 : 1), hid = free(X0, yy + px, size * .8) ? 1 : 0; s.h = s.h === undefined ? hid : s.h + (hid - s.h) * (1 - Math.exp(-dt / .25)); al *= s.h;   // 滚动途中经过首屏的字就淡掉
         out = { a: U.a, b: U.b, n: [-U.n[0], -U.n[1]] }; push(X0, yy + size * .04, out, s.id, .5, al * .5, 1.1, s.curl * 1.5, 1, 0, s.p); push(X0, yy, U, s.id, .84, al, 0, s.curl, 0, .10, -s.p - .1);
       });
     }
