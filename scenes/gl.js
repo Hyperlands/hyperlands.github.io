@@ -62,13 +62,13 @@ window.SceneGL = (function () {
     G.image = function (url, o) {
       o = o || {}; var T = { tex: gl.createTexture(), w: 1, h: 1, up: 1, ok: false };
       gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); filter({});
-      function pull(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }); }
+      function pull(u, opt) { return fetch(u, opt).then(function (r) { if (!r.ok) throw new Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }); }
       T.ready = pull(url).then(function (im) {
         if (off.signal.aborted) return;
         T.w = im.width; T.h = im.height; gl.bindTexture(gl.TEXTURE_2D, T.tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, o.alpha ? gl.RGBA : gl.RGB, o.alpha ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, im);
         if (o.mip) gl.generateMipmap(gl.TEXTURE_2D); filter(o); im.close(); T.ok = true;
-        if (o.hd && !phone) { sharper.push(function () { pull(o.hd).then(swap).catch(function (e) { console.warn(e); }); }); sharpen(); }
+        if (o.hd && !phone) { sharper.push(function () { pull(o.hd, { signal: off.signal }).then(function (im) { if (off.signal.aborted) return im.close(); swap(im); }).catch(function (e) { if (!off.signal.aborted) console.warn(e); }); }); sharpen(); }
       });
       // 大图：一帧传一条，全到了才换上，不卡也不闪。大图和小图必须是同一幅、同样的比例
       function swap(im) {
