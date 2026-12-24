@@ -132,6 +132,7 @@ vec2 cirrus(float h,float x){
   float T=uT.x,W=uCc.x*uR.x/uGd.x;vec2 a=vec2(x*uR.x/uGd.x,h),w=(noise(a*2.4+vec2(-T*.012,T*.008)).xy-.5)*.046+(noise(a*6.5+vec2(T*.018,-T*.014)+5.).zw-.5)*.022+(noise(a*22.+vec2(-T*.04,T*.03)).xy-.5)*.005;
   vec2 u=vec2(x/uCc.x-uCc.y+w.x/W,1.-(h-uCc.z-(x-.5)*.20)/uCc.w+w.y/uCc.w);if(u.y<.004||u.y>.996)return vec2(0);
   vec4 t=texture(uCi,u);float g=noise(vec2(x*2.1-uCc.y*3.4,h*2.3+T*.006)+3.).x,th=mix(.62,-.18,smoothstep(.22,.62,g));
+  t.a*=smoothstep(.10,.30,textureLod(uCi,u,5.6).a);                                               // 周围没有云的小碎块不要
   return vec2(t.r,t.a*smoothstep(th,th+.34,t.a*.9+(noise(a*vec2(7.,15.)+vec2(-T*.02,0.)).y-.5)*.25)*smoothstep(.02,.16,h));
 }
 vec3 sky(vec2 p){
@@ -153,7 +154,7 @@ void main(){
   vec4 fa=textureLod(uFa,fu,0.),fb=textureLod(uFb,fu,0.),fc=textureLod(uFc,fu,0.);
   #define FOG(col,t,l) fog(col,t,l,f,de)
   if(s>0.){                                                                                          // 走一遍云得到的明暗，竖着会被视线抹匀；这里直接找视线落在云顶的哪一点，取那一点的受光，一团团的亮面暗面才有正确的远近
-    float mx=(x-uXr.x)/(uXr.y-uXr.x),q0=s/(1.-uLv.x),lv=max(clamp(log2(2.2/max(s*6.,.2)),0.,2.),4.4*smoothstep(.22,.75,s));vec4 b=vec4(0);for(int i=0;i<3;i++){float hs=textureLod(uTop,vec2(mx,sqrt(min(q0/uQ.w,.99))),4.3).x;q0=mix(q0,(s<qa()?s/(1.-hs):s+qa()*(1./(1.-hs)-1.)),.75);}b=textureLod(uTop,vec2(mx,sqrt(min(q0/uQ.w,.99))),lv);
+    float mx=(x-uXr.x)/(uXr.y-uXr.x),q0=s/(1.-uLv.x),lv=max(clamp(log2(2.2/max(s*6.,.2))+1.3,0.,3.2),4.4*smoothstep(.22,.75,s));vec4 b=vec4(0);for(int i=0;i<3;i++){float hs=textureLod(uTop,vec2(mx,sqrt(min(q0/uQ.w,.99))),4.3).x;q0=mix(q0,(s<qa()?s/(1.-hs):s+qa()*(1./(1.-hs)-1.)),.75);}b=textureLod(uTop,vec2(mx,sqrt(min(q0/uQ.w,.99))),lv);
     float r=clamp(b.y/max(fc.w/max(1.-fc.z,.02),.05),.45,1.9);r=mix(1.,r,.85*smoothstep(.01,.06,s)*mix(1.,.55,smoothstep(.7,1.2,f)));fb*=r;fc.yw*=r;
     float ks=smoothstep(.34,.62,f);fb=mix(fb,b.y*(1.-fa),ks);fc.w=mix(fc.w,b.y*(1.-fc.z),ks);}                                                              // 近处整个换成云顶表面的受光，山前面、山外面同一个数，不会有接缝
   {float k=smoothstep(.62,1.25,f);fc.w=mix(fc.w,clamp(.42+(fc.w-.42)*.95+de*.05,0.,1.),k);}                                      // 第二屏更安静一点
@@ -173,7 +174,7 @@ void main(){
       m=mix(m*vec3(.60,.60,.80),m*vec3(1.62,1.36,1.02)+vec3(.20,.09,.02)*g,L);
       // 云和树的交界：云一缕缕往上爬、往下淌，树冠先露出来，树缝里还留着云
       vec2 cv2=vec2(p.x+p.y*.35,p.y)/uQ.z*mix(1.,1.7,uT.w);float cl=(noise(cv2*vec2(9.,5.)+vec2(-T*.030,T*.045)).x-.5)*.058+(noise(cv2*vec2(24.,13.)+vec2(-T*.06,T*.10)).y-.5)*.026+(noise(cv2*vec2(60.,40.)+vec2(-T*.10,T*.2)).z-.5)*.010;
-      vec2 fq=fu-vec2(cl*.5*uQ.z/uR.x*mix(1.,.4,uT.w),mix(1.,.42,uT.w)*(cl+(texture(uFd,cv2*vec2(1.7,1.5)+vec2(-T*.006,T*.010)).r-.5)*.085+(texture(uFd,cv2*vec2(5.1,4.3)+vec2(-T*.012,T*.022)).r-.5)*.030)*uQ.z/uR.y);vec4 ga=textureLod(uFa,fq,0.),gb=textureLod(uFb,fq,0.);ga*=smoothstep(.05,.30,ga);
+      vec2 fq=fu-vec2(cl*.5*uQ.z/uR.x*mix(1.,.4,uT.w),mix(1.,.42,uT.w)*mix(.45,1.,w*smoothstep(-.16,.0,u))*(cl+(texture(uFd,cv2*vec2(1.7,1.5)+vec2(-T*.006,T*.010)).r-.5)*.085+(texture(uFd,cv2*vec2(5.1,4.3)+vec2(-T*.012,T*.022)).r-.5)*.030)*uQ.z/uR.y);vec4 ga=textureLod(uFa,fq,0.),gb=textureLod(uFb,fq,0.);ga*=smoothstep(.05,.30,ga);
       float ht=clamp((g-lum(textureLod(uNear,un,4.2).rgb))*3.2,-.6,.9);ga.zw=clamp(ga.zw+ht*1.5*ga.zw*(1.-ga.zw),0.,1.);
       float tr=mix(ga.z,ga.w,w),l=mix(gb.z,gb.w,w),lo=smoothstep(1.,.86,un.y+de*.06);l+=tr*(1.-lo)*.35;tr*=lo;                              // 图的下沿永远埋在云里
       if(uRv[2].x>0.&&w<1.){                                                                            // 云从山口漫过来，顺着两座山之间的沟往下淌
