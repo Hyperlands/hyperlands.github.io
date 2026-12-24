@@ -26,7 +26,7 @@ homeScenes['rain-hills'].mount = function (box, opt) {
   }, sets = {}, wisp = G.image('scenes/rain-hills/mist.webp', { mip: true }), veil = G.image('scenes/rain-hills/veil.webp', { mip: true, repeat: true });
   function load(k) {
     if (sets[k]) return sets[k];
-    var u = url[k], s = sets[k] = { hill: G.image(u[0], { mip: true, alpha: true, aniso: true }), back: G.image(u[1], { alpha: true }), sky: G.image(u[2], { mip: true, repeat: true }) };
+    var u = url[k], s = sets[k] = { hill: G.image(u[0], { mip: true, alpha: true, aniso: true, hd: u[0].replace('.avif', '-4k.avif') }), back: G.image(u[1], { alpha: true, hd: u[1].replace('.webp', '-4k.avif') }), sky: G.image(u[2], { mip: true, repeat: true }) };
     s.ready = Promise.all([s.hill, s.back, s.sky, wisp, veil].map(function (x) { return x.ready; })).then(function () { s.ok = true; });
     return s;
   }
@@ -54,7 +54,7 @@ float rain(vec2 p){
   return smoothstep(th,th+.42,a)*mix(1.,.75,uSt.z);
 }
 `, WORLD = BASE + `
-uniform sampler2D uHill,uBack,uFog,uRay;
+uniform sampler2D uHill,uBack,uFog,uRay;uniform float uHv;   // uHv：换成大图后 mip 要多退几层
 uniform vec4 uHl;        // 山图在屏上的 左、上、宽、高
 uniform vec4 uFg;        // 雾图盖住的 上、高；瀑布中线 x、半宽
 uniform vec4 uWf;        // 瀑布顶 y、底 y；风：平时多大，这一阵多大
@@ -84,7 +84,7 @@ vec3 land(vec2 p,out float dep,out float L){
  
   vec3 c=mix(mix(a.rgb,k.rgb,na),b.rgb,nb);backD=min(a.a,k.a+.02);nearK=nb;dep=mix(backD,1.,nb)*step(0.,u.y)*step(u.y,1.);
   // 光：云缝漏下来的一片，走过山坡；每座山错开一点，看得出前后
-  float near=max(textureLod(uHill,u,3.2).a,textureLod(uHill,u+vec2(0.,10./uHl.w),3.2).a);   // 这一点大约在哪座山上，过渡放软，交界处才不会镶一道亮边
+  float near=max(textureLod(uHill,u,3.2+uHv).a,textureLod(uHill,u+vec2(0.,10./uHl.w),3.2+uHv).a);   // 这一点大约在哪座山上，过渡放软，交界处才不会镶一道亮边
   vec2 R=beam(d),q=h*vec2(1.7,2.3)+near*vec2(2.4,1.3);
   float n=noise(q+vec2(-T*.040,T*.010)).x*.65+noise(q*2.7+vec2(-T*.065,T*.02)).y*.35,s=0.;for(int i=0;i<3;i++){vec2 e=(p-uLt[i].xy)/uLt[i].zw;s+=exp(-dot(e,e))*(i==2?1.6:1.);}
   L=smoothstep(.40,.84,n*.66+R.y*.34+min(s,1.6)*.27)*(1.-.88*shade(p));
@@ -115,7 +115,7 @@ vec3 world(vec2 p){
   // 雾：四层的浓淡存在 uFog 四个通道，每层只露在挡住它的那座山后面
   vec2 f=vec2(p.x/uR.x,1.-(p.y-uFg.x)/uFg.y);if(f.y>0.&&f.y<1.){
     vec4 e0=vec4(.32,.46,.575,.69),e1=vec4(.395,.515,.617,.757),o=(1.-smoothstep(e0,e1,vec4(backD)))*(1.-nearK);
-    if(f.y<.98){float dp=textureLod(uHill,(p-uHl.xy)/uHl.zw,5.).a;o=max(o,.42*(1.-smoothstep(e0-.02,e1+.06,vec4(dp)))*(1.-nearK));}   // 雾漫过山脊一点点，不是齐着树梢切断
+    if(f.y<.98){float dp=textureLod(uHill,(p-uHl.xy)/uHl.zw,5.+uHv).a;o=max(o,.42*(1.-smoothstep(e0-.02,e1+.06,vec4(dp)))*(1.-nearK));}   // 雾漫过山脊一点点，不是齐着树梢切断
     float t=dot(texture(uFog,f),o),t2=dot(texture(uFog,f+vec2(.016,.012*uR.x/uFg.y)),o),rel=clamp((t-t2)*1.1,-.45,.9);                       // 朝太阳那边比一下厚薄，迎光的一面亮
     vec3 m=mix(vec3(.49,.565,.61),vec3(1.,.975,.93),clamp(.40+.34*L+rel*.75+.45*exp(-r*2.)*R.y,0.,1.))*mix(.55,1.,D);
     c=mix(c,m,(1.-exp(-t*1.7))*mix(.6,1.,cov));
@@ -179,7 +179,7 @@ void main(){
     c=mix(vec3(.016,.082,.070)*mix(.5,1.,D),c,mix(.94,.66,smoothstep(.10,.80,el)));
     c*=1.+clamp((wv.y+d.y*1.2)*20.,-.38,.75)*(1.-smoothstep(.3,1.1,el)*.35);
     c+=vec3(.010,.038,.029)*mix(.4,1.,D)*exp(-el*5.)*smoothstep(0.,.05,el);
-    vec2 uh=(p-vec2(0.,uR.y*.010)-uHl.xy)/uHl.zw;c*=1.-.62*max(exp(-dy/(uR.y*.007)),textureLod(uHill,uh,4.6).a*smoothstep(1.02,.94,uh.y));                 // 岸脚下的水最暗，岸和水化在一起
+    vec2 uh=(p-vec2(0.,uR.y*.010)-uHl.xy)/uHl.zw;c*=1.-.62*max(exp(-dy/(uR.y*.007)),textureLod(uHill,uh,4.6+uHv).a*smoothstep(1.02,.94,uh.y));                 // 岸脚下的水最暗，岸和水化在一起
     float bd=exp(-pow((dy-uR.y*.005)/(uR.y*.0022),2.))*.5;c=mix(c,vec3(.10,.17,.155)*mix(.5,1.,D),.55*bd*smoothstep(.5,.85,noise(vec2(p.x/uR.x*5.+T*.03,dy/uR.y*160.)).z));   // 断断续续   // 岸脚一线亮水
     float dep,L;vec3 g=land(p,dep,L);c=mix(c,g*mix(.25,1.,smoothstep(.80,1.,dep)),smoothstep(.5,.9,dep));   // 横图两头的岸伸到水面前面
   }
@@ -269,7 +269,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     var fogTop = Math.max(0, py(d.hill[1])), fogH = y0 - fogTop;
     for (i = 0; i < 3; i++) lt.set([px(d.lit[i][0]), py(d.lit[i][1]) - off, d.lit[i][2] * s, d.lit[i][3] * sy], i * 4);
     var com = { uR: [W, H, G.K], uSt: [t, v, D, page], uNoise: G.noise, uSky: set.sky.tex, uVeil: veil.tex, uSk: [px(0) + t * .00125 * W, sw, top - off, sh], uSu: [px(d.sun[0]), py(d.sun[1]) - off, 1000 * s, yH],
-      uHill: set.hill.tex, uBack: set.back.tex, uFog: fog.tex[0], uRay: ray.tex[0], uHl: [px(d.hill[0]), py(d.hill[1]) - off, d.hill[2] * s, d.hill[3] * sy], uFg: [fogTop - off, fogH, px(d.fall[0]), d.fall[3] * s], uWf: [py(d.fall[1]) - off, py(d.fall[2]) - off, 1 + .5 * Math.sin(t * .21) * Math.sin(t * .13 + 1), wind], uGx: [gx, L.k === 'p' ? 1 : .62], uTp: [W < 761 ? 0 : W - 440, 74, .31, off], uLt: lt,
+      uHill: set.hill.tex, uHv: Math.log2(set.hill.up), uBack: set.back.tex, uFog: fog.tex[0], uRay: ray.tex[0], uHl: [px(d.hill[0]), py(d.hill[1]) - off, d.hill[2] * s, d.hill[3] * sy], uFg: [fogTop - off, fogH, px(d.fall[0]), d.fall[3] * s], uWf: [py(d.fall[1]) - off, py(d.fall[2]) - off, 1 + .5 * Math.sin(t * .21) * Math.sin(t * .13 + 1), wind], uGx: [gx, L.k === 'p' ? 1 : .62], uTp: [W < 761 ? 0 : W - 440, 74, .31, off], uLt: lt,
       uMirR: [-W * .12, W * 1.24, L.yH, yH] };
     water.step(t);
     gl.disable(gl.BLEND); ray.bind(); rayP.use(com); rayP.use({ uPh: L.k === 'p' ? 0 : 14 }); G.fill();

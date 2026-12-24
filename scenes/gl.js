@@ -58,16 +58,33 @@ window.SceneGL = (function () {
       var w = o.repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
       if (o.aniso && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     }
-    // 图片贴图：先给一张透明的占位，下好、解码好再填。返回 { tex, w, h, ready }
+    // 图片贴图：先给一张透明的占位，下好、解码好再填。返回 { tex, w, h, ready }。o.hd 是同一幅的大图，桌面大屏上小图画出来以后再换（着色器里写死的 textureLod 层数要加 log2(T.up)，T.up 是大图比小图宽几倍）
     G.image = function (url, o) {
-      o = o || {}; var T = { tex: gl.createTexture(), w: 1, h: 1, ok: false };
+      o = o || {}; var T = { tex: gl.createTexture(), w: 1, h: 1, up: 1, ok: false };
       gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); filter({});
-      T.ready = fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }).then(function (im) {
+      function pull(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }); }
+      T.ready = pull(url).then(function (im) {
         if (off.signal.aborted) return;
         T.w = im.width; T.h = im.height; gl.bindTexture(gl.TEXTURE_2D, T.tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, o.alpha ? gl.RGBA : gl.RGB, o.alpha ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, im);
         if (o.mip) gl.generateMipmap(gl.TEXTURE_2D); filter(o); im.close(); T.ok = true;
+        if (o.hd && !phone) { sharper.push(function () { pull(o.hd).then(swap).catch(function (e) { console.warn(e); }); }); sharpen(); }
       });
+      // 大图：一帧传一条，全到了才换上，不卡也不闪。大图和小图必须是同一幅、同样的比例
+      function swap(im) {
+        var t = gl.createTexture(), F = o.alpha ? gl.RGBA : gl.RGB, y = 0, S = 256;
+        gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, o.mip ? Math.floor(Math.log2(Math.max(im.width, im.height))) + 1 : 1, o.alpha ? gl.RGBA8 : gl.RGB8, im.width, im.height); filter(o);
+        (function strip() {
+          if (off.signal.aborted) return im.close();
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          if (y < im.height) {
+            gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, im.width, Math.min(S, im.height - y), F, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+            y += S; return requestAnimationFrame(strip);
+          }
+          if (o.mip) gl.generateMipmap(gl.TEXTURE_2D);
+          gl.deleteTexture(T.tex); T.tex = t; T.up = im.width / T.w; T.w = im.width; T.h = im.height; im.close(); if (!raf && G.t) draw();
+        })();
+      }
       return T;
     };
     // 画布外的贴图（半精度）：n 张一起画
@@ -91,12 +108,13 @@ window.SceneGL = (function () {
       var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.generateMipmap(gl.TEXTURE_2D); filter({ repeat: true, mip: true }); return t;
     })();
 
-    // —— 尺寸：最多按 1.5 倍像素画（4K 竖屏正好是原生分辨率）；带不动时逐级降 ——
-    var quality = 1, slow = 0, count = 0;
+    // —— 尺寸：桌面按屏幕的原生像素画，总数封顶在 3840×2160；手机最多 1.25 倍。带不动时逐级降 ——
+    var quality = 1, slow = 0, count = 0, bad = 0, sharper = [];
+    function sharpen() { if (canvas.width * canvas.height > 25e5) sharper.splice(0).forEach(function (f) { f(); }); }   // 画布超过 250 万点（2K 以上）才下大图
     function resize() {
-      G.W = innerWidth; G.H = innerHeight; G.K = Math.min(devicePixelRatio || 1, 1.5) * quality;
+      G.W = innerWidth; G.H = innerHeight; G.K = Math.min(devicePixelRatio || 1, phone ? 1.25 : 9, Math.sqrt(8294400 / (G.W * G.H))) * quality;
       canvas.width = Math.round(G.W * G.K); canvas.height = Math.round(G.H * G.K);
-      if (G.onresize) G.onresize();
+      if (G.onresize) G.onresize(); sharpen();
     }
     addEventListener('resize', function () { if (innerWidth !== G.W || innerHeight !== G.H) { resize(); if (!raf && G.t) draw(); } }, on);
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) addEventListener('pointermove', function (e) { tx = e.clientX / G.W * 2 - 1; ty = e.clientY / G.H * 2 - 1; }, { passive: true, signal: off.signal });
@@ -124,8 +142,8 @@ window.SceneGL = (function () {
       var real = (now - last) / 1000; last = now; G.dt = Math.min(.05, Math.max(0, real)); G.t += G.dt;
       var e = 1 - Math.exp(-G.dt / .7); G.mx += (tx - G.mx) * e; G.my += (ty - G.my) * e;
       read(1 - Math.exp(-G.dt / .05));  // 滚轮一格一格的跳动抹平，仍然跟手
-      if (G.t > 4 && real < .25) {  // 连着 90 帧平均超过 21 毫秒：少画一些点，最多降两级
-        slow += real; if (++count === 90) { if (slow / count > .021 && quality > .6) { quality *= .78; resize(); } slow = count = 0; }
+      if (G.t > 4 && real < .25) {  // 平均每帧超过 21 毫秒，手机连着 90 帧、桌面连着三个 90 帧（一时的卡顿不算）：少画一些点，最多降两级
+        slow += real; if (++count === 90) { bad = slow / count > .021 ? bad + 1 : 0; if (bad >= (phone ? 1 : 3) && quality > .6) { quality *= .78; bad = 0; resize(); } slow = count = 0; }
       }
       draw();
     }

@@ -80,7 +80,8 @@
 `var G = SceneGL.create(box)`，返回 `null` 时给 `box` 加 `no-gl`。
 
 - `G.frame = function (G) {…}` 每帧画一次。可用的值：`G.W G.H`（CSS 像素）、`G.K`（每个 CSS 像素画几个点）、`G.t G.dt`、`G.v`（滚到第二屏的进度 0～1，已抹平滚轮的跳动）、`G.more`（再往下滚了几屏）、`G.mx G.my`（鼠标 -1～1，慢慢跟上）、`G.phone`。
-- `G.program(片元着色器)`、`P.use({名字: 值})`、`G.image(地址)`、`G.target(宽, 高)`、`G.compiled()`。清晰度最高 1.5 倍，连续 90 帧平均超过 21 毫秒时自动降，最多降两级。
+- `G.program(片元着色器)`、`P.use({名字: 值})`、`G.image(地址)`、`G.target(宽, 高)`、`G.compiled()`。桌面按屏幕原生像素画，总数封顶在 3840×2160，手机最多 1.25 倍；平均每帧超过 21 毫秒（手机连着 90 帧，桌面连着三个 90 帧）时自动降，最多降两级。
+- 大图：`G.image(小图, { hd: 大图 })`。先用小图画，画布超过 250 万点的桌面再下大图，一帧传一条，传完换上；手机和 1080p 不下。大图和小图必须同一幅、同比例，图集整倍放大、每片位置不变；着色器里写死层数的 `textureLod` 要加 `log2(T.up)`。例子见 rain-hills、maple-fuji。
 - `G.noise` + `SceneGL.glsl.noise`：平滑噪声 `noise()`、`fbm()`、`hash()`，以及去色带的 `dither()`。深色大渐变最后一定要过 `dither()`。
 - `SceneGL.glsl.calm` + `uTx: G.text()`：`calm(颜色, 位置)` 把字背后的高光柔和封顶，白字对比度在动画途中也够。先画好看，再靠它兜住可读性。
 - `SceneGL.glsl.sky`：会变形的云，见下一节。`skySoft()` 是给水面倒影用的虚版本。银河、晚霞也能用，只要有三张同机位的天空。

@@ -187,7 +187,7 @@ void main(){
   vec2 cell=l/(S*mix(.60,.46,big))+sd*31.;vec4 n=noise(cell),n2=noise(cell*1.9+9.);float om2=mix(3.1,5.4,n.x),B2=spring(mix(wx,P.x/uR.x,.45)+n.y*.05,wy+n.z*.6,om2,1.25)-.14,rr=smoothstep(.10,.75,R);
   P+=rr*S*mix(1.,.50,big)*(vec2(.090,.030)*(n.w*1.4-.1)*B2+vec2(.030,.090)*(n2.x-.5)*2.*B2+.0045*vec2(sin(uT.x*(1.1+n.x)+n.y*40.),cos(uT.x*(1.4+n2.y)+n.z*40.)));
   pp=P;q=(r.xy+lo*r.zw)/uF[${NF}].xy;float now=wind(P.x/uR.x,P.y/uR.y,.06);
-  k=vec4(clamp(log2(r.w/max(S*(uMi>.5?.42:uR.z),1.))-.30+(b.y>2.5?3.1:b.y<.5?.7:0.)+uMi*.6,0.,5.),b.z*(b.y<.5?.60:b.y>2.5?.80:1.),now,sd);e=vec4(b.y,mix(46.,34.,big),mix(.86,1.,big),b.y<.5?.35:1.);
+  k=vec4(clamp(log2(r.w*uF[${NF}].z/max(S*(uMi>.5?.42:uR.z),1.))-.30+(b.y>2.5?3.1:b.y<.5?.7:0.)+uMi*.6,0.,5.),b.z*(b.y<.5?.60:b.y>2.5?.80:1.),now,sd);e=vec4(b.y,mix(46.,34.,big),mix(.86,1.,big),b.y<.5?.35:1.);
   gl_Position=put(P);
 }`);
 
@@ -211,12 +211,12 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   [0, 1, 2, 3].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
 
   // —— 图：只下当前这套 ——
-  var sp = G.image('scenes/maple-fuji/sprays.avif', { alpha: true, mip: true, aniso: true }), lv = G.image('scenes/maple-fuji/leaves.avif', { alpha: true, mip: true }), cd = G.image('scenes/maple-fuji/cloud.avif', { alpha: true, mip: true, repeat: true });
+  var sp = G.image('scenes/maple-fuji/sprays.avif', { alpha: true, mip: true, aniso: true, hd: 'scenes/maple-fuji/sprays-4k.avif' }), lv = G.image('scenes/maple-fuji/leaves.avif', { alpha: true, mip: true }), cd = G.image('scenes/maple-fuji/cloud.avif', { alpha: true, mip: true, repeat: true });
   var both = Promise.all([sp.ready, lv.ready, cd.ready]), sets = {}, frames = new Float32Array((NF + 1) * 4), axes = new Float32Array(NF * 2), lframes = new Float32Array(13 * 4);
   FR.forEach(function (f, i) { frames.set(f.slice(0, 4), i * 4); axes[i * 2] = f[4]; }); frames.set(ATLAS, NF * 4); LF.forEach(function (f, i) { lframes.set(f.slice(0, 4), i * 4); }); lframes.set(LATLAS, 48);
   function load(k) {
     if (sets[k]) return sets[k];
-    var d = sizes[k], o = sets[k] = { ok: false, land: G.image(k === 'p' ? 'scenes/maple-fuji/land-p.avif' : 'scenes/maple-fuji/land-l.avif', { alpha: true, mip: true }) };
+    var d = sizes[k], o = sets[k] = { ok: false, land: G.image(k === 'p' ? 'scenes/maple-fuji/land-p.avif' : 'scenes/maple-fuji/land-l.avif', { alpha: true, mip: true, hd: k === 'l' && 'scenes/maple-fuji/land-l-4k.avif' }) };
     var rows = d.boughs.slice().sort(function (a, b) { return a[5] - b[5]; }), A = [];
     rows.forEach(function (b, i) { A.push(b[1] - d.w / 2, b[2], b[3], b[0], b[4] * Math.PI / 180, b[5], b[6], (i * .618 + .17) % 1); });
     o.n = rows.length; o.back = rows.filter(function (b) { return b[5] < 3; }).length; o.vao = gl.createVertexArray(); gl.bindVertexArray(o.vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(A), gl.STATIC_DRAW);
@@ -319,7 +319,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     var mh = Math.max(L.yH * 1.02, H * .94), sq = 1 + .60 * ease(v) + .3 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.22, L.yH * 1.26) : Math.max(W * 1.04, L.yH * 2.2);
     com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [cx, yH, L.Q, P ? 0 : 1]; com.uLa = [cx - L.lw / 2 - G.mx * 2, yH - lh, L.lw, lh]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uCl = [cw, cw * CH * (P ? .84 : .58), P ? L.yH * .17 : 0, lh * .97];
     com.uMood = [.66 + .34 * Math.sin((t - T0 - 7) * .043 + 1.0), .62 + .38 * Math.cos((t - T0 - 8) * .061), .62 + .38 * Math.cos((t - T0 - 8) * .083)];
-    com.uSk = skyT; com.uCd = cd.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = bx; com.uGu = [].concat(gu[0], gu[1]); com.uCm = [L.ux, L.uy, page * H * 1.06 + G.my * 5, cx - G.mx * 5]; com.uF = frames; com.uAx = axes; com.uI = sp.tex; com.uTp = [P ? .50 : .33, W < 761 ? 104 : P ? 150 : 175, page * H, 0];
+    com.uSk = skyT; com.uCd = cd.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = bx; com.uGu = [].concat(gu[0], gu[1]); com.uCm = [L.ux, L.uy, page * H * 1.06 + G.my * 5, cx - G.mx * 5]; frames[NF * 4 + 2] = sp.up; com.uF = frames; com.uAx = axes; com.uI = sp.tex; com.uTp = [P ? .50 : .33, W < 761 ? 104 : P ? 150 : 175, page * H, 0];
     water.step(t);
     function boughs(mi) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); maple.use(com); maple.use({ uMi: mi }); gl.bindVertexArray(set.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, NX * NY * 6, mi ? set.back : set.n); gl.bindVertexArray(null); gl.disable(gl.BLEND); }
     gl.disable(gl.BLEND); mir.bind(); mirP.use(com); mirP.use({ uMz: [ms, ms] }); G.fill(); boughs(1); mir.mips();
