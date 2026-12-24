@@ -13,7 +13,7 @@ homeScenes['red-hills'].mount = function (box, opt) {
       pool: [[.185, .232, .16, .0, .22, 47, -2.9], [.0, .275, .13, -.03, .20, 71, -2.45], [-.30, .155, .15, -.04, .16, 59, .4], [-.05, .118, .15, .0, .10, 67, 3.2], [.36, .50, .20, -.10, .15, 83, 1.], [-.24, .41, .19, .09, .08, 53, 4.]],
       plane: [[.020, .20, 0], [.065, .25, 0], [.116, .25, 0], [.2126, .19, 0], [.240, .45, .16]] },
     l: { w: 2720, h: 1530, hz: 602, F: 2000, near: [0, 600, 2720, 930], rest: [0, 470, 2720, 660], moon: [688, .57, 24], cirrus: [1.30, .27, -.06, 1.62], river: [1556, 865, 1400, 930, 900, 1130, 22, 90],
-      pool: [[.12, .150, .14, .0, .18, 47, -2.9], [-.03, .185, .13, -.02, .14, 71, -2.45], [-.45, .115, .18, -.03, .12, 59, .4], [-.05, .085, .12, .0, .10, 67, 3.2], [.25, .34, .20, -.05, .10, 83, 1.], [-.20, .28, .12, .20, .05, 53, 4.]],
+      pool: [[.12, .150, .14, .0, .18, 47, -2.9], [-.03, .185, .13, -.02, .14, 71, -2.45], [-.52, .118, .12, -.03, .16, 59, .4], [-.05, .085, .12, .0, .10, 67, 3.2], [.25, .34, .20, -.05, .10, 83, 1.], [-.19, .32, .15, .21, .05, 53, 4.]],
       plane: [[.020, .20, 0], [.060, .25, 0], [.095, .25, 0], [.145, .20, 0], [.200, .45, .10]] }
   };
   // 天色：离地平线多高（0 地平线，1 画面顶）处左、中、右三列的颜色；海色：地平线往下多深（1 是第一屏的底）处背光、受光两种颜色。照概念图取样
@@ -140,7 +140,7 @@ vec3 sky(vec2 p){
   return c;
 }
 void main(){
-  vec2 p=at(gl_FragCoord);float x=p.x/uR.x,s=(p.y-uQ.y)/uQ.z,u=(p.x-uQ.x)/uQ.z,f=(p.y-uQ.y)/uGd.y,T=uT.x,D=uT.z,py=p.y/uR.y+uGd.z;
+  vec2 p=at(gl_FragCoord);float x=p.x/uR.x,s=(p.y-uQ.y)/uQ.z,u=(p.x-uQ.x)/uQ.z,f=(p.y-uQ.y)/uGd.y,T=uT.x,D=uT.z;f=uT.w>.5&&f>0.&&f<1.?pow(f,1.32):f;float py=p.y/uR.y+uGd.z;
   vec3 c=sky(p),hz=dome(.03,x);
   // 云的细节：按水平面上的位置取实拍云面的细纹，让低清晰度的云图放大以后边上有丝、面上有褶
   float qz=max(s,.012)/(1.-uLv.x*.8),zz=max(1./qz,1./qa());vec2 P=spot(u,qz),A=wind(P),fl=folds(A+(noise(A*vec2(.50,.8)+vec2(-T*.010,T*.004)).xy-.5)*.4);
@@ -166,15 +166,15 @@ void main(){
       float tr=mix(fa.z,fa.w,w),l=mix(fb.z,fb.w,w),lo=smoothstep(1.,.86,un.y+de*.06);l+=tr*(1.-lo)*.35;tr*=lo;                              // 图的下沿永远埋在云里
       if(uRv[2].x>0.&&w<1.){                                                                            // 云从山口漫过来，顺着两座山之间的沟往下淌
         vec2 a0=uRv[0].xy,a1=uRv[0].zw,a2=uRv[1].xy;float k=clamp((a0.x-p.x)/(a0.x-a2.x),-.12,1.1),yc=mix(mix(a0.y,a1.y,clamp(k,0.,1.)),mix(a1.y,a2.y,clamp(k,0.,1.)),clamp(k,0.,1.)),hw=mix(uRv[1].z,uRv[1].w,clamp(k,0.,1.)),e=(p.y-yc)/hw;
-        vec2 q=vec2(k*1.15-T*.030,e*.13+k*.2);float n=texture(uFd,q).r*.55+texture(uFd,q*2.3+vec2(-T*.022,.4)).r*.45+(noise(vec2(k*3.2-T*.10,e*.9)).x-.5)*.7,
-          a=smoothstep(.30,.85,n+uRv[2].x*.55-.25-abs(e)*.42)*smoothstep(-.10,.02,k)*smoothstep(1.08,.72,k)*uRv[2].x*(1.-w);
+        vec2 q=vec2(k*1.15-T*.030,e*.13+k*.2);float n=textureLod(uFd,q,2.5).r*.60+textureLod(uFd,q*2.3+vec2(-T*.022,.4),2.5).r*.40+(noise(vec2(k*3.2-T*.10,e*.9)).x-.5)*.7,
+          a=smoothstep(.16,.98,n+uRv[2].x*.55-.25-abs(e)*.42)*smoothstep(-.10,.02,k)*smoothstep(1.08,.72,k)*uRv[2].x*(1.-w);
         a*=.94;l+=tr*a*clamp(.42+.75*n,0.,1.);tr*=1.-a;}
       c=mix(c,FOG(m,tr,l),cv);}
   }
   // 往下滚：云从下往上涨，把山整个吞没。边缘是翻着的云，不是一条线
   if(uVe.y<1.4){vec2 q=vec2(x*uR.x,p.y+uGd.z*uR.y)/uR.y;float n=texture(uFd,q*vec2(.55,.8)+vec2(-T*.004,T*.006)).g*.5+noise(q*vec2(2.6,3.4)+vec2(-T*.05,T*.06)).x*.5,a=smoothstep(-.16,.16,p.y/uR.y-uVe.y+(n-.5)*.42);
     float ff=clamp(max(f,.30+.5*a),0.,2.2);c=mix(c,seaC(ff,clamp(.10+n*.62+de*.4,0.,1.)),a*smoothstep(.02,.16,uGd.z)*smoothstep(1.5,.75,f));}
-  {float m=smoothstep(uTp.x-.18,uTp.x-.04,py);m=mix(m,m*smoothstep(.62,.36,x),uT.w*(1.-smoothstep(.95,1.2,py)));c=cap(c,mix(.150,.30,smoothstep(1.24,1.04,py)*smoothstep(.86,1.,py)),m);}                      // 字落着的那一段：横着整幅（横屏是左半边）把亮处收住，跟着页面走
+  {float m=smoothstep(uTp.x-.18,uTp.x-mix(.04,-.02,uT.w),py);m=mix(m,m*smoothstep(.62,.36,x),uT.w*(1.-smoothstep(.95,1.2,py)));float l0=lum(c);c=cap(c,mix(.150,.30,smoothstep(1.24,1.04,py)*smoothstep(.86,1.,py)),m);float r=1.-lum(c)/max(l0,.001);c=mix(c,lum(c)*vec3(.86,.93,1.60),clamp(r*1.7,0.,.85));}                      // 字落着的那一段：横着整幅（横屏是左半边）把亮处收住，跟着页面走
   // 开场：先是一整片云，从薄处破开、往下沉，山一座座露出来
   if(uVe.x>0.){vec2 q=vec2(x*uR.x/uR.y,p.y/uR.y);float n=noise(q*vec2(1.9,2.6)+vec2(-T*.05,T*.03)).x*.5+noise(q*vec2(4.6,6.8)+vec2(-T*.10,T*.05)+3.).y*.27+texture(uFd,q*vec2(.5,.75)+vec2(-T*.012,T*.008)).r*.23,
       n2=noise(q*vec2(1.9,2.6)+vec2(-T*.05,T*.03)+vec2(.10,.05)).x*.5+noise(q*vec2(4.6,6.8)+vec2(-T*.10,T*.05)+3.+vec2(.24,.13)).y*.27+.115,th=uVe.x*1.70-.60+(q.y-.5)*.50,a=smoothstep(-.20,.24,th+n-.55);
@@ -245,7 +245,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1
     var tx = G.text(), nt = (tx[1] - tx[3] + scrollY) / H, mk = document.querySelector('.mark').offsetHeight, e = L.at ? 1 - Math.exp(-G.dt / .5) : 1; L.at = L.at ? L.at + (nt - L.at) * e : nt;
     if (L.k === 'p') { var st = ((L.at * H - mk) - L.yH) / L.F, up = Math.max(0, Math.min(.5, 1 - st / (.298 + .45 * st) - .02)); } com.uTp = [L.at, L.k === 'p' ? up : 0];
     com.uR = [W, H, G.K]; com.uT = [t, v, D, L.k === 'l' ? 1 : 0]; com.uQ = [cx, yH, L.F, far * 1.7]; com.uGd = [L.yH, H - L.yH, page, G.phone ? 1 : 0]; com.uXr = [-.15, 1.45]; com.uNoise = G.noise; com.uPool = pool; com.uPl = pl; com.uTx = tx;
-    com.uLv = [.02 * Math.sin((t - T0) * .11) + .72 * (1 - ease(it / 6.5)) + .55 * ease(v), 1 - .35 * ease(v), .75 - g * .20, wind]; com.uFd = fd.tex; com.uCi = ci.tex;
+    com.uLv = [.02 * Math.sin((t - T0) * .11) + .72 * (1 - ease(it / 6.5)) + .55 * ease(v), (L.k === 'l' ? 1.4 : 1) * (1 - .35 * ease(v)), .75 - g * .20, wind]; com.uFd = fd.tex; com.uCi = ci.tex;
     com.uNr = [px(d.near[0]), py(d.near[1]), d.near[2] * s, d.near[3] * s]; com.uRs = [px(d.rest[0]), py(d.rest[1]), d.rest[2] * s, d.rest[3] * s]; com.uMn = [px(d.moon[0]), yH - d.moon[1] * L.yH, d.moon[2] * s, .52];
     com.uCc = [d.cirrus[0], d.cirrus[1] + (t - T0) * .001 / d.cirrus[0], d.cirrus[2], d.cirrus[3]]; com.uVe = [it > 8 ? 0 : 1 - ease((it - .1) / 4.8) * .4 - Math.min(1, Math.max(0, (it - .1) / 4.8)) * .6, 1.45 - 1.75 * ease(v * 1.15), ease((it - 3.5) / 4), .5 + .5 * Math.sin((t - T0) * .05 + 1.1)];
     var c0 = (G.t - (opt.intro && born >= 0 ? born : 0) - 1.5) / 41, c1 = c0 < 0 ? 0 : c0 - Math.floor(c0); com.uSw = [1.05 - c1 * 3.1, c0 < 0 ? 0 : [.95, .6, .85, .5][Math.floor(c0) % 4]];
