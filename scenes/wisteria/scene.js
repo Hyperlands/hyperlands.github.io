@@ -14,11 +14,13 @@ homeScenes.wisteria.mount = function (box, opt) {
   // ys 每一列石头脚下的水边，一列隔 ds；rows 花串沿着哪条枝挂 [第几层（0 枝后，1 枝前），串数，最短，最长，折线…]
   var sizes = {
     p: { w: 1530, h: 2720, hz: 1565, yw: 1672, lamp: [[1120, 1230, 330, 1], [1140, 930, 330, .78], [650, 1130, 300, .30], [1480, 1090, 260, .62]], land: [0, 760, 1530, 1900], tree: [0, 200, 1530, 1690], ds: 22,
-      ys: [1571,1570,1570,1570,1569,1569,1569,1568,1568,1568,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1568,1569,1570,1572,1574,1578,1583,1588,1592,1595,1597,1599,1602,1604,1606,1609,1616,1618,1619,1681,1704,1718,1726,1724,1740,1748,1755,1760,1764,1768,1773,1782,1789,1795,1799,1804,1809,1812,1836,1849,1858,1864,1868,1871,1874,1875],
+      ys: [1570,1570,1570,1570,1569,1569,1569,1568,1568,1568,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1568,1568,1569,1570,1572,1574,1577,1580,1583,1587,1590,1593,1596,1599,1603,1607,1613,1621,1631,1645,1660,1676,1692,1706,1718,1729,1738,1746,1752,1759,1765,1770,1776,1782,1788,1795,1802,1809,1817,1826,1835,1844,1852,1858,1864,1868,1871,1873],
       rows: [
         [0, 15, 300, 420, 640, 560, 900, 480, 1160, 400, 1540, 420], [0, 14, 280, 400, 420, 760, 700, 700, 1000, 640, 1300, 700, 1540, 700], [0, 24, 260, 400, 520, 930, 820, 850, 1160, 850, 1540, 860], [0, 22, 200, 320, 600, 1080, 860, 1120, 1160, 1020, 1540, 1010], [0, 15, 170, 270, 860, 1270, 1060, 1270, 1270, 1300],
         [1, 11, 260, 400, 1090, 330, 1230, 285, 1350, 320, 1540, 370], [1, 17, 330, 480, 590, 530, 720, 490, 860, 520, 1000, 500, 1110, 500], [1, 9, 170, 290, 390, 725, 480, 675, 610, 690], [1, 6, 320, 420, 640, 800, 960, 720], [1, 12, 340, 500, 1170, 660, 1290, 630, 1420, 620, 1540, 650], [1, 18, 330, 510, 118, 915, 240, 880, 360, 860, 520, 870, 670, 865], [1, 15, 230, 370, 262, 1265, 400, 1240, 520, 1225, 640, 1200], [1, 10, 190, 300, 645, 1455, 740, 1410, 880, 1390], [1, 5, 160, 240, 900, 1300, 1050, 1290]] },
-    l: { w: 2720, h: 1530, hz: 1004, yw: 1125, lamp: [[1900, 740, 330, 1], [1930, 470, 340, .78], [1420, 650, 300, .30], [2280, 600, 280, .62]], land: [0, 0, 2720, 1440], tree: [660, 0, 2720, 1040], ds: 40, ys: [1004], rows: [] }
+    l: { w: 2720, h: 1530, hz: 998, yw: 1120, lamp: [[1900, 740, 330, 1], [1930, 470, 340, .78], [1420, 650, 300, .30], [2280, 600, 280, .62]], land: [0, 0, 2720, 1440], tree: [660, 0, 2720, 1040], ds: 40, ys: [1020,1020,1020,1019,1019,1018,1018,1017,1016,1016,1015,1013,1012,1011,1010,1008,1007,1006,1005,1004,1004,1003,1003,1002,1002,1002,1002,1002,1002,1004,1005,1008,1011,1015,1019,1025,1031,1039,1049,1062,1078,1096,1116,1136,1155,1172,1187,1200,1213,1225,1237,1249,1261,1274,1287,1299,1309,1319,1326,1334,1340,1348,1356,1365,1375,1385,1394,1402], rows: [
+        [0, 20, 300, 430, 1120, 60, 1500, -50, 2100, -70, 2750, -40], [0, 20, 280, 420, 1230, 330, 1600, 250, 2000, 230, 2400, 200, 2750, 230], [0, 30, 260, 420, 1280, 440, 1650, 380, 2050, 420, 2750, 430], [0, 26, 200, 330, 1380, 640, 1650, 650, 1950, 560, 2300, 560, 2750, 520], [0, 17, 170, 280, 1610, 800, 1850, 795, 2050, 800],
+        [1, 17, 300, 430, 1100, 70, 1350, 0, 1650, -60, 1950, -40], [1, 16, 360, 520, 1930, 50, 2220, 10, 2480, 20, 2750, -30], [1, 20, 340, 520, 800, 295, 960, 262, 1150, 245, 1450, 305], [1, 7, 320, 430, 1340, 250, 1640, 170], [1, 17, 240, 380, 962, 690, 1100, 655, 1250, 640, 1370, 620], [1, 12, 190, 310, 1380, 890, 1500, 845, 1660, 815], [1, 7, 160, 250, 1690, 760, 1870, 725], [1, 8, 240, 360, 2360, 370, 2750, 320]] }
   };
 
   // —— 着色器共用 ——
@@ -60,7 +62,7 @@ vec3 sky(vec2 p,float lod){
 }
 vec4 bank(vec2 u,float lod){return textureLod(uLand,clamp(u,vec2(.001),vec2(.999)),lod);}
 vec3 earth(vec3 l,vec2 p,float far){   // 远岸上色：夜里的蓝绿，越远越没进空气；离花近的地方沾一点暖
-  float w=field(p);vec3 c=l*vec3(.70,.80,1.10)*mix(1.,.86,far)+vec3(.012,.014,.034);c=mix(c,vec3(.125,.128,.250),far*.38);
+  float w=field(p);vec3 c=mix(l,vec3(lum(l)),.35)*vec3(.80,.82,1.06)*mix(1.,.86,far)+vec3(.012,.014,.034);c=mix(c,vec3(.125,.128,.250),far*.38);
   c+=l*vec3(1.35,.72,.42)*w*.62+vec3(.085,.040,.026)*w;return c*mix(.18,1.,lit(reach(p)*.8,.45));
 }
 vec3 world(vec2 p){vec3 c=sky(p,0.);vec2 u=(p-uLa.xy)/uLa.zw;if(u.y<=0.)return c;vec4 l=texture(uLand,clamp(u,vec2(.001),vec2(.999)));float far=1.-smoothstep(mix(.22,.34,uQ.w),mix(.52,.52,uQ.w),u.x);return mix(c,earth(l.rgb,p,far),l.a);}
@@ -75,7 +77,7 @@ out vec4 o;uniform vec2 uMz;
 void main(){vec2 u=gl_FragCoord.xy/uMz,p=vec2(uMirR.x+u.x*uMirR.y,uMirR.w-u.y*uMirR.z);o=vec4(fog(world(p),p),1);}`);
 
   // —— 整幅：上面是天和远岸，下面是水和近岸的石头 ——
-  var RN = 7, YN = 70, main = G.program(WORLD + X.lake.replace('uniform vec4 uMirR;', '').replace(/uSt/g, 'uT') + `
+  var RN = 7, YN = 70, main = G.program(WORLD + X.lake.replace('uniform vec4 uMirR;', '').replace('+.0008;', '+.0008+.0075*smoothstep(.22,1.2,dy/uR.y);').replace('amp=uLk.w*(', 'amp=uLk.w*mix(1.,.42,smoothstep(.30,1.15,dy/uR.y))*(').replace(/uSt/g, 'uT') + `
 out vec4 o;
 uniform vec4 uTx[2];         // 字块的位置，见 gl.js 的 G.text()
 uniform vec4 uRp[${RN}];     // 涟漪：水面上的 x、z，过了几秒，多大
@@ -93,15 +95,15 @@ void main(){
       float f=sin((r-R)*(190./(1.+q.z*.35)));d+=e/max(r,.001)*f*a*.050;ring+=f*a;}
     c=lake(p,d,wv);
     float el=dy/uR.y,x=p.x/uR.x,py=p.y/uR.y+uGd.z,e0=clamp((py*uR.y-uGd.x)/uGd.y,0.,1.6);                                   // e0：在第一屏里离水边多深，跟着页面走
-    float k=mix(1.05,.95,smoothstep(0.,.14,e0));k=mix(k,.62,smoothstep(.12,.42,e0));k=mix(k,.44,smoothstep(.40,.70,e0));k=mix(k,.34,smoothstep(.66,1.,e0));
+    float k=mix(1.05,.95,smoothstep(0.,.14,e0));k=mix(k,.62,smoothstep(.12,.42,e0));k=mix(k,.44,smoothstep(.40,.70,e0));k=mix(k,.36,smoothstep(.66,1.,e0));k=mix(k,.52,smoothstep(1.,1.5,e0));
     float g=lum(c);c=mix(c,g*vec3(1.05,.86,1.42),.22*smoothstep(.06,.5,e0));
     c=c*k+vec3(.020,.022,.066)*smoothstep(.0,.5,e0)*mix(.25,1.,uT.w);
     c*=1.+clamp(wv.y*8.,-.22,.36)*mix(1.,.7,smoothstep(.2,.8,e0));c+=ring*(vec3(.16,.13,.22)+c*.9)*(.35+k);
     // 石头和岸的倒影：按每一列自己的水边对折
     float px=(p.x-uQ.x)/uQ.z,i=clamp(px/uDs,0.,${YN - 1}.),ys=mix(uYs[int(i)],uYs[min(int(i)+1,${YN - 1})],fract(i)),y0=(p.y-uQ.y)/uQ.z,m=2.*ys-y0;
-    float hp=(uHz.x-uQ.y)/uQ.z;if(y0>ys-8.&&m>hp-60.){vec2 q=(vec2(px+wv.x*260.,m+wv.y*420.)*uQ.z+uQ.xy-uLa.xy)/uLa.zw;vec4 l=bank(q,2.5);float a=l.a*smoothstep(4.,70.,ys-hp)*smoothstep(hp-60.,hp+40.,m)*exp(-max(y0-ys,0.)/130.);c=mix(c,earth(l.rgb,p,0.)*vec3(.42,.42,.62),a*.82);}
+    float hp=(uHz.x-uQ.y)/uQ.z;if(y0>ys-60.&&m>hp-60.){vec2 q=(vec2(px+wv.x*260.,m+wv.y*420.)*uQ.z+uQ.xy-uLa.xy)/uLa.zw;vec4 l=bank(q,3.5);float a=l.a*smoothstep(-60.,20.,y0-ys)*smoothstep(4.,80.,ys-hp)*smoothstep(hp-60.,hp+40.,m)*exp(-max(y0-ys,0.)/130.);c=mix(c,earth(l.rgb,p,0.)*vec3(.42,.42,.62),a*.82);}
     
-    float dp=smoothstep(.85,1.4,e0);c=mix(c,vec3(.060,.056,.150)*(.80+.40*noise(vec2(p.x/uR.y*1.6+uT.x*.02,py*2.2)).x)+c*.42,dp*.72);                            // 第二屏：水深下去，倒影只剩隐约几分
+    float dp=smoothstep(.85,1.4,e0);c=mix(c,vec3(.062,.056,.138)*(.80+.40*noise(vec2(p.x/uR.y*1.6+uT.x*.02,py*2.2)).x)+c*.62,dp*.78);                            // 第二屏：水深下去，倒影只剩隐约几分
     if(u.y<1.){vec4 l=texture(uLand,clamp(u,vec2(.001),vec2(.999)));c=mix(c,earth(l.rgb,p,1.-smoothstep(mix(.22,.34,uQ.w),.52,u.x))*mix(1.,.80,smoothstep(.55,1.,u.y)),l.a);}
   }
   if(p.y>uHz.x-.16*uR.y&&p.y<uHz.x+.08*uR.y)c=fog(c,p);
@@ -272,9 +274,9 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     var v = G.v; if (v > .12) {
       var text = Math.min(W, W > 999 && W < H ? 1040 : W < H ? 860 : 1240), gap = (W - text) / 2 + (W < 761 ? 20 : 44);
       side.forEach(function (s) {
-        s.y -= dt * (.008 + .006 * s.w); if (s.y < -.08) s.y += 1.2; s.spin += dt * (s.vs + wv * .5); var size = (27 + 20 * s.w) * Math.max(.62, L.u) * s.z, room = Math.max(8, gap - size * .55 - 10), xx = room < 30 ? size * (.16 * s.w - .06) : 6 + room * (.12 + .78 * s.w), yy = H * s.y + (1 - v) * H * 1.0 - G.more * H * .9 + Math.sin(t * .5 + s.p) * 5;
+        s.y -= dt * (.008 + .006 * s.w); if (s.y < -.08) s.y += 1.2; s.spin += dt * (s.vs + wv * .5); var size = (30 + 24 * s.w) * Math.max(.62, L.u) * s.z, room = Math.max(8, gap - size * .55 - 10), xx = room < 30 ? size * (.16 * s.w - .06) : 6 + room * (.12 + .78 * s.w), yy = H * s.y + (1 - v) * H * 1.0 - G.more * H * .9 + Math.sin(t * .5 + s.p) * 5;
         if (yy < -120 || yy > H + 120) return; pose(U, s.spin, Math.acos(.80), Math.sin(t * .9 + s.p) * .07, size); var X0 = W / 2 + s.s * (W / 2 - xx), al = ease((v - .12) / .3) * (W < 761 ? .8 : 1);
-        out = { a: U.a, b: U.b, n: [-U.n[0], -U.n[1]] }; push(X0, yy + size * .04, out, s.id, .5, al * .5, 1.1, s.curl * 1.5, 1, 0, s.p); push(X0, yy, U, s.id, .66, al, 0, s.curl, 0, .08, -s.p - .1);
+        out = { a: U.a, b: U.b, n: [-U.n[0], -U.n[1]] }; push(X0, yy + size * .04, out, s.id, .5, al * .5, 1.1, s.curl * 1.5, 1, 0, s.p); push(X0, yy, U, s.id, .84, al, 0, s.curl, 0, .10, -s.p - .1);
       });
     }
     rings.fill(0); rip.forEach(function (r, i) { rings.set([r.x, r.z, G.t - r.t, G.t - r.t < 7 ? r.a * 1.05 : 0], i * 4); });
@@ -294,7 +296,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     var gu = gust.map(function (g) { var q = G.t - g[0]; return [-.30 + q * .50, q < 11 ? g[1] : 0]; }), big = gust[1], q = G.t - big[0], rp = q < 4.6 ? Math.sin(Math.min(1, q / 4.6) * Math.PI) * big[1] : 0;
     leaves(t, dt, page, yH, rp);
     d.lamp.forEach(function (l, i) { var s = t - T0 - 7; lamps.set([ox + l[0] * k, oy + l[1] * k, l[2] * k, l[3] * (.90 + .13 * Math.cos(s * .26 + i * .9) + .07 * Math.sin(s * .11 + i * 2.1))], i * 4); });   // 暖光缓缓明暗，几处不同步；入场刚停下时正好最亮
-    var mh = Math.max((d.hz + (d.yw - d.hz) * 2 - (P ? 160 : 0)) * k, L.yH), sq = 1 + .5 * ease(v) + .3 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.35, L.yH * 1.2) : Math.max(W * 1.04, L.yH * 2.2), dw = (d.yw - d.hz) * k;
+    var mh = Math.max((d.hz + (d.yw - d.hz) * 2 - (P ? 160 : 0)) * k, L.yH), sq = 1 + 1.1 * ease(v) + .5 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.35, L.yH * 1.2) : Math.max(W * 1.04, L.yH * 2.2), dw = (d.yw - d.hz) * k;
     com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [ox, oy, k, P ? 0 : 1]; com.uHz = [yH, L.S, dw, cx]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uLp = lamps; com.uCl = [cw, cw * CH * (P ? .80 : .56), L.S * .16, 0];
     com.uLa = [ox + d.land[0] * k, oy + d.land[1] * k, (d.land[2] - d.land[0]) * k, (d.land[3] - d.land[1]) * k]; com.uTr = [ox + d.tree[0] * k, oy + d.tree[1] * k, (d.tree[2] - d.tree[0]) * k, (d.tree[3] - d.tree[1]) * k];
     com.uCd = cd.tex; com.uLand = set.land.tex; com.uTree = set.tree.tex; com.uNoise = G.noise; com.uTx = bx; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex; com.uTp = [P ? .62 : .42, W < 761 ? 90 : 130, page * H, 0];
