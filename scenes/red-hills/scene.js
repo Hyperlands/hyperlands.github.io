@@ -39,7 +39,8 @@ uniform vec3 uR;         // 宽、高（CSS 像素），每个 CSS 像素几个�
 uniform vec4 uT;         // 时间，滚动 0～1，开场亮到哪 0～1，横屏 1
 uniform vec4 uQ;         // 画面正中 x、地平线 y（跟着页面走）、焦距、云顶图最近处的 1/距离
 uniform vec4 uGd;        // 没滚动时的天高、地平线以下多高，页面滚过几屏，手机 1
-uniform vec4 uLv;        // 云面平均多高，起伏多大，一阵风的前沿（u），风力
+uniform vec4 uLv;        // 云面平均多高，起伏多大，此刻的风力
+uniform vec2 uGs[3];     // 换项目时起的风：每一阵推到哪了（u），多大
 uniform vec2 uXr;        // 云顶图左右盖到哪（屏宽的几倍）
 uniform vec2 uSw;        // 从右往左扫过的一道大光：到哪了（u），多亮
 uniform vec2 uTp;        // 名字上沿在页面的哪（屏高），近处的云要托高多少
@@ -69,7 +70,7 @@ void main(){
   h=h*uLv.y+uLv.x;
   for(int i=0;i<${POOLS};i++){vec2 d=vec2(u-uPool[i].x,log(q/uPool[i].y)*.42)/uPool[i].z;h+=uPool[i].w*exp(-dot(d,d));}
   h+=uTp.y*mix(1.,smoothstep(.0,-.20,u),uT.w)*smoothstep(.22,.42,q)*smoothstep(1.6,.8,q/qa());                                          // 近处的云托到字块上沿，山坡不压字
-  float gu=(u-uLv.z+(log(q)+1.)*.22-(s2-.5)*.34)/.26;h+=uLv.w*.21*(gu<0.?exp(-gu*gu*1.6):exp(-gu*gu*.7))*(.65+.7*s1)*smoothstep(.9,.25,q);                         // 一阵风推着的一道浪
+  for(int i=0;i<3;i++){float gu=(u-uGs[i].x+(log(q)+1.)*.22-(s2-.5)*.34)/.28;h+=uGs[i].y*.155*(gu<0.?exp(-gu*gu*1.6):exp(-gu*gu*.7))*(.65+.7*s1)*smoothstep(.9,.25,q);}   // 一阵风推着的浪：前坡陡、后坡缓，前后几道可以叠着走                         // 一阵风推着的一道浪
   float fl=mix(-1.,.17,uT.w*smoothstep(-.02,-.17,u)*smoothstep(.19,.26,q));h=max(h,fl)+log(1.+exp(-abs(h-fl)*22.))/22.;    // 横屏字块那一片，云再低也盖得住底下的坡脚
   o=vec4(h,mix(.045,.12,s1),fd,1.);
 }`);
@@ -94,7 +95,7 @@ void main(){
   vec2 p=vec2(gl_FragCoord.x/uMz.x*1.06-.03,(1.-gl_FragCoord.y/uMz.y)*1.04-.02)*uR.xy;float s=(p.y-uQ.y)/uQ.z,u=(p.x-uQ.x)/uQ.z;
   if(s<.0015){oT=vec4(1);oS=vec4(0);oF=vec4(1,0,1,0);return;}
   vec4 zi=1./max(vec4(uPl[1].x,uPl[2].x,uPl[3].x,uPl[4].x)+s*vec4(uPl[1].y,uPl[2].y,uPl[3].y,uPl[4].y)+u*vec4(uPl[1].z,uPl[2].z,uPl[3].z,uPl[4].z),.004);float zf=1./max(uPl[0].x+s*uPl[0].y,.004);
-  float yt=min(uLv.x+.46*max(uLv.y,.4)+uLv.w*.2,.97),yb=uLv.x-.42,dy=(yt-yb)/26.,sa=qa(),L=sqrt(1.+s*s+u*u),dz=dy/s,j;{ivec2 b=ivec2(gl_FragCoord.xy);int x=b.x^b.y,y=b.y;j=(float(((x&1)<<3)|((y&1)<<2)|((x&2))|((y&2)>>1))+.5)/16.;}   // 4×4 一组各错开一格，soft 里正好平均掉
+  float yt=min(uLv.x+.46*max(uLv.y,.4)+uLv.z*.2,.97),yb=uLv.x-.42,dy=(yt-yb)/26.,sa=qa(),L=sqrt(1.+s*s+u*u),dz=dy/s,j;{ivec2 b=ivec2(gl_FragCoord.xy);int x=b.x^b.y,y=b.y;j=(float(((x&1)<<3)|((y&1)<<2)|((x&2))|((y&2)>>1))+.5)/16.;}   // 4×4 一组各错开一格，soft 里正好平均掉
   vec4 T=vec4(1),S=vec4(0);vec2 T2=vec2(1),S2=vec2(0);float mx=(p.x/uR.x-uXr.x)/(uXr.y-uXr.x);
   for(int i=0;i<26;i++){
     float y=yt-(float(i)+j)*dy,z=s<sa?(1.-y)/s:1./(s+sa*(1./(1.-y)-1.));vec4 m=textureLod(uTop,vec2(mx,min(sqrt(1./(z*uQ.w)),.998)),0.);
@@ -236,21 +237,21 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1
   function pools(t, it) {
     var d = L.d; d.pool.forEach(function (q, i) { var a = q[3] + q[4] * (.5 + .5 * Math.sin((t - T0) * 6.2832 / q[5] + q[6])); pool.set([q[0], q[1], q[2], a], i * 4); });
   }
-  var gusts = -99;
+  var gusts = [], gs = new Float32Array(6), GUST = 13;   // 一阵风从右推到左要几秒
   G.frame = function () {
     if (!set || !set.ok || set !== sets[L.k]) return;
     var W = G.W, H = G.H, t = G.t + T0, d = L.d, s = L.s, v = G.v, page = v + G.more, it = opt.intro ? (born < 0 ? 0 : G.t - born) : 99, D = ease((it - .2) / 5);
     var yH = L.yH - page * H - G.my * 3, cx = W / 2 - G.mx * 4, px = function (x) { return cx + (x - d.w / 2) * s; }, py = function (y) { return yH + (y - d.hz) * s; }, far = (H - yH) / L.F;
-    var g = G.t - gusts, wind = g < 7 ? Math.sin(Math.min(1, g / 7) * Math.PI) : 0;
+    var wind = 0; gusts = gusts.filter(function (g) { return G.t - g < GUST; }); for (var i = 0; i < 3; i++) { var g = gusts[i] === undefined ? GUST : G.t - gusts[i], a = Math.sin(g / GUST * Math.PI); gs.set([.80 - g * .115, a], i * 2); wind = Math.max(wind, a); } com.uGs = gs;
     d.plane.forEach(function (q, i) { pl.set(q, i * 3); }); pools(t, it);
     var tx = G.text(), nt = (tx[1] - tx[3] + scrollY) / H, mk = document.querySelector('.mark').offsetHeight, e = L.at ? 1 - Math.exp(-G.dt / .5) : 1; L.at = L.at ? L.at + (nt - L.at) * e : nt;
     if (L.k === 'p') { var st = ((L.at * H - mk) - L.yH) / L.F, up = Math.max(0, Math.min(.5, 1 - st / (.298 + .45 * st) - .02)); } com.uTp = [L.at, L.k === 'p' ? up : .15];
     com.uR = [W, H, G.K]; com.uT = [t, v, D, L.k === 'l' ? 1 : 0]; com.uQ = [cx, yH, L.F, far * 1.7]; com.uGd = [L.yH, H - L.yH, page, G.phone ? 1 : 0]; com.uXr = [-.15, 1.45]; com.uNoise = G.noise; com.uPool = pool; com.uPl = pl; com.uTx = tx;
-    com.uLv = [.02 * Math.sin((t - T0) * .11) + .72 * (1 - ease(it / 6.5)) + .55 * ease(v), (L.k === 'l' ? 1.4 : 1) * (1 - .35 * ease(v)), .75 - g * .20, wind]; com.uFd = fd.tex; com.uCi = ci.tex;
+    com.uLv = [.02 * Math.sin((t - T0) * .11) + .72 * (1 - ease(it / 6.5)) + .55 * ease(v), (L.k === 'l' ? 1.4 : 1) * (1 - .35 * ease(v)), wind, 0]; com.uFd = fd.tex; com.uCi = ci.tex;
     com.uNr = [px(d.near[0]), py(d.near[1]), d.near[2] * s, d.near[3] * s]; com.uRs = [px(d.rest[0]), py(d.rest[1]), d.rest[2] * s, d.rest[3] * s]; com.uMn = [px(d.moon[0]), yH - d.moon[1] * L.yH, d.moon[2] * s, .52];
     com.uCc = [d.cirrus[0], d.cirrus[1] + (t - T0) * .001 / d.cirrus[0], d.cirrus[2], d.cirrus[3]]; com.uVe = [it > 8 ? 0 : 1 - ease((it - .1) / 4.8) * .4 - Math.min(1, Math.max(0, (it - .1) / 4.8)) * .6, 1.45 - 1.75 * ease(v * 1.15), ease((it - 3.5) / 4), .5 + .5 * Math.sin((t - T0) * .05 + 1.1)];
     var c0 = (G.t - (opt.intro && born >= 0 ? born : 0) - 1.5) / 41, c1 = c0 < 0 ? 0 : c0 - Math.floor(c0); com.uSw = [1.05 - c1 * 3.1, c0 < 0 ? 0 : [.95, .6, .85, .5][Math.floor(c0) % 4]];
-    var r = d.river, pour = Math.max(0, Math.min(1, pool[3] * 5 - .35)) + wind; rv.set([px(r[0]), py(r[1]), px(r[2]), py(r[3]), px(r[4]), py(r[5]), r[6] * s, r[7] * s, Math.min(1.25, pour), 0, 0, 0]); com.uRv = rv;
+    var r = d.river, pour = Math.max(0, Math.min(1, pool[3] * 5 - .35)) + wind * .4; rv.set([px(r[0]), py(r[1]), px(r[2]), py(r[3]), px(r[4]), py(r[5]), r[6] * s, r[7] * s, Math.min(1.25, pour), 0, 0, 0]); com.uRv = rv;
     gl.disable(gl.BLEND); A.bind(); top.use(com); top.use({ uMz: [tw, th] }); G.fill(); A.mips();
     B.bind(); light.use(com); light.use({ uMz: [tw, th], uTop: A.tex[0] }); G.fill();
     fog.bind(); march.use(com); march.use({ uMz: [fog.w, fog.h], uTop: B.tex[0] }); G.fill();
@@ -263,7 +264,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1
   return {
     ready: Promise.all([G.compiled(), set.ready]).then(function () { G.first(); }).catch(function (e) { console.error(e); G.stop(); box.classList.add('no-gl'); G.canvas.remove(); return e; }),
     start: function () { if (born < 0) born = G.t; G.start(); }, stop: G.stop, destroy: G.destroy, view: G,
-    gust: function () { gusts = G.t; }   // 换项目时一阵风推着云涌过近处山脊
+    gust: function () { if (gusts.length < 3) gusts.push(G.t); }   // 换项目时一阵风推着云涌过近处山脊
   };
 };
 // 花饰页码：银杏叶
