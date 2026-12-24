@@ -1,7 +1,7 @@
 /* 场景「雨后青山」：排版（竖屏叠放居中，横屏照概念图左右分开，都落在湖面上）、小绿叶花饰、没有 WebGL 时的静态图 */
 .s-hills { background: linear-gradient(#8E9AA3, #C3CACC 18%, #4F6E62 34%, #1F4030 52%, #0D2A20 64%, #0B231D); }
 .s-hills.no-gl { background: url(still-l.webp) 50% 60% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-hills.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
+@media (max-aspect-ratio: 9999/10000) { .s-hills.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
 /* 静态图不会跟着往下沉，第二屏背后垫上湖水的深色，白字才读得清 */
 [data-scene="rain-hills"]:has(.s-hills.no-gl) .more { border-image: linear-gradient(rgba(7, 28, 23, 0), rgba(7, 28, 23, .92) 15vh) fill 0 / 0 / 0 100vw; }  /* 用 border-image 往两边铺满整幅：它不受 .more 的裁切，也不撑出滚动条 */
 
@@ -30,11 +30,11 @@
   [data-scene="rain-hills"] .projects { width: clamp(424px, 29.2vw, 760px); margin: 0; }
 }
 /* 竖屏：叠放居中，落在湖心 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   [data-scene="rain-hills"] .projects { margin-inline: 0; }
   [data-scene="rain-hills"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {
   [data-scene="rain-hills"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 66.6svh; }
   [data-scene="rain-hills"] .mark { width: 13.9vw; }
   [data-scene="rain-hills"] .name { font-size: 5.83vw; }
@@ -49,7 +49,7 @@
   [data-scene="rain-hills"] .top { padding: 26px 30px; }
   [data-scene="rain-hills"] .pill { font-size: 16px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px), (max-width: 760px) and (min-height: 501px) and (max-height: 700px) {  /* 矮手机、矮窗口：字块往下收，商标落在湖面上 */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 700px), (max-width: 760px) and (min-height: 501px) and (max-height: 700px) {  /* 矮手机、矮窗口：字块往下收，商标落在湖面上 */
   .has-more[data-scene="rain-hills"] .hero { padding-bottom: 52px; }
   [data-scene="rain-hills"] .mark { width: 72px; }
   [data-scene="rain-hills"] .motto { margin-top: 2px; }

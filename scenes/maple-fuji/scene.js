@@ -166,7 +166,7 @@ void main(){
     if(dy<.06*uR.y){vec4 h=haze(p);c=mix(c,h.rgb,h.a*mix(.60,1.,smoothstep(0.,.009,hs)));if(dy<uLa.z*.0125){vec4 g=ground(p,1.);c=mix(c,mix(g.rgb,h.rgb,h.a),g.a);}}
   }
   if(p.y>uQ.y){float m=near(p,vec2(uR.x*.5,uR.y*.10));c=cap(c,.150,m*m);c=cap(c,.105,smoothstep(-.10,.16,p.y/uR.y-(1.-uGd.z)));}
-  else if(uQ.w>.5){c=cap(c,.135,1.-smoothstep(50.,190.,p.y+uGd.z*uR.y));float q=smoothstep(.62,.36,p.x/uR.x);c=cap(c,.196,q*(1.-smoothstep(.0,.16,p.y/uR.y+uGd.z-.38)));}                    // 横屏：左半边的天横着收住
+  else if(uQ.w>.5){c=cap(c,.135,1.-smoothstep(50.,190.,p.y+uGd.z*uR.y));float q=smoothstep(.62,.36,p.x/uR.x);c=cap(c,.196,q*(1.-smoothstep(.0,.16,p.y/uR.y+uGd.z-.38)));float m=near(p,vec2(uR.x*.12,uR.y*.16));c=cap(c,.170,m*m);}   // 横屏：左半边的天横着收住；字背后的亮云、手机横放时压到的山再收一点
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(uT.x)),1.);
 }`);
 

@@ -1,7 +1,7 @@
 /* 场景「月下雪梅」：排版（竖屏叠放居中、横屏整块靠左）、白梅花饰、没有 WebGL 时的静态图 */
 .s-plum { background: linear-gradient(#0B2238, #1B3A56 34%, #2A4059 58%, #142A44 70%, #0A1930); }
 .s-plum.no-gl { background: url(still-l.webp) 50% 40% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-plum.no-gl { background: url(still-p.webp) 50% 40% / cover; } }
+@media (max-aspect-ratio: 9999/10000) { .s-plum.no-gl { background: url(still-p.webp) 50% 40% / cover; } }
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="moon-plum"] { --deep: 4, 12, 28; }
@@ -27,11 +27,11 @@
   [data-scene="moon-plum"] .projects-h::before { display: none; }
 }
 /* 竖屏：叠放居中，落在远山上 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   [data-scene="moon-plum"] .projects { margin-inline: 0; }
   [data-scene="moon-plum"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {
   [data-scene="moon-plum"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 53.4svh; }
   [data-scene="moon-plum"] .mark { width: 16vw; }
   [data-scene="moon-plum"] .name { font-size: 6.0vw; }
@@ -46,7 +46,7 @@
   [data-scene="moon-plum"] .top { padding: 26px 30px; }
   [data-scene="moon-plum"] .pill { font-size: 16px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，花枝多露一点 */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 700px) {  /* 矮手机：字块往下收，花枝多露一点 */
   .has-more[data-scene="moon-plum"] .hero { padding-bottom: 56px; }
   [data-scene="moon-plum"] .mark { width: 72px; }
   [data-scene="moon-plum"] .motto { margin-top: 2px; }

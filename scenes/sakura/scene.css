@@ -6,8 +6,8 @@
   --ox: calc((100vw - var(--s) * 3840) / 2); --oy: calc((100vh - var(--s) * 2160) / 2);
 }
 /* 竖屏：画布按宽度收小，三根樱枝仍各占一角，中下部留给天空和字 */
-@media (max-aspect-ratio: 1/1) { :root { --s: min(calc(100vw / 1500), calc(100vh / 2600)); --ox: 0px; --oy: 0px; --f1-drop: -24vh; } }  /* 远景粉色花团往下压，商标落在天空上 */
-@media (max-aspect-ratio: 1/1) { .f1 img { -webkit-mask-image: linear-gradient(transparent, #000 32%); mask-image: linear-gradient(transparent, #000 32%); } }  /* 压下来以后图片的平直上沿会露出来，渐隐掉 */
+@media (max-aspect-ratio: 9999/10000) { :root { --s: min(calc(100vw / 1500), calc(100vh / 2600)); --ox: 0px; --oy: 0px; --f1-drop: -24vh; } }  /* 远景粉色花团往下压，商标落在天空上 */
+@media (max-aspect-ratio: 9999/10000) { .f1 img { -webkit-mask-image: linear-gradient(transparent, #000 32%); mask-image: linear-gradient(transparent, #000 32%); } }  /* 压下来以后图片的平直上沿会露出来，渐隐掉 */
 
 /* ================= 背景：原壁纸的图层 ================= */
 .layer { position: absolute; }
@@ -43,15 +43,23 @@
 /* ================= 字块的位置：按花枝量出来的，只用在这个场景 ================= */
 /* 目录后面那团再深一点：1920×1080 时介绍文字正好压在白云上 */
 [data-scene="sakura"] .projects::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .5), rgba(16, 40, 96, .26) 60%, rgba(16, 40, 96, 0)); }
+/* 横屏：名字的一头、飘过的花瓣会落到字背后，晕铺得匀一点；手机横放时字正压着花枝，再深一档 */
+@media (min-aspect-ratio: 1/1) {
+  [data-scene="sakura"] .brand::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .54), rgba(16, 40, 96, .38) 55%, rgba(16, 40, 96, .26) 76%, rgba(16, 40, 96, 0)); }
+  [data-scene="sakura"] .projects::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .58), rgba(16, 40, 96, .36) 60%, rgba(16, 40, 96, 0)); }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  [data-scene="sakura"] .brand::before { background: radial-gradient(50% 42% at 50% 58%, rgba(16, 40, 96, .70), rgba(16, 40, 96, .64) 52%, rgba(16, 40, 96, .38) 76%, rgba(16, 40, 96, 0)); }
+}
 /* 竖屏：字块整体上移，落在近景花枝和远景花团之间的天上，向下提示仍在屏底。--lift 是底部留白：手机 12svh、宽一些的 20svh；
  * 再受第二项限制（屏高 − 花枝下沿约 min(75vw, 52svh)，平板上是那根垂枝的梢 − 字块 360px），放不下就少抬或不抬，接近正方的窗口也不会顶进花里 */
-@media (max-aspect-ratio: 1/1) {
+@media (max-aspect-ratio: 9999/10000) {
   [data-scene="sakura"] .hero { --lift: min(12svh, 100svh - min(75vw, 52svh) - 360px); padding-bottom: max(28px, env(safe-area-inset-bottom), var(--lift)); }
   [data-scene="sakura"].has-more .hero { padding-bottom: max(68px, env(safe-area-inset-bottom) + 58px, var(--lift)); }
   [data-scene="sakura"] .brand::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .5), rgba(16, 40, 96, .26) 60%, rgba(16, 40, 96, 0)); }  /* 抬高以后标语离开了底边最深的那段压暗，暗晕跟着字深一点 */
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 600px) { [data-scene="sakura"] .hero { --lift: min(20svh, 100svh - min(75vw, 52svh) - 360px); } }
-@media (max-aspect-ratio: 1/1) and (max-height: 770px) {  /* 矮手机（含浏览器工具栏占掉一截的大屏手机）：商标收一点，字块别被顶进上面的花枝 */
+@media (max-aspect-ratio: 9999/10000) and (min-width: 600px) { [data-scene="sakura"] .hero { --lift: min(20svh, 100svh - min(75vw, 52svh) - 360px); } }
+@media (max-aspect-ratio: 9999/10000) and (max-height: 770px) {  /* 矮手机（含浏览器工具栏占掉一截的大屏手机）：商标收一点，字块别被顶进上面的花枝 */
   [data-scene="sakura"] .mark { width: 124px; }
   [data-scene="sakura"].has-more .mark { width: 96px; }  /* 有向下提示时底部还要让 58px，字块内部再收紧一点 */
   [data-scene="sakura"].has-more .hero { padding-bottom: max(60px, env(safe-area-inset-bottom) + 54px); }
@@ -80,7 +88,7 @@
 /* 白云落到字下面时压得住，别处仍是亮的蓝天 */
 .dusk { position: absolute; inset: 0; opacity: 0; will-change: opacity; background: radial-gradient(64% 72% at 50% 50%, rgba(14, 62, 136, .6), rgba(14, 62, 136, .5) 60%, rgba(14, 62, 136, .2)); }
 /* 手机、竖屏 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   .veil { background: linear-gradient(0deg, rgba(22, 58, 122, .74), rgba(22, 58, 122, .58) 45%, rgba(22, 58, 122, .22) 68%, rgba(22, 58, 122, 0) 88%); }  /* 竖屏的 motto 和目录落在压下来的远景花团上：整片从底往上渐变压暗，不出边、看不出块 */
   .dusk { background: linear-gradient(rgba(14, 62, 136, .42), rgba(14, 62, 136, .6) 16%); }  /* 字从上排到下，整片压匀 */
 }

@@ -165,11 +165,12 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;vec2 p=a.xy+
     tall = a < 1; L.k = k;
     L.skyW = tall ? W * 1.06 : Math.max(W * 1.06, H * .42 * 4.2324 * .8);
     L.F = L.skyW * (tall ? .85 : .387);
-    // 海平线：近方形的竖屏放低一点，云塔不顶到头；手机上字块占得多，抬高一点
-    L.yH = H * (!tall ? .42 : W < 761 ? Math.max(.288, Math.min(.35, .35 - (a - .46) * .5)) : .3715 + Math.max(0, Math.min(1, (a - .5625) / .1875)) * .05);
+    // 海平线：近方形的竖屏放低一点，云塔不顶到头；手机上字块占得多，抬高一点，横放时也是
+    L.yH = H * (!tall ? .42 - .09 * Math.max(0, Math.min(1, (520 - H) / 100)) : W < 761 ? Math.max(.288, Math.min(.35, .35 - (a - .46) * .5)) : .3715 + Math.max(0, Math.min(1, (a - .5625) / .1875)) * .05);
     L.skyH = tall ? Math.min(L.skyW / d.asp, L.yH * (W < 761 && H <= 700 ? .98 : 1.08)) : L.skyW / d.asp;   // 矮手机上云塔压低一点，不伸到顶栏后面
     L.D = tall ? Math.min(W * .214, H * .118) : H * .172; L.yw = L.yH + L.D;
-    if (tall && W < 761 && H <= 700 && L.yw > H - 380) { L.yw = H - 380; L.yH = Math.min(L.yH, L.yw - H * .085); L.D = L.yw - L.yH; }   // 矮手机：字块贴着屏底、高度固定，水线停在商标上沿以上
+    var top = H - (W < 761 ? 380 : 350 + W * .226);   // 矮手机、接近方形的大竖窗口：字块贴着屏底，水线停在商标上沿以上
+    if (tall && (W < 761 ? H <= 700 : W >= 1000) && L.yw > top) { L.yw = top; L.yH = Math.min(L.yH, L.yw - H * .085); L.D = L.yw - L.yH; }
     L.unit = tall ? W : W * .62;   // 起伏的尺度
     if (art && set && load(k) !== set) load(k).ready.then(function () { set = load(L.k); });   // 转屏：另一套下好再换
   };

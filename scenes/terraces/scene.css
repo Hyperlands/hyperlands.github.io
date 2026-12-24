@@ -1,9 +1,9 @@
 /* 场景「梯田晨光」：排版（竖屏叠放居中，横屏收在左下，都落在脚下的静水上）、秧苗花饰、没有 WebGL 时的静态图 */
 .s-terraces { background: linear-gradient(#C4A4CC, #F2BEB4 20%, #7F7C9C 32%, #6A6A62 48%, #7D79B4 62%, #3A3F7A 78%, #232752); }
 .s-terraces.no-gl { background: url(still-l.webp) 50% 60% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-terraces.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
-@media (max-aspect-ratio: 1/1) and (max-width: 999px) { .s-terraces.no-gl { background-position: 50% 88%; } }
-@media (max-aspect-ratio: 1/1) and (max-width: 760px) { .s-terraces.no-gl { background: url(still-m.webp) 50% 100% / cover; } }  /* 手机上田埂离底边是定长，另拍一张，贴着底边放 */
+@media (max-aspect-ratio: 9999/10000) { .s-terraces.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
+@media (max-aspect-ratio: 9999/10000) and (max-width: 999px) { .s-terraces.no-gl { background-position: 50% 88%; } }
+@media (max-aspect-ratio: 9999/10000) and (max-width: 760px) { .s-terraces.no-gl { background: url(still-m.webp) 50% 100% / cover; } }  /* 手机上田埂离底边是定长，另拍一张，贴着底边放 */
 /* 静态图不会跟着往下沉，第二屏背后垫上静水的深色，白字才读得清 */
 [data-scene="terraces"]:has(.s-terraces.no-gl) .more { border-image: linear-gradient(rgba(24, 26, 62, 0), rgba(24, 26, 62, .92) 15vh) fill 0 / 0 / 0 100vw; }  /* 用 border-image 往两边铺满整幅：它不受 .more 的裁切，也不撑出滚动条 */
 
@@ -32,11 +32,11 @@
   [data-scene="terraces"] .projects { width: clamp(400px, 31vw, 790px); margin: 2.4vh 0 0; }
 }
 /* 竖屏：叠放居中，落在静水中间 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   [data-scene="terraces"] .projects { margin-inline: 0; }
   [data-scene="terraces"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {
   [data-scene="terraces"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 66.6svh; }
   [data-scene="terraces"] .mark { width: 13.9vw; }
   [data-scene="terraces"] .name { font-size: 5.83vw; }
@@ -51,7 +51,7 @@
   [data-scene="terraces"] .top { padding: 26px 30px; }
   [data-scene="terraces"] .pill { font-size: 16px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在静水上 */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在静水上 */
   .has-more[data-scene="terraces"] .hero { padding-bottom: 52px; }
   [data-scene="terraces"] .mark { width: 72px; }
   [data-scene="terraces"] .motto { margin-top: 2px; }

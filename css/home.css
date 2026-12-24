@@ -205,8 +205,8 @@ html[lang="en"] .is-live .project .t-zh, html:not([lang="en"]) .is-live .project
 @media (hover: hover) { :is(.rest, .foot a, .foot button):hover::after { transform: scaleX(1); } }
 .foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(4px, 3vw, 20px);  /* 五项在手机上排成两行 */ padding-bottom: max(20px, env(safe-area-inset-bottom)); }
 
-/* 手机：字和目录居中落在下半屏 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+/* 手机：字和目录居中落在下半屏。竖屏一律写 max-aspect-ratio: 9999/10000：横屏那套从 1/1 起，正方形的窗口算横屏（场景脚本也是），写 1/1 会两套一起生效 */
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   .hero { align-items: center; padding: 96px 20px max(28px, env(safe-area-inset-bottom)); }
   .top { padding: 16px 16px; }
   .scenes { right: 16px; max-width: calc(100vw - 32px); }
@@ -217,11 +217,14 @@ html[lang="en"] .is-live .project .t-zh, html:not([lang="en"]) .is-live .project
   .list { grid-template-columns: minmax(0, 1fr); }
   .more { width: min(100%, 860px); }
 }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) and (max-width: 999px) {  /* 列表长了会落到品牌字上：展开时字先淡下去，点空白处只收起列表 */
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) and (max-width: 999px) {  /* 列表长了会落到品牌字上：展开时字先淡下去，点空白处只收起列表 */
   .hero { transition: opacity 350ms ease; }
   .top:has([aria-expanded="true"]) ~ .hero { opacity: 0; pointer-events: none; }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {  /* 竖过来的大屏：第二屏的字和行距放大一档 */
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {  /* 竖过来的大屏：第二屏的字和行距放大一档 */
+  /* 场景用 padding-top 定字从哪一高度开始；窗口接近方形、下面放不下时，整块改为贴着底边往上排，目录不掉出首屏。樱花本来就从底边排起，芒草上下分开，不用 */
+  html[data-scene]:not([data-scene="sakura"], [data-scene="moon-grass"]) .hero { height: 100svh; justify-content: flex-end; }
+  html[data-scene]:not([data-scene="sakura"], [data-scene="moon-grass"]) .projects { margin-bottom: auto; }
   .more { width: min(100%, 1040px); gap: 120px; }
   .scenes { --row: 54px; right: 30px; font-size: 18px; }
   .scenes::before { top: -470px; right: -440px; width: calc(100% + 920px); height: calc(100% + 880px); border-bottom-left-radius: 50%; filter: blur(200px); }
