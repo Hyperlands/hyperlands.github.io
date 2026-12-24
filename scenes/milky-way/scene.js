@@ -28,13 +28,13 @@ uniform vec4 uLa;        // 山谷图：左、上、宽、高
 uniform vec4 uMirR;      // 倒影小图盖住的 左、宽、高，地平线 y
 uniform float uVe;       // 薄云有多浓：刚打开时没有，之后才来
 uniform float uUp;       // 开场：星空从地平线往上亮到哪 0～1
-uniform sampler2D uGa,uCi,uLand;
+uniform sampler2D uGa,uCi,uLand;uniform float uHv;   // uHv：银河换成大图后，写死层数的取样要多退 log2(up) 层
 vec2 at(vec4 f){return vec2(f.x,-f.y)/uR.z+vec2(0,uR.y);}
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 // 天空坐标：银河和星都定在这上面，一起极慢地转。y 从地平线往上
 vec2 heaven(vec2 p){vec2 a=vec2(p.x-uQ.x,uQ.y-p.y)/uQ.z-uRo.zw;return vec2(a.x*uRo.x+a.y*uRo.y,a.y*uRo.x-a.x*uRo.y)+uRo.zw;}
 vec2 earth(vec2 q){vec2 a=q-uRo.zw;a=vec2(a.x*uRo.x-a.y*uRo.y,a.y*uRo.x+a.x*uRo.y)+uRo.zw;return vec2(uQ.x+a.x*uQ.z,uQ.y-a.y*uQ.z);}
-vec3 galaxy(vec2 q,float lod){vec2 u=vec2(q.x+.5,1.-(q.y+.055)/1.3331);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec3(0);return textureLod(uGa,u,lod).rgb;}
+vec3 galaxy(vec2 q,float lod){vec2 u=vec2(q.x+.5,1.-(q.y+.055)/1.3331);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec3(0);return textureLod(uGa,u,lod+step(.5,lod)*uHv).rgb;}
 float shown(float h){return smoothstep(0.,.42,uUp*1.45-h*1.02);}
 // 高空薄云 0～1：照片只当丝缕的纹理，哪里有由慢慢变的一张大图定
 float veil(vec2 p,float lod){
@@ -223,7 +223,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
   gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, buf.byteLength, gl.DYNAMIC_DRAW); gl.bindVertexArray(null);
 
   // —— 图：只下当前这套 ——
-  var ga = G.image('scenes/milky-way/galaxy.avif', { mip: true }), ci = G.image('scenes/milky-way/cirrus.webp', { mip: true, repeat: true }), pl = G.image('scenes/milky-way/plants.avif', { alpha: true, mip: true });
+  var ga = G.image('scenes/milky-way/galaxy.avif', { mip: true, hd: 'scenes/milky-way/galaxy-4k.avif' }), ci = G.image('scenes/milky-way/cirrus.webp', { mip: true, repeat: true }), pl = G.image('scenes/milky-way/plants.avif', { alpha: true, mip: true });
   var both = Promise.all([ga.ready, ci.ready, pl.ready]), sets = {}, frames = new Float32Array(36 * 4);
   FR.forEach(function (f, i) { frames.set([f[0], f[1], f[2], f[3], f[4]], i * 8); }); frames.set(ATLAS, 35 * 4 + 2);
   function load(k) {
@@ -318,7 +318,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
     var gu = gust.map(function (g) { var q = G.t - g[0]; return [-.25 + q * .62, q < 6 ? g[1] : 0]; }), big = gust[1], q = G.t - big[0], lw = L.lw, lh = lw * d.land;
     var rip = q < 4.2 ? Math.sin(Math.min(1, q / 4.2) * Math.PI) * big[1] : 0, f = 3.9 * .15 / d.near * (Math.pow(Math.min(1, v / .62), 1.35) + Math.max(0, v - .62) * 1.6 + G.more * .4), sq = 1 + .62 * ease(v) + .3 * Math.min(1, G.more), mh = Math.max(L.yH * 1.05, H * .90);
     var com = C; com.uR = [W, H, G.K]; com.uT = [t, v, ca, cb]; com.uQ = [cx + (P ? 0 : -W * .004), yH, L.S, L.yH]; com.uRo = [Math.cos(an), Math.sin(an), .85, .5]; com.uLa = [cx - lw / 2 - G.mx * 2, yH - lh, lw, lh]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH];
-    com.uUp = up; com.uVe = .45 * up + .55 * ease((G.t - 7) / 10); com.uGa = ga.tex; com.uCi = ci.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = G.text(); com.uCm = [cx, yH, f, .30 + .70 * up]; com.uGu = [].concat(gu[0], gu[1]);
+    com.uUp = up; com.uVe = .45 * up + .55 * ease((G.t - 7) / 10); com.uGa = ga.tex; com.uHv = Math.log2(ga.up); com.uCi = ci.tex; com.uLand = set.land.tex; com.uNoise = G.noise; com.uTx = G.text(); com.uCm = [cx, yH, f, .30 + .70 * up]; com.uGu = [].concat(gu[0], gu[1]);
     com.uF = frames; com.uI = pl.tex; com.uFl = lights; com.uSt = [Math.max(.52, Math.min(.86, .40 + (P ? W : W * .55) / 3400)), W * 1.24 / ms, 1, W < 480 ? 262 : W < 1000 ? 330 : 400];
     swarm(t, it, v, com); water.step(t);
     // 流星飞到哪了
