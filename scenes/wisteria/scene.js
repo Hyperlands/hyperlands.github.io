@@ -13,12 +13,12 @@ homeScenes.wisteria.mount = function (box, opt) {
   // 都按照片像素记（竖 1530×2720，横 2720×1530）。hz 远岸的水边；yw 树下的水面在哪（倒影从这里对折）；lamp 花后面的暖光 [x，y，多大，多强]；land、tree 两张图在照片里的位置
   // ys 每一列石头脚下的水边，一列隔 ds；rows 花串沿着哪条枝挂 [第几层（0 枝后，1 枝前），串数，最短，最长，折线…]
   var sizes = {
-    p: { w: 1530, h: 2720, hz: 1565, yw: 1672, lamp: [[1120, 1230, 330, 1], [1140, 930, 330, .78], [650, 1130, 300, .30], [1480, 1090, 260, .62]], land: [0, 760, 1530, 1900], tree: [0, 200, 1530, 1690], ds: 22,
-      ys: [1570,1570,1570,1570,1569,1569,1569,1568,1568,1568,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1567,1568,1568,1569,1570,1572,1574,1577,1580,1583,1587,1590,1593,1596,1599,1603,1607,1613,1621,1631,1645,1660,1676,1692,1706,1718,1729,1738,1746,1752,1759,1765,1770,1776,1782,1788,1795,1802,1809,1817,1826,1835,1844,1852,1858,1864,1868,1871,1873],
+    p: { w: 1530, h: 2720, hz: 1565, yw: 1672, lamp: [[1120, 1230, 330, 1], [1140, 930, 330, .78], [650, 1130, 300, .30], [1480, 1090, 260, .62]], land: [0, 760, 1530, 1999.6], foot: [686.9, 1571.8, 1530, 2165.1], tree: [0, 200, 1530, 1690], ds: 22,
+      ys: [1570,1570,1570,1570,1570,1569,1569,1569,1569,1568,1567,1567,1567,1567,1566,1567,1567,1566,1567,1568,1568,1568,1568,1568,1569,1569,1569,1569,1574,1582,1587,1590,1610,1616,1709,1714,1719,1724,1727,1730,1743,1745,1745,1754,1757,1845,1864,1868,1869,1869,1868,1867,1867,1865,1864,1808,1913,1914,1917,1922,1925,1925,1924,1923,1921,1916,1911,1899,1897,1897],
       rows: [
         [0, 15, 300, 420, 640, 560, 900, 480, 1160, 400, 1540, 420], [0, 14, 280, 400, 420, 760, 700, 700, 1000, 640, 1300, 700, 1540, 700], [0, 24, 260, 400, 520, 930, 820, 850, 1160, 850, 1540, 860], [0, 22, 200, 320, 600, 1080, 860, 1120, 1160, 1020, 1540, 1010], [0, 15, 170, 270, 860, 1270, 1060, 1270, 1270, 1300],
         [1, 11, 260, 400, 1090, 330, 1230, 285, 1350, 320, 1540, 370], [1, 17, 330, 480, 590, 530, 720, 490, 860, 520, 1000, 500, 1110, 500], [1, 9, 170, 290, 390, 725, 480, 675, 610, 690], [1, 6, 320, 420, 640, 800, 960, 720], [1, 12, 340, 500, 1170, 660, 1290, 630, 1420, 620, 1540, 650], [1, 18, 330, 510, 118, 915, 240, 880, 360, 860, 520, 870, 670, 865], [1, 15, 230, 370, 262, 1265, 400, 1240, 520, 1225, 640, 1200], [1, 10, 190, 300, 645, 1455, 740, 1410, 880, 1390], [1, 5, 160, 240, 900, 1300, 1050, 1290]] },
-    l: { w: 2720, h: 1530, hz: 998, yw: 1120, lamp: [[1900, 740, 330, 1], [1930, 470, 340, .78], [1420, 650, 300, .30], [2280, 600, 280, .62]], land: [0, 0, 2720, 1440], tree: [660, 0, 2720, 1040], ds: 40, ys: [1020,1020,1020,1019,1019,1018,1018,1017,1016,1016,1015,1013,1012,1011,1010,1008,1007,1006,1005,1004,1004,1003,1003,1002,1002,1002,1002,1002,1002,1004,1005,1008,1011,1015,1019,1025,1031,1039,1049,1062,1078,1096,1116,1136,1155,1172,1187,1200,1213,1225,1237,1249,1261,1274,1287,1299,1309,1319,1326,1334,1340,1348,1356,1365,1375,1385,1394,1402], rows: [
+    l: { w: 2720, h: 1530, hz: 998, yw: 1120, lamp: [[1900, 740, 330, 1], [1930, 470, 340, .78], [1420, 650, 300, .30], [2280, 600, 280, .62]], land: [0, 0, 2720, 1440], foot: [1361.1, 958.3, 2720, 1548.6], tree: [660, 0, 2720, 1040], ds: 40, ys: [1021,1021,1020,1019,1019,1019,1019,1019,1018,1018,1015,1014,1014,1012,1010,1008,1007,1007,1006,1005,1004,1003,1003,1003,1001,1001,1002,1001,1001,1003,1002,1004,1006,1006,1023,1030,1033,1033,1035,1038,1115,1121,1131,1135,1155,1156,1166,1167,1267,1272,1270,1268,1269,1264,1194,1239,1246,1253,1378,1383,1388,1390,1388,1379,1374,1353,1359,1358,1348], rows: [
         [0, 20, 300, 430, 1120, 60, 1500, -50, 2100, -70, 2750, -40], [0, 20, 280, 420, 1230, 330, 1600, 250, 2000, 230, 2400, 200, 2750, 230], [0, 30, 260, 420, 1280, 440, 1650, 380, 2050, 420, 2750, 430], [0, 26, 200, 330, 1380, 640, 1650, 650, 1950, 560, 2300, 560, 2750, 520], [0, 17, 170, 280, 1610, 800, 1850, 795, 2050, 800],
         [1, 17, 300, 430, 1100, 70, 1350, 0, 1650, -60, 1950, -40], [1, 16, 360, 520, 1930, 50, 2220, 10, 2480, 20, 2750, -30], [1, 20, 340, 520, 800, 295, 960, 262, 1150, 245, 1450, 305], [1, 7, 320, 430, 1340, 250, 1640, 170], [1, 17, 240, 380, 962, 690, 1100, 655, 1250, 640, 1370, 620], [1, 12, 190, 310, 1380, 890, 1500, 845, 1660, 815], [1, 7, 160, 250, 1690, 760, 1870, 725], [1, 8, 240, 360, 2360, 370, 2750, 320]] }
   };
@@ -40,7 +40,7 @@ float field(vec2 p){float s=0.;for(int i=0;i<4;i++){vec2 d=(p-uLp[i].xy)/uLp[i].
   var WORLD = VIEW + `
 uniform vec4 uCl;        // 云图：一张盖多宽、多高（CSS 像素），图底离地平线多高
 uniform vec4 uLa;        // 远岸：左、上、宽、高
-uniform sampler2D uCd,uLand;uniform float uHvL;   // uHvL：换成大图后 mip 要多退几层
+uniform sampler2D uCd,uLand,uFoot;uniform vec4 uFo;uniform float uHvL;   // uHvL：换成大图后 mip 要多退几层
 vec3 night(vec2 p){   // 没有云的夜空：深靛蓝，往地平线泛一点紫，靠树那边被花光映暖
   float h=clamp((uHz.x-p.y)/uHz.y,0.,1.2);vec3 c=mix(vec3(.205,.185,.345),vec3(.118,.122,.270),smoothstep(0.,.42,h));c=mix(c,vec3(.062,.070,.182),smoothstep(.25,1.05,h));
   vec2 d=(p-uLp[1].xy)/vec2(uHz.y*.62,uHz.y*.50);c+=vec3(.110,.052,.060)*exp(-dot(d,d))*(.55+.45*uLp[1].w)*lit(.55,.5);return c*mix(.30,1.,lit(.75,.7));
@@ -82,8 +82,6 @@ void main(){vec2 u=gl_FragCoord.xy/uMz,p=vec2(uMirR.x+u.x*uMirR.y,uMirR.w-u.y*uM
 out vec4 o;
 uniform vec4 uRp[${RN}];     // 涟漪：水面上的 x、z，过了几秒，多大
 uniform vec4 uGd;            // 没滚动时的水边 y、水边以下多高，页面滚过几屏，手机 1
-uniform float uYs[${YN}];    // 每一列石头脚下的水边（照片像素）
-uniform float uDs;           // 一列隔多少照片像素
 vec3 cap(vec3 c,float top,float m){float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/top,4.),-.25);return c*mix(1.,sqrt(k/l),m);}   // 亮处柔和封顶，暗处不动；整幅横着一样，不跟着字块走，所以看不出边
 void main(){
   vec2 p=at(gl_FragCoord),u=(p-uLa.xy)/uLa.zw;vec3 c;
@@ -99,13 +97,12 @@ void main(){
     float g=lum(c);c=mix(c,g*vec3(1.05,.86,1.42),.22*smoothstep(.06,.5,e0));
     c=c*k+vec3(.020,.022,.066)*smoothstep(.0,.5,e0)*mix(.25,1.,uT.w);
     c*=1.+clamp(wv.y*8.,-.22,.36)*mix(1.,.7,smoothstep(.2,.8,e0));ring=max(ring,-.45);c+=ring*(vec3(.17,.14,.24)+c*.8)*(.35+k);
-    // 石头和岸的倒影：按每一列自己的水边对折
-    float px=(p.x-uQ.x)/uQ.z,i=clamp(px/uDs,0.,${YN - 1}.),ys=mix(uYs[int(i)],uYs[min(int(i)+1,${YN - 1})],fract(i)),y0=(p.y-uQ.y)/uQ.z,m=2.*ys-y0;
-    float hp=(uHz.x-uQ.y)/uQ.z;if(y0>ys-60.&&m>hp-60.){vec2 q=(vec2(px+wv.x*260.,m+wv.y*420.)*uQ.z+uQ.xy-uLa.xy)/uLa.zw;vec4 l=bank(q,3.5);float a=l.a*smoothstep(-60.,20.,y0-ys)*smoothstep(4.,80.,ys-hp)*smoothstep(hp-60.,hp+40.,m)*exp(-max(y0-ys,0.)/130.);c=mix(c,earth(l.rgb,p,0.)*vec3(.42,.42,.62),a*.82);}
-    
+    // 石头和岸的倒影：每块石头各按自己的水线对折，事先算好存成一张小图（实拍岸.py），这里只加水波
+    vec2 fu=(p+vec2(wv.x*620.,wv.y*560.)*uQ.z-uFo.xy)/uFo.zw;if(fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.){vec4 l=texture(uFoot,vec2(fu.x,fu.y*.5));c=mix(c,earth(l.rgb,p,0.)*vec3(.78,.76,1.02),l.a*.90);}
     float gd=lum(c);c=mix(c,gd*vec3(.92,.86,1.62),smoothstep(.15,.06,gd)*.75);                                                              // 暗水里不留褐色和绿色，都归到靛紫
     float dp=smoothstep(.85,1.4,e0);c=mix(c,vec3(.062,.056,.138)*(.80+.40*noise(vec2(p.x/uR.y*1.6+uT.x*.02,py*2.2)).x)+c*.62,dp*.78);                            // 第二屏：水深下去，倒影只剩隐约几分
-    if(u.y<1.){vec4 l=texture(uLand,clamp(u,vec2(.001),vec2(.999)));c=mix(c,earth(l.rgb,p,1.-smoothstep(mix(.22,.34,uQ.w),.52,u.x))*mix(1.,.80,smoothstep(.55,1.,u.y)),l.a);}
+    if(u.y<1.){vec4 l=texture(uLand,clamp(u,vec2(.001),vec2(.999)));vec3 e=earth(l.rgb,p,1.-smoothstep(mix(.22,.34,uQ.w),.52,u.x));
+      vec2 v=(p-uFo.xy)/uFo.zw;if(v.x>0.&&v.y>0.&&v.y<1.)e+=l.rgb*vec3(1.75,.98,.62)*texture(uFoot,vec2(v.x,.5+v.y*.5)).r*(field(p)+.20*uT.w);c=mix(c,e,l.a);}   // 石头朝灯的上沿沾一点暖光
   }
   if(p.y>uHz.x-.16*uR.y&&p.y<uHz.x+.08*uR.y)c=fog(c,p);
   float gl=field(p);c+=vec3(.170,.082,.052)*gl*(p.y<uHz.x?1.:exp(-(p.y-uHz.x)/(uR.y*.05)))*.75;                                       // 花后面的空气也被照亮
@@ -204,11 +201,11 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   }
   function load(k) {
     if (sets[k]) return sets[k];
-    var d = sizes[k], o = sets[k] = { ok: false, land: G.image(k === 'p' ? 'scenes/wisteria/land-p.avif' : 'scenes/wisteria/land-l.avif', { alpha: true, mip: true, hd: k === 'p' ? 'scenes/wisteria/land-p-4k.avif' : 'scenes/wisteria/land-l-4k.avif' }), tree: G.image(k === 'p' ? 'scenes/wisteria/tree-p.avif' : 'scenes/wisteria/tree-l.avif', { alpha: true, mip: true, hd: k === 'p' ? 'scenes/wisteria/tree-p-4k.avif' : 'scenes/wisteria/tree-l-4k.avif' }) };
+    var d = sizes[k], o = sets[k] = { ok: false, foot: G.image(k === 'p' ? 'scenes/wisteria/foot-p.avif' : 'scenes/wisteria/foot-l.avif', { alpha: true }), land: G.image(k === 'p' ? 'scenes/wisteria/land-p.avif' : 'scenes/wisteria/land-l.avif', { alpha: true, mip: true, hd: k === 'p' ? 'scenes/wisteria/land-p-4k.avif' : 'scenes/wisteria/land-l-4k.avif' }), tree: G.image(k === 'p' ? 'scenes/wisteria/tree-p.avif' : 'scenes/wisteria/tree-l.avif', { alpha: true, mip: true, hd: k === 'p' ? 'scenes/wisteria/tree-p-4k.avif' : 'scenes/wisteria/tree-l-4k.avif' }) };
     var A = hang(d); o.list = A.filter(function (a) { return a[4] === 1; }); o.n = A.length; o.back = A.filter(function (a) { return !a[4]; }).length; o.ys = new Float32Array(YN); for (var i = 0; i < YN; i++) o.ys[i] = d.ys[Math.min(i, d.ys.length - 1)];
     var flat = []; A.forEach(function (a) { flat.push.apply(flat, a); }); o.vao = gl.createVertexArray(); o.vbo = gl.createBuffer(); gl.bindVertexArray(o.vao); gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(flat), gl.STATIC_DRAW);
     [0, 1].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
-    o.ready = Promise.all([all, o.land.ready, o.tree.ready]).then(function () { o.ok = true; }); return o;
+    o.ready = Promise.all([all, o.foot.ready, o.land.ready, o.tree.ready]).then(function () { o.ok = true; }); return o;
   }
   var water = SceneGL.water(G, { sizeA: 1.7, sizeB: .36, slopeA: .013, slopeB: .017, g: .10, dir: [.25, -1], waves: 24, seed: 67 });
   var ms = G.phone ? 512 : 1024, mir = G.target(ms, ms, { mip: true });
@@ -260,6 +257,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     for (i = lake.length - 1; i >= 0; i--) {
       f = lake[i]; var n = Math.sin(t * .13 + f.p) * .003; f.x += dt * (f.vx + n + wv * .055); f.z += dt * (f.vz + Math.cos(t * .11 + f.p * 2) * .002); f.spin += dt * (f.vs + wv * .5 * (f.p > 3 ? 1 : -1));
       var z = f.z - fwd; if (z < .12) continue; dy = F / z; x = L.cx + f.x * dy; y = yH + dy; sz = dy * SIZE * f.s; var y0 = L.yH + F / f.z, x0 = W / 2 + f.x * F / f.z;
+      if (!f.gone && shore(x0, y0)) f.gone = 1;   // 漂到石头跟前就淡掉，不爬上石头
       if (x0 > W + 90 || x0 < -90 || y0 < L.yH + 8) { lake.splice(i, 1); continue; }
       var ok = free(x0, y0, sz * .55 + 6) ? 1 : 0; f.a += ((f.gone ? 0 : ok) - f.a) * (1 - Math.exp(-dt / (f.gone ? 2.5 : 1.2))); if (f.gone && f.a < .01) { lake.splice(i, 1); continue; }
       if (y < -90 || y > H + 90) continue; var tl = Math.acos(Math.min(.90, .16 + dy / F * .74)), bk = Math.sin(t * 1.1 + f.p) * .06 + wv * .10 * Math.sin(t * 5 + f.p), dk = ease((y0 - L.yH) / (H - L.yH) * 1.1), br = (.98 - .34 * dk) * (.35 + .65 * D);
@@ -307,8 +305,8 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     d.lamp.forEach(function (l, i) { var s = t - T0 - 7; lamps.set([ox + l[0] * k, oy + l[1] * k, l[2] * k, l[3] * (.90 + .13 * Math.cos(s * .26 + i * .9) + .07 * Math.sin(s * .11 + i * 2.1))], i * 4); });   // 暖光缓缓明暗，几处不同步；入场刚停下时正好最亮
     var mh = Math.max((d.hz + (d.yw - d.hz) * 2 - (P ? 160 : 0)) * k, L.yH), sq = 1 + 1.1 * ease(v) + .5 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.35, L.yH * 1.2) : Math.max(W * 1.04, L.yH * 2.2), dw = (d.yw - d.hz) * k;
     com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [ox, oy, k, P ? 0 : 1]; com.uHz = [yH, L.S, dw, cx]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uLp = lamps; com.uCl = [cw, cw * CH * (P ? 1.0 : .62), L.S * (P ? .24 : .30), 0];
-    com.uLa = [ox + d.land[0] * k, oy + d.land[1] * k, (d.land[2] - d.land[0]) * k, (d.land[3] - d.land[1]) * k]; com.uTr = [ox + d.tree[0] * k, oy + d.tree[1] * k, (d.tree[2] - d.tree[0]) * k, (d.tree[3] - d.tree[1]) * k];
-    com.uCd = cd.tex; com.uLand = set.land.tex; com.uHvL = Math.log2(set.land.up); com.uTree = set.tree.tex; com.uNoise = G.noise; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex; com.uTp = [P ? .62 : .42, W < 761 ? 90 : 130, page * H, 0];
+    com.uLa = [ox + d.land[0] * k, oy + d.land[1] * k, (d.land[2] - d.land[0]) * k, (d.land[3] - d.land[1]) * k]; com.uFo = [ox + d.foot[0] * k, oy + d.foot[1] * k, (d.foot[2] - d.foot[0]) * k, (d.foot[3] - d.foot[1]) * k]; com.uTr = [ox + d.tree[0] * k, oy + d.tree[1] * k, (d.tree[2] - d.tree[0]) * k, (d.tree[3] - d.tree[1]) * k];
+    com.uCd = cd.tex; com.uLand = set.land.tex; com.uFoot = set.foot.tex; com.uHvL = Math.log2(set.land.up); com.uTree = set.tree.tex; com.uNoise = G.noise; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex; com.uTp = [P ? .62 : .42, W < 761 ? 90 : 130, page * H, 0];
     water.step(t);
     function tree(mi) {   // 枝后的花、树干、枝前的花
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bloom.use(com); bloom.use({ uMi: mi }); part(0, set.back);
@@ -316,7 +314,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     }
     function part(from, n) { gl.bindVertexArray(set.vao); gl.bindBuffer(gl.ARRAY_BUFFER, set.vbo); [0, 1].forEach(function (i) { gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, from * 32 + i * 16); }); gl.drawArraysInstanced(gl.TRIANGLES, 0, NX * NY * 6, n); gl.bindVertexArray(null); }
     gl.disable(gl.BLEND); mir.bind(); mirP.use(com); mirP.use({ uMz: [ms, ms] }); G.fill(); tree(1); mir.mips();
-    G.screen(); main.use(com); main.use({ uMir: mir.tex[0], uW0: water.tex[0], uLk: [cx, L.F, L.fwd, .50], uLs: [water.size[0], water.size[1], gu[1][0], rp * 1.1], uMirR: [W / 2 - W * .62, W * 1.24, mh * sq, yH], uRp: rings, uGd: [L.yH, H - L.yH, page, W < 761 ? 1 : 0], uYs: set.ys, uDs: d.ds }); G.fill();
+    G.screen(); main.use(com); main.use({ uMir: mir.tex[0], uW0: water.tex[0], uLk: [cx, L.F, L.fwd, .50], uLs: [water.size[0], water.size[1], gu[1][0], rp * 1.1], uMirR: [W / 2 - W * .62, W * 1.24, mh * sq, yH], uRp: rings, uGd: [L.yH, H - L.yH, page, W < 761 ? 1 : 0] }); G.fill();
     if (yH + dw > -60) tree(0);
     if (ln) { gl.bindBuffer(gl.ARRAY_BUFFER, lvbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, leafB, 0, ln * 16); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); leaf.use(com); leaf.use({ uI: lv.tex, uF: lframes }); gl.bindVertexArray(lvao); gl.drawArraysInstanced(gl.TRIANGLES, 0, LS * LS * 6, ln); gl.bindVertexArray(null); gl.disable(gl.BLEND); }
   };
