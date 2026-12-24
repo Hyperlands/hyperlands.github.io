@@ -10,17 +10,17 @@ homeScenes['red-hills'].mount = function (box, opt) {
   // 长度一律以「镜头比云面高多少」为 1。plane 每座山离镜头多远：1/距离 = a + b·s + c·u（s 是地平线往下、u 是正中往右，都除以 F），依次是 远山、后山、中山、小丘、近坡
   var sizes = {
     p: { w: 1530, h: 2720, hz: 887, F: 1836, near: [0, 1120, 1530, 1010], rest: [0, 780, 1530, 640], moon: [772, .70, 31], cirrus: [1.55, .30, .16, .86], river: [1101, 1268, 900, 1360, 430, 1560, 26, 105],
-      pool: [[.185, .232, .16, .0, .22, 47, -2.9], [.0, .275, .13, -.03, .20, 71, -2.45], [-.30, .155, .15, -.04, .16, 59, .4], [-.05, .118, .12, .0, .14, 67, 3.2], [.36, .50, .20, -.13, .16, 83, 1.], [-.30, .42, .22, -.05, .10, 53, 4.]],
+      pool: [[.185, .232, .16, .0, .22, 47, -2.9], [.0, .275, .13, -.03, .20, 71, -2.45], [-.30, .155, .15, -.04, .16, 59, .4], [-.05, .118, .12, .0, .14, 67, 3.2], [.36, .50, .20, -.10, .15, 83, 1.], [-.30, .42, .22, -.05, .10, 53, 4.]],
       plane: [[.020, .20, 0], [.065, .25, 0], [.116, .25, 0], [.2126, .19, 0], [.240, .45, .16]] },
     l: { w: 2720, h: 1530, hz: 602, F: 2000, near: [0, 600, 2720, 930], rest: [0, 470, 2720, 660], moon: [688, .57, 24], cirrus: [1.30, .27, -.06, 1.62], river: [1556, 865, 1400, 930, 900, 1130, 22, 90],
-      pool: [[.12, .150, .14, .0, .18, 47, -2.9], [-.03, .185, .13, -.02, .14, 71, -2.45], [-.45, .115, .18, -.03, .12, 59, .4], [-.05, .085, .12, .0, .10, 67, 3.2], [.25, .34, .20, -.05, .10, 83, 1.], [-.42, .30, .24, -.02, .08, 53, 4.]],
+      pool: [[.12, .150, .14, .0, .18, 47, -2.9], [-.03, .185, .13, -.02, .14, 71, -2.45], [-.45, .115, .18, -.03, .12, 59, .4], [-.05, .085, .12, .0, .10, 67, 3.2], [.25, .34, .20, -.05, .10, 83, 1.], [-.17, .29, .10, .15, .05, 53, 4.]],
       plane: [[.020, .20, 0], [.060, .25, 0], [.095, .25, 0], [.145, .20, 0], [.200, .45, .10]] }
   };
   // 天色：离地平线多高（0 地平线，1 画面顶）处左、中、右三列的颜色；海色：地平线往下多深（1 是第一屏的底）处背光、受光两种颜色。照概念图取样
   var SKY = {
     p: [[0, 224, 172, 150, 252, 196, 156, 255, 220, 172], [.06, 222, 177, 156, 249, 200, 162, 255, 229, 184], [.14, 221, 180, 155, 250, 205, 168, 255, 236, 199], [.22, 220, 187, 163, 248, 212, 181, 255, 239, 207], [.32, 210, 191, 179, 240, 214, 193, 255, 240, 214], [.42, 200, 192, 190, 228, 212, 201, 254, 235, 217], [.52, 188, 188, 196, 214, 205, 205, 243, 226, 218], [.62, 172, 181, 200, 199, 199, 206, 227, 217, 218], [.72, 157, 173, 200, 186, 191, 207, 212, 208, 216], [.84, 143, 163, 197, 168, 177, 204, 190, 194, 213], [1, 127, 152, 192, 148, 163, 199, 164, 177, 205], [1.2, 116, 142, 186, 136, 152, 194, 150, 165, 200]],
     l: [[0, 214, 158, 138, 252, 190, 152, 255, 216, 172], [.08, 208, 160, 144, 254, 201, 162, 255, 236, 196], [.16, 200, 161, 148, 255, 207, 168, 255, 242, 208], [.24, 192, 163, 151, 253, 213, 180, 255, 243, 214], [.34, 182, 167, 160, 247, 218, 197, 255, 243, 222], [.44, 172, 168, 169, 237, 217, 205, 255, 243, 227], [.55, 159, 165, 178, 222, 211, 207, 252, 240, 228], [.66, 147, 161, 184, 206, 203, 209, 243, 235, 229], [.78, 134, 154, 185, 184, 189, 207, 229, 226, 229], [.90, 124, 149, 188, 166, 176, 204, 214, 214, 226], [1, 116, 143, 186, 154, 168, 201, 205, 206, 223], [1.2, 106, 134, 181, 142, 157, 196, 192, 196, 218]]
-  }, SEA = [[0, 226, 176, 156, 255, 230, 196], [.05, 216, 170, 158, 255, 227, 194], [.12, 190, 154, 160, 254, 217, 190], [.2, 158, 138, 164, 243, 203, 190], [.3, 120, 114, 158, 228, 194, 192], [.4, 90, 95, 146, 196, 176, 196], [.52, 65, 75, 126, 148, 146, 188], [.66, 50, 60, 108, 104, 116, 168], [.82, 40, 49, 93, 82, 95, 148], [1, 32, 40, 80, 66, 79, 130], [1.4, 32, 36, 76, 72, 78, 132], [2.2, 30, 33, 72, 74, 78, 134]];
+  }, SEA = [[0, 226, 176, 156, 255, 230, 196], [.05, 216, 170, 158, 255, 227, 194], [.12, 190, 154, 160, 254, 217, 190], [.2, 158, 138, 164, 243, 203, 190], [.3, 120, 114, 158, 228, 194, 192], [.4, 90, 95, 146, 196, 176, 196], [.52, 65, 75, 126, 148, 146, 188], [.66, 50, 60, 108, 104, 116, 168], [.82, 40, 49, 93, 82, 95, 148], [1, 32, 40, 80, 66, 79, 130], [1.3, 34, 41, 83, 92, 104, 158], [1.7, 31, 36, 78, 108, 118, 174], [2.2, 32, 36, 80, 112, 119, 178]];
   function table(rows, top) {   // 插成一条平滑的半精度贴图：没有色带，也没有折线的亮痕
     var N = 256, M = (rows[0].length - 1) / 3, d = new Float32Array(N * M * 4);
     for (var i = 0; i < N; i++) for (var s = 0; s < M; s++) for (var c = 0; c < 3; c++) {
@@ -43,6 +43,10 @@ uniform vec4 uLv;        // 云面平均多高，起伏多大，一阵风的前�
 uniform vec2 uXr;        // 云顶图左右盖到哪（屏宽的几倍）
 uniform vec2 uSw;        // 从右往左扫过的一道大光：到哪了（u），多亮
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+// 屏上（u，1/距离）和水平面上的位置互换。第一屏以下镜头不再低头，改成平着往前挪，云的纹理就不会放得太大、拉成长条
+float qa(){return .8*uGd.y/uQ.z;}
+vec2 spot(float u,float q){float a=qa();return q<a?vec2(u,1.)/q:vec2(u/a,1./a-(q-a)*min(1./(a*a),1.7/a));}
+vec2 back(vec2 P){float a=qa();return P.y*a>1.?vec2(P.x,1.)/P.y:vec2(P.x*a,a+(1./a-P.y)/min(1./(a*a),1.7/a));}
 vec2 at(vec4 f){return vec2(f.x,-f.y)/uR.z+vec2(0,uR.y);}
 // 太阳漏过来的光：一片片暖光从右往左慢慢扫过，云面和山坡问的是同一个函数。P 是水平面上的位置
 // 风从右后方吹向左前方：x 顺风、y 横风
@@ -54,7 +58,7 @@ float beam(vec2 P){float T=uT.x;vec2 q=vec2(P.x*.42+P.y*.10,P.y*.30)+vec2(T*.018
   var top = G.program(VIEW + `
 out vec4 o;uniform vec2 uMz;uniform sampler2D uFd;uniform vec4 uPool[${POOLS}];   // uPool：常高、常低的几处：u、1/距离、多宽、此刻高多少，见 pools()
 void main(){
-  vec2 m=gl_FragCoord.xy/uMz;float px=mix(uXr.x,uXr.y,m.x)*uR.x,q=max(m.y*m.y,1e-5)*uQ.w,z=1./q,T=uT.x,u=(px-uQ.x)/uQ.z;vec2 P=vec2(u*z,z);
+  vec2 m=gl_FragCoord.xy/uMz;float px=mix(uXr.x,uXr.y,m.x)*uR.x,q=max(m.y*m.y,1e-5)*uQ.w,z=1./q,T=uT.x,u=(px-uQ.x)/uQ.z;vec2 P=spot(u,q);z=max(z,1./qa());
   float fp=max(z*z*2.*sqrt(q*uQ.w)/uMz.y,(uXr.y-uXr.x)*uR.x/uQ.z*z/uMz.x);fp=max(fp,.085);        // 一格盖多大，太细的起伏在远处收掉；云顶本来就软，横着太细的会被视线拖成竖条，也不要
   vec2 A=wind(P),w=(noise(A*vec2(.50,.8)+vec2(-T*.010,T*.004)).xy-.5)*1.1+(noise(A*vec2(1.3,2.1)+vec2(-T*.020,-T*.008)).zw-.5)*.34,B=A+w;
   float s1=noise(B*vec2(.42,.80)+vec2(-T*.007,0.)).x,s2=noise(B*vec2(1.05,2.0)+vec2(-T*.017,T*.003)+7.).y,s3=noise(B*vec2(2.5,5.2)+vec2(-T*.044,T*.008)+3.).z;
@@ -69,9 +73,9 @@ void main(){
   // —— 受光：太阳低低地在右后方。朝太阳那边走几步，有更高的云挡着就在影子里 ——
   var light = G.program(VIEW + `
 out vec4 o;uniform vec2 uMz;uniform sampler2D uTop;
-float hh(vec2 P){float q=1./max(P.y,.05);vec2 m=vec2((P.x*q*uQ.z+uQ.x)/uR.x,sqrt(q/uQ.w));m.x=(m.x-uXr.x)/(uXr.y-uXr.x);return textureLod(uTop,clamp(m,.002,.998),0.).x;}
+float hh(vec2 P){vec2 b=back(P),m=vec2((b.x*uQ.z+uQ.x)/uR.x,sqrt(b.y/uQ.w));m.x=(m.x-uXr.x)/(uXr.y-uXr.x);return textureLod(uTop,clamp(m,.002,.998),0.).x;}
 void main(){
-  vec2 m=gl_FragCoord.xy/uMz;vec4 t=textureLod(uTop,m,0.);float px=mix(uXr.x,uXr.y,m.x)*uR.x,q=max(m.y*m.y,1e-5)*uQ.w,z=1./q;vec2 P=vec2((px-uQ.x)/uQ.z*z,z);
+  vec2 m=gl_FragCoord.xy/uMz;vec4 t=textureLod(uTop,m,0.);float px=mix(uXr.x,uXr.y,m.x)*uR.x,q=max(m.y*m.y,1e-5)*uQ.w,z=1./q;vec2 P=spot((px-uQ.x)/uQ.z,q);z=max(z,1./qa());
   const vec2 e=vec2(.90,.43);float oc=0.,st=.05*max(1.,z*.35),d=st;
   for(int i=0;i<7;i++){oc=max(oc,(hh(P+e*d)-t.x-d*.20)*min(1.,d*7.));d*=1.62;}
   float sl=(t.x-hh(P+e*st*1.2))/(st*1.2),sun=exp(-oc*16.);                                           // 迎光的坡、有没有被挡
@@ -87,12 +91,12 @@ void main(){
   vec2 p=vec2(gl_FragCoord.x/uMz.x*1.06-.03,(1.-gl_FragCoord.y/uMz.y)*1.04-.02)*uR.xy;float s=(p.y-uQ.y)/uQ.z,u=(p.x-uQ.x)/uQ.z;
   if(s<.0015){oT=vec4(1);oS=vec4(0);oF=vec4(1,0,1,0);return;}
   vec4 zi=1./max(vec4(uPl[1].x,uPl[2].x,uPl[3].x,uPl[4].x)+s*vec4(uPl[1].y,uPl[2].y,uPl[3].y,uPl[4].y)+u*vec4(uPl[1].z,uPl[2].z,uPl[3].z,uPl[4].z),.004);float zf=1./max(uPl[0].x+s*uPl[0].y,.004);
-  float yt=min(uLv.x+.46*max(uLv.y,.4)+uLv.w*.2,.97),yb=uLv.x-.42,dy=(yt-yb)/26.,L=sqrt(1.+s*s+u*u),dz=dy/s,j;{ivec2 b=ivec2(gl_FragCoord.xy);int x=b.x^b.y,y=b.y;j=(float(((x&1)<<3)|((y&1)<<2)|((x&2))|((y&2)>>1))+.5)/16.;}   // 4×4 一组各错开一格，soft 里正好平均掉
+  float yt=min(uLv.x+.46*max(uLv.y,.4)+uLv.w*.2,.97),yb=uLv.x-.42,dy=(yt-yb)/26.,sa=qa(),L=sqrt(1.+s*s+u*u),dz=dy/s,j;{ivec2 b=ivec2(gl_FragCoord.xy);int x=b.x^b.y,y=b.y;j=(float(((x&1)<<3)|((y&1)<<2)|((x&2))|((y&2)>>1))+.5)/16.;}   // 4×4 一组各错开一格，soft 里正好平均掉
   vec4 T=vec4(1),S=vec4(0);vec2 T2=vec2(1),S2=vec2(0);float mx=(p.x/uR.x-uXr.x)/(uXr.y-uXr.x);
   for(int i=0;i<26;i++){
-    float y=yt-(float(i)+j)*dy,z=(1.-y)/s;vec4 m=textureLod(uTop,vec2(mx,min(sqrt(1./(z*uQ.w)),.998)),0.);
+    float y=yt-(float(i)+j)*dy,z=s<sa?(1.-y)/s:1./(s+sa*(1./(1.-y)-1.));vec4 m=textureLod(uTop,vec2(mx,min(sqrt(1./(z*uQ.w)),.998)),0.);
     float in_=(m.x-y)/(m.z*1.5);if(in_<-.5)continue;
-    float r=smoothstep(-.5,1.3,in_);r*=r;float a=1.-exp(-r*mix(18.,44.,smoothstep(.2,.8,s))*min(dy/s*L,.6)),l=m.y*mix(.80,1.,exp(-max(m.x-y,0.)*7.))+.16*(1.-smoothstep(0.,1.,in_));    // 薄边透光，深处暗
+    float r=smoothstep(-.5,1.3,in_);r*=r;float a=1.-exp(-r*mix(18.,44.,smoothstep(.2,.8,s))*min(dy/min(s,sa)*L,.6)),l=m.y*mix(.80,1.,exp(-max(m.x-y,0.)*7.))+.16*(1.-smoothstep(0.,1.,in_));    // 薄边透光，深处暗
     vec4 f=clamp((zi-z)/dz+.5,0.,1.)*a;S+=T*f*l;T*=1.-f;vec2 g=vec2(clamp((zf-z)/dz+.5,0.,1.),1.)*a;S2+=T2*g*l;T2*=1.-g;
     if(T2.y<.01&&max(max(T.x,T.y),max(T.z,T.w))<.01)break;
   }
@@ -137,11 +141,12 @@ void main(){
   vec2 p=at(gl_FragCoord);float x=p.x/uR.x,s=(p.y-uQ.y)/uQ.z,u=(p.x-uQ.x)/uQ.z,f=(p.y-uQ.y)/uGd.y,T=uT.x,D=uT.z,py=p.y/uR.y+uGd.z;
   vec3 c=sky(p),hz=dome(.03,x);
   // 云的细节：按水平面上的位置取实拍云面的细纹，让低清晰度的云图放大以后边上有丝、面上有褶
-  float zz=(1.-uLv.x*.8)/max(s,.012);vec2 P=vec2(u*zz,zz),A=wind(P),fl=folds(A+(noise(A*vec2(.50,.8)+vec2(-T*.010,T*.004)).xy-.5)*.4);
+  float qz=max(s,.012)/(1.-uLv.x*.8),zz=max(1./qz,1./qa());vec2 P=spot(u,qz),A=wind(P),fl=folds(A+(noise(A*vec2(.50,.8)+vec2(-T*.010,T*.004)).xy-.5)*.4);
   float fd=(texture(uFd,fl).r-.5)*smoothstep(9.,3.,zz),fe=(texture(uFd,fl*2.7+vec2(-T*.006,.3)).r-.5)*smoothstep(3.6,1.2,zz),de=fd*.75+fe*.45;
   vec2 fu=vec2((x+.03)/1.06,1.-(p.y/uR.y+.02)/1.04)+vec2(fd,fe)*vec2(.010,.006)/max(zz,.6);
   vec4 fa=textureLod(uFa,fu,0.),fb=textureLod(uFb,fu,0.),fc=textureLod(uFc,fu,0.);
   #define FOG(col,t,l) fog(col,t,l,f,de)
+  {float k=smoothstep(.62,1.25,f),m=.40+.10*noise(P*vec2(.9,1.3)+T*.01).x;fc.w=mix(fc.w,clamp(m+(fc.w-m)*1.5+fd*mix(.30,.20,uT.w)+fe*.10-.06,0.,1.),k);}                    // 第二屏整屏是云：起伏的明暗拉开一点
   if(s>0.)c=FOG(c,fc.z,fc.w);
   vec2 ur=(p-uRs.xy)/uRs.zw,un=(p-uNr.xy)/uNr.zw;float sink=smoothstep(-.10,.10,p.y/uR.y-uVe.y+de*.10);
   if(ur.y>0.&&ur.y<1.){
@@ -151,11 +156,12 @@ void main(){
       m=mix(m*vec3(.62,.60,.80),m*vec3(1.35,1.20,1.02)+vec3(.10,.055,.015)*g,L);m=mix(m,hz*vec3(.92,.82,.84),dot(w,vec3(.80,.32,.12)));
       float tr=dot(w,vec3(fc.x,fa.x,fa.y)),l=dot(w,vec3(fc.y,fb.x,fb.y));c=mix(c,FOG(m,tr,l),cv);}
   }
+  fa*=smoothstep(.01,.22,fa);                                                                                                  // 只剩一点点透的地方当作全挡住，厚云里才不会渗出树的暗斑
   if(un.y>0.&&un.y<1.){
     vec4 t=texture(uNear,un);float cv=smoothstep(.04,.46,t.a);if(cv>0.){
       float w=smoothstep(.62,.88,t.a),L=beam(vec2(u,1.)/(uPl[4].x+uPl[4].y*s+uPl[4].z*u))*uVe.z;vec3 m=t.rgb;float g=lum(m);
       m=mix(m*vec3(.60,.60,.80),m*vec3(1.62,1.36,1.02)+vec3(.20,.09,.02)*g,L);
-      float tr=mix(fa.z,fa.w,w),l=mix(fb.z,fb.w,w);
+      float tr=mix(fa.z,fa.w,w),l=mix(fb.z,fb.w,w),lo=smoothstep(1.,.86,un.y+de*.06);l+=tr*(1.-lo)*.35;tr*=lo;                              // 图的下沿永远埋在云里
       if(uRv[2].x>0.&&w<1.){                                                                            // 云从山口漫过来，顺着两座山之间的沟往下淌
         vec2 a0=uRv[0].xy,a1=uRv[0].zw,a2=uRv[1].xy;float k=clamp((a0.x-p.x)/(a0.x-a2.x),-.12,1.1),yc=mix(mix(a0.y,a1.y,clamp(k,0.,1.)),mix(a1.y,a2.y,clamp(k,0.,1.)),clamp(k,0.,1.)),hw=mix(uRv[1].z,uRv[1].w,clamp(k,0.,1.)),e=(p.y-yc)/hw;
         vec2 q=vec2(k*1.15-T*.030,e*.13+k*.2);float n=texture(uFd,q).r*.55+texture(uFd,q*2.3+vec2(-T*.022,.4)).r*.45+(noise(vec2(k*3.2-T*.10,e*.9)).x-.5)*.7,
@@ -166,12 +172,40 @@ void main(){
   // 往下滚：云从下往上涨，把山整个吞没。边缘是翻着的云，不是一条线
   if(uVe.y<1.4){vec2 q=vec2(x*uR.x,p.y+uGd.z*uR.y)/uR.y;float n=texture(uFd,q*vec2(.55,.8)+vec2(-T*.004,T*.006)).g*.5+noise(q*vec2(2.6,3.4)+vec2(-T*.05,T*.06)).x*.5,a=smoothstep(-.16,.16,p.y/uR.y-uVe.y+(n-.5)*.42);
     float ff=clamp(max(f,.30+.5*a),0.,2.2);c=mix(c,seaC(ff,clamp(.10+n*.62+de*.4,0.,1.)),a*smoothstep(.02,.16,uGd.z)*smoothstep(1.5,.75,f));}
+  {float m=mix(smoothstep(.56,.665,py),smoothstep(.575,.70,py)*smoothstep(.62,.36,x),uT.w*(1.-smoothstep(.95,1.2,py)));c=cap(c,mix(.150,.30,smoothstep(1.24,1.04,py)*smoothstep(.86,1.,py)),m);}                      // 字落着的那一段：横着整幅（横屏是左半边）把亮处收住，跟着页面走
   // 开场：先是一整片云，从薄处破开、往下沉，山一座座露出来
   if(uVe.x>0.){vec2 q=vec2(x*uR.x/uR.y,p.y/uR.y);float n=noise(q*vec2(1.9,2.6)+vec2(-T*.05,T*.03)).x*.5+noise(q*vec2(4.6,6.8)+vec2(-T*.10,T*.05)+3.).y*.27+texture(uFd,q*vec2(.5,.75)+vec2(-T*.012,T*.008)).r*.23,
       th=uVe.x*1.75-.62+(q.y-.5)*.55,a=smoothstep(-.20,.24,th+n-.55);vec3 m=mix(vec3(.36,.39,.60),mix(vec3(.80,.72,.80),vec3(1.,.90,.80),x*(1.-q.y)),smoothstep(.25,.80,n+.18*(1.-q.y)))*mix(.82,1.,D);c=mix(c,m,a);}
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(T)),1.);
 }`.replace('void main(){\n  vec2 p=at', `vec3 fog(vec3 c,float t,float l,float f,float de){float a=1.-t;l=clamp(l/max(a,.02),0.,1.)*(1.+de*.62);t=clamp(t-de*1.5*t*(1.-t),0.,1.);return c*t+seaC(f,clamp(l,0.,1.))*(1.-t);}
 void main(){\n  vec2 p=at`));
+
+  // —— 雁：一行小剪影，人字排开。每只一个小方片，身子、脖子和两截翅膀在着色器里画；翅尖比翅根慢半拍，扇起来才像翅膀 ——
+  var BIRDS = 11, bb = new Float32Array(BIRDS * 8), bvbo = gl.createBuffer(), bvao = gl.createVertexArray(), flock = null, nextFlock = 21;
+  var goose = G.program(`
+in vec2 q;in vec4 k;out vec4 o;uniform vec4 uCo;   // k：扇到哪（弧度），不透明，一个像素多宽，种子
+float seg(vec2 p,vec2 a,vec2 b,float ra,float rb){vec2 e=b-a;float h=clamp(dot(p-a,e)/dot(e,e),0.,1.);return length(p-a-e*h)-mix(ra,rb,h);}
+void main(){
+  float t1=.16+.66*sin(k.x),t2=.02+.80*sin(k.x-.95),d=seg(q,vec2(-.30,.015),vec2(.12,-.01),.030,.062);                                          // 身子；上面是负的
+  d=min(d,seg(q,vec2(.12,-.015),vec2(.40,-.055),.040,.017));d=min(d,seg(q,vec2(.40,-.055),vec2(.455,-.050),.022,.010));
+  vec2 s=vec2(.05,-.03),a=s+.40*vec2(.52*cos(t1),-sin(t1)),b=a+.46*vec2(.30*cos(t2)-.22,-sin(t2)),a2=s+.38*vec2(-.50*cos(t1),-sin(t1)*.94),b2=a2+.42*vec2(-.40*cos(t2)-.20,-sin(t2)*.94);
+  d=min(d,min(seg(q,s,a,.050,.040),seg(q,a,b,.040,.008)));d=min(d,min(seg(q,s,a2,.046,.034),seg(q,a2,b2,.034,.007)));
+  float A=smoothstep(k.z*.75,-k.z*.75,d)*k.y;if(A<.004)discard;o=vec4(uCo.rgb,1.)*A;}`, `
+layout(location=0) in vec4 a;layout(location=1) in vec4 b;out vec2 q;out vec4 k;uniform vec3 uR;   // a：中心 x y、半宽、抬头多少
+void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1./(a.z*uR.z),b.z);float s=sin(a.w),e=cos(a.w);vec2 p=a.xy+mat2(e,-s,s,e)*c*a.z;gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0,1);}`);
+  gl.bindVertexArray(bvao); gl.bindBuffer(gl.ARRAY_BUFFER, bvbo); gl.bufferData(gl.ARRAY_BUFFER, bb.byteLength, gl.DYNAMIC_DRAW);
+  [0, 1].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
+  function birds(it, yH, com) {   // 从左边远处飞进来，斜着往上，约四十秒横过天空
+    var W = G.W, H = L.yH, S = Math.max(4.6, Math.min(13, W * (L.k === 'p' ? .0062 : .0046)));
+    if (!flock) { if (it < nextFlock || G.v > .3) return; flock = { t: G.t, h: .15 + Math.random() * .07, up: .05 + Math.random() * .06, sp: W / (40 + Math.random() * 8), one: 5 + Math.floor(Math.random() * 2) }; }
+    var g = G.t - flock.t, n = 0, i; if (g * flock.sp > W + S * 34) { flock = null; nextFlock = it + 38 + Math.random() * 30; return; }
+    for (i = 0; i < BIRDS; i++) {
+      var arm = i <= flock.one ? 1 : -1, r = arm > 0 ? i : i - flock.one, h = Math.sin(i * 91.7) * .5, w = Math.sin(g * .5 + i * 1.7) * .22, x = -S * 4 + g * flock.sp - S * (r * 2.25 + h * .5 + w), k = x / W;
+      var y = yH - H * (flock.h + flock.up * k) + arm * r * S * .74 + S * (h * .35 + Math.sin(g * .7 + i * 2.3) * .20);
+      var beat = Math.sin(g * .33 + i * .5) > .93 ? .35 : 1; bb.set([x, y, S, .06, g * 9.4 * (1 + h * .05) - r * .55 + h * 2, .84 * Math.min(1, Math.max(0, (x + S * 4) / (W * .04))), h, beat], n++ * 8);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, bvbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, bb, 0, n * 8); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); goose.use({ uR: com.uR, uCo: [.300, .215, .270, 1] }); gl.bindVertexArray(bvao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.bindVertexArray(null); gl.disable(gl.BLEND);
+  }
 
   // —— 图：只下当前这套 ——
   var ci = G.image('scenes/red-hills/cirrus.avif', { alpha: true, mip: true, repeat: true }), fd = G.image('scenes/red-hills/folds.webp', { mip: true, repeat: true, aniso: true }), sets = {}, set = null, L = {};
@@ -215,6 +249,7 @@ void main(){\n  vec2 p=at`));
     fog.bind(); march.use(com); march.use({ uMz: [fog.w, fog.h], uTop: B.tex[0] }); G.fill();
     fog2.bind(); soft.use({ uA: fog.tex[0], uB: fog.tex[1], uC: fog.tex[2], uMz: [fog.w, fog.h] }); G.fill();
     G.screen(); main.use(com); main.use({ uNear: set.near.tex, uRest: set.rest.tex, uFa: fog2.tex[0], uFb: fog2.tex[1], uFc: fog2.tex[2], uSk: skyT[L.k], uSea: seaT }); G.fill();
+    birds(opt.intro ? it : G.t - (born < 0 ? G.t : born), yH, com);
   };
 
   G.width(); set = load(L.k);
@@ -225,5 +260,5 @@ void main(){\n  vec2 p=at`));
   };
 };
 // 花饰页码：银杏叶
-homeScenes['red-hills'].bud = '<g><path class="lf" d="M0 3.4C-3.4 2.6-7.8.6-9.8-3.2-9-6.6-5.6-9-1-8.8L0-5.2 1-8.8C5.6-9 9-6.6 9.8-3.2 7.8.6 3.4 2.6 0 3.4Z"/><path class="st" d="M0 3.2C.2 6 .8 8.4 2.2 10.6"/></g>';
+homeScenes['red-hills'].bud = '<g><path class="lf" d="M0 4.2C-1.6 2.2-5.6.9-10.2-1.6-10.6-3.8-9.9-5.4-8.5-6.3-7.9-7.7-6.4-8.7-4.9-8.8-3.6-9.7-1.9-9.8-.9-9.3L-.1-5.4.9-9.3C2-9.8 3.7-9.6 4.9-8.8 6.5-8.6 7.9-7.6 8.5-6.3 9.9-5.3 10.6-3.7 10.2-1.6 5.6.9 1.6 2.2 0 4.2Z"/><path class="vn" d="M-.3 2.6C-2.6.2-5.6-1.6-8.6-3.2M-.2 2C-1.8-1.2-4-4.2-5.9-6.6M.3 2.6C2.6.2 5.6-1.6 8.6-3.2M.2 2C1.8-1.2 4-4.2 5.9-6.6"/><path class="st" d="M0 3.6C.1 6.2.6 8.6 2.1 10.9"/></g>';
 homeScenes['red-hills'].fleuron = homeScenes['red-hills'].bud;
