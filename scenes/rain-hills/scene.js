@@ -26,7 +26,7 @@ homeScenes['rain-hills'].mount = function (box, opt) {
   }, sets = {}, wisp = G.image('scenes/rain-hills/mist.webp', { mip: true }), veil = G.image('scenes/rain-hills/veil.webp', { mip: true, repeat: true });
   function load(k) {
     if (sets[k]) return sets[k];
-    var u = url[k], s = sets[k] = { hill: G.image(u[0], { mip: true, alpha: true, aniso: true, hd: u[0].replace('.avif', '-4k.avif') }), back: G.image(u[1], { alpha: true, hd: u[1].replace('.webp', '-4k.avif') }), sky: G.image(u[2], { mip: true, repeat: true }) };
+    var u = url[k], s = sets[k] = { hill: G.image(u[0], { mip: true, alpha: true, aniso: true, hd: k === 'p' ? 'scenes/rain-hills/hills-p-4k.avif' : 'scenes/rain-hills/hills-l-4k.avif' }), back: G.image(u[1], { alpha: true, hd: k === 'p' ? 'scenes/rain-hills/back-p-4k.avif' : 'scenes/rain-hills/back-l-4k.avif' }), sky: G.image(u[2], { mip: true, repeat: true }) };
     s.ready = Promise.all([s.hill, s.back, s.sky, wisp, veil].map(function (x) { return x.ready; })).then(function () { s.ok = true; });
     return s;
   }
