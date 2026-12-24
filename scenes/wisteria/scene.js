@@ -74,7 +74,8 @@ vec3 fog(vec3 c,vec2 p){   // 贴着水面淌的薄雾：远岸水边上下都�
 `;
   var mirP = G.program(WORLD + `
 out vec4 o;uniform vec2 uMz;
-void main(){vec2 u=gl_FragCoord.xy/uMz,p=vec2(uMirR.x+u.x*uMirR.y,uMirR.w-u.y*uMirR.z);o=vec4(fog(world(p),p),1);}`);
+// 横屏远岸树丛和紫藤之间露出一小块亮天，倒影左右两条直边，第二屏拉长以后像个蓝方块：倒影里这一带的天往远岸的暗色收（只压暗不提亮）。按照片上的横坐标收，边放得很宽
+void main(){vec2 u=gl_FragCoord.xy/uMz,p=vec2(uMirR.x+u.x*uMirR.y,uMirR.w-u.y*uMirR.z);vec3 c=fog(world(p),p);float g=((p.x-uQ.x)/uQ.z-900.)/330.;o=vec4(mix(c,min(c,vec3(.078,.074,.170)),.85*uQ.w*exp(-g*g)),1);}`);
 
   // —— 整幅：上面是天和远岸，下面是水和近岸的石头 ——
   var RN = 7, YN = 70, main = G.program(WORLD + X.lake.replace('uniform vec4 uMirR;', '').replace('+.0008;', '+.0008+.0075*smoothstep(.22,1.2,dy/uR.y);').replace('amp=uLk.w*(', 'amp=uLk.w*mix(1.,.42,smoothstep(.30,1.15,dy/uR.y))*(').replace(/uSt/g, 'uT') + `
