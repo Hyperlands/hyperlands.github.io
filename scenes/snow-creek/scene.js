@@ -174,7 +174,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);q=c;vec2 p=uV.xy+(uBox.xy+
 in vec2 q;in vec4 k;out vec4 o;
 void main(){float r=length(q+(noise(q*1.6+k.z*50.).xy-.5)*mix(.55,.5,k.y));float a=mix(smoothstep(1.,.05,r),smoothstep(1.05,.0,r)*smoothstep(1.2,.3,r),k.y);if(a<.003)discard;
   o=vec4(mix(vec3(.90,.93,1.),vec3(.74,.79,.96),k.y)*k.w,1.)*a*k.x;}`, `
-layout(location=0) in vec4 a;out vec2 q;out vec4 k;uniform vec3 uR;uniform vec4 uSn,uW;uniform vec4 uTx[2];   // uSn：时间，疏密，走了多远，整体上移（像素）；uW：风吹了多远 x y，焦距（CSS 像素），入夜
+layout(location=0) in vec4 a;out vec2 q;out vec4 k;uniform vec3 uR;uniform vec4 uSn,uW;uniform vec4 uTx[2],uHd[2];   // uHd：第二屏两个小标题的位置；uSn：时间，疏密，走了多远，整体上移（像素）；uW：风吹了多远 x y，焦距（CSS 像素），入夜
 void main(){
   vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;float t=uSn.x,s=fract(a.w*77.7);
   float z=.42+5.6*fract(a.z*a.z*.35+a.z*.65-uSn.z);
@@ -185,9 +185,16 @@ void main(){
   float blur=smoothstep(1.35,.55,z),r=(.0030+.0062*s*s*s)*uW.z/z*mix(1.,1.5,blur)*(z<.9&&s<.5?.0:1.);
   float vis=smoothstep(uSn.y+.12,uSn.y-.12,fract(a.w*13.3))*smoothstep(.42,.60,z)*smoothstep(6.,4.6,z);
   float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,smoothstep(1.,0.,length(d)/(30.+r)));}   // 飘过字背后的淡掉
-  k=vec4(mix(.92,.46,blur)*vis*mix(.75,1.,s)*(1.-m*mix(.55,.92,blur)),blur,a.w,mix(1.,.62,uW.w));
+  float h=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uHd[i].xy)-uHd[i].zw,0.);h=max(h,smoothstep(1.,0.,length(d)/(30.+r)));}   // 小标题字小，一片雪花就能盖亮一截，淡得更多
+  k=vec4(mix(.92,.46,blur)*vis*mix(.75,1.,s)*(1.-m*mix(.55,.92,blur))*(1.-h*.85),blur,a.w,mix(1.,.62,uW.w));
   r=max(r,.75);p+=c*r;gl_Position=k.x<.004?vec4(2,2,2,1):vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0,1);
 }`);
+  var hd = new Float32Array(8), span = document.createRange();
+  function heads() {  // 小标题跟着页面滚，每帧量；没有第二屏时放到画面外
+    var e = document.querySelectorAll('.more .rule'), i, b;
+    for (i = 0; i < 2; i++) { if (e[i]) span.selectNodeContents(e[i]); b = e[i] && span.getBoundingClientRect(); hd.set(b && b.width ? [b.x + b.width / 2, b.y + b.height / 2, b.width / 2, b.height / 2] : [-1e4, -1e4, 0, 0], i * 4); }
+    return hd;
+  }
   (function () {
     var d = new Float32Array(FL * 4), s = 12345; for (var i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 2147483647; }
     gl.bindVertexArray(flakes); gl.bindBuffer(gl.ARRAY_BUFFER, fb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 1); gl.bindVertexArray(null);
@@ -288,7 +295,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     particles(dt, wind);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, n * 8); dust.use({ uR: com.uR, uNoise: G.noise, uD: [1 - .6 * night, 0, 0, 0] }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
-    gl.bindVertexArray(flakes); snow.use({ uR: com.uR, uNoise: G.noise, uTx: G.text(), uSn: [t, .34 + .20 * breeze + .35 * gust, s * .32 + G.more * .1, s * H * .5], uW: [wx, 0, Math.max(W, H) * .62, night] }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, FL);
+    gl.bindVertexArray(flakes); snow.use({ uR: com.uR, uNoise: G.noise, uTx: G.text(), uHd: heads(), uSn: [t, .34 + .20 * breeze + .35 * gust, s * .32 + G.more * .1, s * H * .5], uW: [wx, 0, Math.max(W, H) * .62, night] }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, FL);
     gl.bindVertexArray(null);
     if (veil && it < 2.9) { veil.use({ uR: com.uR, uNoise: G.noise, uE: [Math.pow(it / 2.9, .78), it] }); G.fill(); }
     gl.disable(gl.BLEND);
