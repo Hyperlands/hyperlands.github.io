@@ -40,7 +40,7 @@ float field(vec2 p){float s=0.;for(int i=0;i<4;i++){vec2 d=(p-uLp[i].xy)/uLp[i].
   var WORLD = VIEW + `
 uniform vec4 uCl;        // 云图：一张盖多宽、多高（CSS 像素），图底离地平线多高
 uniform vec4 uLa;        // 远岸：左、上、宽、高
-uniform sampler2D uCd,uLand;
+uniform sampler2D uCd,uLand;uniform float uHvL;   // uHvL：换成大图后 mip 要多退几层
 vec3 night(vec2 p){   // 没有云的夜空：深靛蓝，往地平线泛一点紫，靠树那边被花光映暖
   float h=clamp((uHz.x-p.y)/uHz.y,0.,1.2);vec3 c=mix(vec3(.205,.185,.345),vec3(.118,.122,.270),smoothstep(0.,.42,h));c=mix(c,vec3(.062,.070,.182),smoothstep(.25,1.05,h));
   vec2 d=(p-uLp[1].xy)/vec2(uHz.y*.62,uHz.y*.50);c+=vec3(.110,.052,.060)*exp(-dot(d,d))*(.55+.45*uLp[1].w)*lit(.55,.5);return c*mix(.30,1.,lit(.75,.7));
@@ -60,7 +60,7 @@ vec3 sky(vec2 p,float lod){
   vec2 d=(p-uLp[1].xy)/vec2(uHz.y*.85,uHz.y*.70);float near=exp(-dot(d,d))*lit(.6,.5);
   vec3 q=c+mix(vec3(.030,.028,.062),vec3(.098,.090,.165),s)+vec3(.200,.098,.085)*near*(.25+.75*s)*(.6+.4*uLp[1].w);return mix(c,q,al*.85);
 }
-vec4 bank(vec2 u,float lod){return textureLod(uLand,clamp(u,vec2(.001),vec2(.999)),lod);}
+vec4 bank(vec2 u,float lod){return textureLod(uLand,clamp(u,vec2(.001),vec2(.999)),lod+uHvL);}
 vec3 earth(vec3 l,vec2 p,float far){   // 远岸上色：夜里的蓝绿，越远越没进空气；离花近的地方沾一点暖
   float w=field(p);vec3 c=mix(l,vec3(lum(l)),.35)*vec3(.80,.82,1.06)*mix(1.,.86,far)+vec3(.012,.014,.034);c=mix(c,vec3(.125,.128,.250),far*.38);
   c+=l*vec3(1.35,.72,.42)*w*.62+vec3(.085,.040,.026)*w;return c*mix(.18,1.,lit(reach(p)*.8,.45));
@@ -204,7 +204,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   }
   function load(k) {
     if (sets[k]) return sets[k];
-    var d = sizes[k], o = sets[k] = { ok: false, land: G.image(k === 'p' ? 'scenes/wisteria/land-p.avif' : 'scenes/wisteria/land-l.avif', { alpha: true, mip: true }), tree: G.image(k === 'p' ? 'scenes/wisteria/tree-p.avif' : 'scenes/wisteria/tree-l.avif', { alpha: true, mip: true }) };
+    var d = sizes[k], o = sets[k] = { ok: false, land: G.image(k === 'p' ? 'scenes/wisteria/land-p.avif' : 'scenes/wisteria/land-l.avif', { alpha: true, mip: true, hd: k === 'p' ? 'scenes/wisteria/land-p-4k.avif' : 'scenes/wisteria/land-l-4k.avif' }), tree: G.image(k === 'p' ? 'scenes/wisteria/tree-p.avif' : 'scenes/wisteria/tree-l.avif', { alpha: true, mip: true, hd: k === 'p' ? 'scenes/wisteria/tree-p-4k.avif' : 'scenes/wisteria/tree-l-4k.avif' }) };
     var A = hang(d); o.list = A.filter(function (a) { return a[4] === 1; }); o.n = A.length; o.back = A.filter(function (a) { return !a[4]; }).length; o.ys = new Float32Array(YN); for (var i = 0; i < YN; i++) o.ys[i] = d.ys[Math.min(i, d.ys.length - 1)];
     var flat = []; A.forEach(function (a) { flat.push.apply(flat, a); }); o.vao = gl.createVertexArray(); o.vbo = gl.createBuffer(); gl.bindVertexArray(o.vao); gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(flat), gl.STATIC_DRAW);
     [0, 1].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
@@ -308,7 +308,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     var mh = Math.max((d.hz + (d.yw - d.hz) * 2 - (P ? 160 : 0)) * k, L.yH), sq = 1 + 1.1 * ease(v) + .5 * Math.min(1, G.more), com = C, cw = P ? Math.max(W * 1.35, L.yH * 1.2) : Math.max(W * 1.04, L.yH * 2.2), dw = (d.yw - d.hz) * k;
     com.uR = [W, H, G.K]; com.uT = [t, v, drift, D]; com.uQ = [ox, oy, k, P ? 0 : 1]; com.uHz = [yH, L.S, dw, cx]; com.uMirR = [W / 2 - W * .62, W * 1.24, mh, yH]; com.uLp = lamps; com.uCl = [cw, cw * CH * (P ? 1.0 : .62), L.S * (P ? .24 : .30), 0];
     com.uLa = [ox + d.land[0] * k, oy + d.land[1] * k, (d.land[2] - d.land[0]) * k, (d.land[3] - d.land[1]) * k]; com.uTr = [ox + d.tree[0] * k, oy + d.tree[1] * k, (d.tree[2] - d.tree[0]) * k, (d.tree[3] - d.tree[1]) * k];
-    com.uCd = cd.tex; com.uLand = set.land.tex; com.uTree = set.tree.tex; com.uNoise = G.noise; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex; com.uTp = [P ? .62 : .42, W < 761 ? 90 : 130, page * H, 0];
+    com.uCd = cd.tex; com.uLand = set.land.tex; com.uHvL = Math.log2(set.land.up); com.uTree = set.tree.tex; com.uNoise = G.noise; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex; com.uTp = [P ? .62 : .42, W < 761 ? 90 : 130, page * H, 0];
     water.step(t);
     function tree(mi) {   // 枝后的花、树干、枝前的花
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bloom.use(com); bloom.use({ uMi: mi }); part(0, set.back);

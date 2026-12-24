@@ -19,10 +19,13 @@ homeScenes['snow-creek'].mount = function (box, opt) {
   var url = {
     p: ['scenes/snow-creek/plate-p.avif', 'scenes/snow-creek/sky-p.png', 'scenes/snow-creek/flow-p.png', 'scenes/snow-creek/ml-p.avif', 'scenes/snow-creek/mr-p.avif', 'scenes/snow-creek/nl-p.avif', 'scenes/snow-creek/nr-p.avif'],
     l: ['scenes/snow-creek/plate-l.avif', 'scenes/snow-creek/sky-l.png', 'scenes/snow-creek/flow-l.png', 'scenes/snow-creek/ml-l.avif', 'scenes/snow-creek/mr-l.avif', 'scenes/snow-creek/nl-l.avif', 'scenes/snow-creek/nr-l.avif']
+  }, hdurl = {
+    p: ['scenes/snow-creek/plate-p-4k.avif', 'scenes/snow-creek/ml-p-4k.avif', 'scenes/snow-creek/mr-p-4k.avif', 'scenes/snow-creek/nl-p-4k.avif', 'scenes/snow-creek/nr-p-4k.avif'],
+    l: ['scenes/snow-creek/plate-l-4k.avif', 'scenes/snow-creek/ml-l-4k.avif', 'scenes/snow-creek/mr-l-4k.avif', 'scenes/snow-creek/nl-l-4k.avif', 'scenes/snow-creek/nr-l-4k.avif']
   }, sets = {}, cloud = null;
   function load(k) {
     if (sets[k]) return sets[k];
-    var u = url[k], s = sets[k] = { plate: G.image(u[0], { mip: true, alpha: true, aniso: true }), sky: G.image(u[1]), flow: G.image(u[2]), trees: u.slice(3).map(function (x) { return G.image(x, { mip: true, alpha: true }); }) };
+    var u = url[k], h = hdurl[k], s = sets[k] = { plate: G.image(u[0], { mip: true, alpha: true, aniso: true, hd: h[0] }), sky: G.image(u[1]), flow: G.image(u[2]), trees: u.slice(3).map(function (x, i) { return G.image(x, { mip: true, alpha: true, hd: h[i + 1] }); }) };
     cloud = cloud || G.image('scenes/snow-creek/cloud.webp', { mip: true, repeat: true });
     s.ready = Promise.all([s.plate, s.sky, s.flow, cloud].concat(s.trees).map(function (x) { return x.ready; })).then(function () { s.ok = true; });
     return s;
@@ -51,7 +54,7 @@ vec3 grade(vec3 c,vec2 p){
   // —— 整幅：天空、雪山远林、雪地、溪水 ——
   var main = G.program(VIEW + X.noise + `
 out vec4 o;
-uniform sampler2D uPl,uSk,uFl,uCl,uRp,uEnv;
+uniform sampler2D uPl,uSk,uFl,uCl,uRp,uEnv;uniform float uHvP;   // uHvP：换成大图后 mip 要多退几层
 uniform vec4 uPs;        // plate：在照片里从哪一行开始、多高；流向图 ln(u) 的下限、跨度
 uniform vec4 uEn;        // 倒影图盖住的照片范围：宽、高、镜面往下挪多少；1 = 正在画倒影图自己
 uniform vec2 uWi;        // 云被风吹了多远；溪水流了多远
@@ -103,7 +106,7 @@ vec3 creek(vec2 f,vec2 q,vec2 uv,vec3 ph){
   vec3 body=mix(vec3(.105,.120,.170),vec3(.040,.055,.092),near);
   vec3 col=mix(body,env*vec3(.84,.88,.96),fr);
   // 照片里的水本来就映着霞光和两岸的树影：取它虚化后的颜色，跟着波纹晃；晃到岸上去的就近收回来
-  vec4 s1=textureLod(uPl,uv+D/vec2(uP.x,uPs.y),1.6),s2=textureLod(uPl,uv+D*.35/vec2(uP.x,uPs.y),2.2);
+  vec4 s1=textureLod(uPl,uv+D/vec2(uP.x,uPs.y),1.6+uHvP),s2=textureLod(uPl,uv+D*.35/vec2(uP.x,uPs.y),2.2+uHvP);
   vec3 still=mix(ph,s2.rgb,smoothstep(.5,.1,s2.a));still=mix(still,s1.rgb,smoothstep(.45,.05,s1.a));
   still*=mix(vec3(.92,.95,1.03),vec3(1.08,1.02,1.01),uT.y);
   col=mix(still*1.06,col,.36);
@@ -269,7 +272,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
   function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
   function scene(com, big) {   // 天地一张，树从远到近
     var d = L.d;
-    main.use(com); main.use({ uTx: G.text(), uNoise: G.noise, uPl: set.plate.tex, uSk: set.sky.tex, uFl: set.flow.tex, uCl: cloud.tex, uRp: ripple.tex[0], uEnv: big ? env.tex[0] : ripple.tex[0], uPs: [d.top, d.h - d.top, Math.log(d.flow[0]), Math.log(d.flow[1] / d.flow[0])], uEn: [d.w, L.eh, d.mist * .8, big ? 0 : 1], uWi: [cl, run] });
+    main.use(com); main.use({ uTx: G.text(), uNoise: G.noise, uPl: set.plate.tex, uHvP: Math.log2(set.plate.up), uSk: set.sky.tex, uFl: set.flow.tex, uCl: cloud.tex, uRp: ripple.tex[0], uEnv: big ? env.tex[0] : ripple.tex[0], uPs: [d.top, d.h - d.top, Math.log(d.flow[0]), Math.log(d.flow[1] / d.flow[0])], uEn: [d.w, L.eh, d.mist * .8, big ? 0 : 1], uWi: [cl, run] });
     G.fill();
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); tree.use(com);
     d.trees.forEach(function (b, i) { tree.use({ uTx: G.text(), uNoise: G.noise, uI: set.trees[i].tex, uBox: b.slice(0, 4), uTr: [b[4], b[6], i < 2 ? 1.3 : i * 3.7, i < 2 ? .34 : .12], uKick: kickTree === i ? kick : calmKick, uCa: [big ? 1 : 0, big ? 1 + (b[5] - 1) * cam.z : 1] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });

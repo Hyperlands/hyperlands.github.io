@@ -228,7 +228,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float m=0.;f
   FR.forEach(function (f, i) { frames.set([f[0], f[1], f[2], f[3], f[4]], i * 8); }); frames.set(ATLAS, 35 * 4 + 2);
   function load(k) {
     if (sets[k]) return sets[k];
-    var o = sets[k] = { ok: false, land: G.image(k === 'p' ? 'scenes/milky-way/land-p.avif' : 'scenes/milky-way/land-l.avif', { alpha: true, mip: true }) };
+    var o = sets[k] = { ok: false, land: G.image(k === 'p' ? 'scenes/milky-way/land-p.avif' : 'scenes/milky-way/land-l.avif', { alpha: true, mip: true, hd: k === 'p' ? 'scenes/milky-way/land-p-4k.avif' : 'scenes/milky-way/land-l-4k.avif' }) };
     o.rows = plant(sizes[k], 77, k === 'p' ? .5625 : 1.7778); o.n = o.rows.length; o.vao = gl.createVertexArray(); o.buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, o.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([].concat.apply([], o.rows)), gl.STATIC_DRAW);
     o.cut = [0, .034, .085].map(function (s) { var i = o.rows.findIndex(function (r) { return r[1] >= s; }); return i < 0 ? o.n : i; }).concat(o.n);

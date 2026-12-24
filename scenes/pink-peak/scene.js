@@ -13,12 +13,15 @@ homeScenes['pink-peak'].mount = function (box, opt) {
   var url = {
     p: ['scenes/pink-peak/sky-p-a.webp', 'scenes/pink-peak/sky-p-b.webp', 'scenes/pink-peak/sky-p-c.webp', 'scenes/pink-peak/sky-p-s.png', 'scenes/pink-peak/land-p.webp', 'scenes/pink-peak/shore-p.webp', 'scenes/pink-peak/near-p.webp'],
     l: ['scenes/pink-peak/sky-l-a.webp', 'scenes/pink-peak/sky-l-b.webp', 'scenes/pink-peak/sky-l-c.webp', 'scenes/pink-peak/sky-l-s.png', 'scenes/pink-peak/land-l.webp', 'scenes/pink-peak/shore-l.webp', 'scenes/pink-peak/near-l.webp']
+  }, hd = {
+    p: { sky: ['scenes/pink-peak/sky-p-a-4k.avif', 'scenes/pink-peak/sky-p-b-4k.avif', 'scenes/pink-peak/sky-p-c-4k.avif'], land: 'scenes/pink-peak/land-p-4k.avif', shore: 'scenes/pink-peak/shore-p-4k.avif' },
+    l: { sky: ['scenes/pink-peak/sky-l-a-4k.avif', 'scenes/pink-peak/sky-l-b-4k.avif', 'scenes/pink-peak/sky-l-c-4k.avif'], land: 'scenes/pink-peak/land-l-4k.avif', shore: 'scenes/pink-peak/shore-l-4k.avif' }
   }, sets = {}, mist = G.image('scenes/pink-peak/mist.webp', { mip: true, repeat: true });
   function load(k) {
     if (sets[k]) return sets[k];
-    var u = url[k], s = sets[k] = { sky: [G.image(u[0], { mip: true })], blue: G.image(u[3]), land: G.image(u[4], { mip: true, alpha: true, aniso: true }), shore: G.image(u[5], { mip: true, alpha: true }), near: G.image(u[6]) };
+    var u = url[k], h = hd[k], s = sets[k] = { sky: [G.image(u[0], { mip: true, hd: h.sky[0] })], blue: G.image(u[3]), land: G.image(u[4], { mip: true, alpha: true, aniso: true, hd: h.land }), shore: G.image(u[5], { mip: true, alpha: true, hd: h.shore }), near: G.image(u[6]) };
     s.ready = Promise.all([s.sky[0], s.blue, s.land, s.shore, s.near, mist].map(function (x) { return x.ready; }));   // 第一张天空就能画第一屏，另两张随后到
-    s.ready.then(function () { s.sky[1] = G.image(u[1], { mip: true }); s.sky[1].ready.then(function () { s.sky[2] = G.image(u[2], { mip: true }); }); });
+    s.ready.then(function () { s.sky[1] = G.image(u[1], { mip: true, hd: h.sky[1] }); s.sky[1].ready.then(function () { s.sky[2] = G.image(u[2], { mip: true, hd: h.sky[2] }); }); });
     return s;
   }
 
@@ -26,8 +29,10 @@ homeScenes['pink-peak'].mount = function (box, opt) {
 uniform vec3 uR;         // 宽、高（CSS 像素），每个 CSS 像素几个点
 uniform vec4 uSt;        // 时间，滚动进度，晨光亮开了多少 0～1，已滚过几屏
 `;
+  // 软云里按 5.6 级取云厚薄的两次取样，换成大图后 mip 要多退 log2(up) 层（照 rain-hills 的 uHv）
+  var drift = X.drift.replace('uniform vec4 uSky;', 'uniform vec4 uSky;uniform float uSkyHvA,uSkyHvB;').replace('textureLod(uSkyA,ua,5.6)', 'textureLod(uSkyA,ua,5.6+uSkyHvA)').replace('textureLod(uSkyB,ub,5.6)', 'textureLod(uSkyB,ub,5.6+uSkyHvB)');
   // —— 地平线以上：天空、雪峰、雾 ——
-  var WORLD = HEAD + X.noise + X.drift + `
+  var WORLD = HEAD + X.noise + drift + `
 uniform sampler2D uLand,uMist,uNear;   // uNear：近处的山林，雾从它后面过
 uniform vec4 uLandR;     // 岸林和雪峰：左、上、宽、高（CSS 像素）
 uniform vec4 uPk;        // 雾从屏宽几分之几起变薄，山顶 y，地平线 y，霞光被云影遮掉多少
@@ -73,7 +78,7 @@ void main(){vec2 u=gl_FragCoord.xy/uMz;o=vec4(world(vec2(uMirR.x+u.x*uMirR.y,uMi
   // —— 整幅 ——
   var main = G.program(WORLD + X.lake + X.calm + `
 out vec4 o;
-uniform sampler2D uShore;
+uniform sampler2D uShore;uniform float uShv;   // uShv：换成大图后 mip 要多退几层
 uniform float uWv;      // 水纹看得见的程度
 uniform vec4 uShR;       // 近岸：左、上、宽、高（CSS 像素，没滚动时）
 uniform vec4 uHz;        // 没滚动时的地平线 y，压暗的椭圆中心 x、y（屏宽、屏高），椭圆的浓度
@@ -102,9 +107,9 @@ void main(){
     if(su.y>0.&&su.x>-.2&&su.x<1.2){
       vec2 dx=vec2(k/uR.z/uShR.z,0.),ddy=vec2(0.,k*k/uR.z/uShR.w);vec2 cu=clamp(su,vec2(.001),vec2(.999));
       float in_=step(0.,su.y)*step(su.x,1.)*step(0.,su.x);sh=textureGrad(uShore,cu,dx,ddy)*vec4(1,1,1,in_);
-      float near=textureLod(uShore,cu,5.2).a*smoothstep(0.,.08,su.y)*smoothstep(1.15,.98,su.x);                                  // 离岸多近
+      float near=textureLod(uShore,cu,5.2+uShv).a*smoothstep(0.,.08,su.y)*smoothstep(1.15,.98,su.x);                                  // 离岸多近
       d=vec2(.4,1.)*sin(near*30.-T*1.5+noise(vec2(p.x*.02,T*.2)).x*5.)*.0042*smoothstep(.03,.14,near)*smoothstep(.8,.25,near)*smoothstep(.35,.65,noise(vec2(p.x*.013,p.y*.03-T*.1)).z);   // 石头边的细水纹
-      wet=textureLod(uShore,clamp(su-vec2(0.,.035),0.,1.),3.).a*in_;                                                              // 挨着石头的水暗一点
+      wet=textureLod(uShore,clamp(su-vec2(0.,.035),0.,1.),3.+uShv).a*in_;                                                              // 挨着石头的水暗一点
     }
     vec2 wv;c=lake(p,d,wv);
     warm=vec3(.105,.040,.022)*smoothstep(.05,.30,c.r-c.g)*uWarm;      // 粉云倒影的暖色先记下，压暗以后再还回去；添得很轻，字照样读得清
@@ -178,12 +183,12 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     var leg = Math.floor(sky) % 3, has = function (i) { var x = set.sky[i % 3]; return x && x.ok; }; sky += G.dt / d.span; if (!has(leg + 1)) sky = leg; else if (Math.floor(sky) % 3 !== leg && !has(leg + 2)) sky = leg + .9999;
     leg = Math.floor(sky) % 3; var A = set.sky[leg], B = has(leg + 1) ? set.sky[(leg + 1) % 3] : A;
     var sw = d.w * s * 1.08, sh = sw / d.sky[0] * L.sq, base = yH + (d.sky[1] - d.hz) * s * 1.08, mw = W * 1.24, mhh = Math.min(sh * .98, Math.max(L.yH, hill * 2.2));
-    var com = { uR: [W, H, G.K], uSt: [t, v, D, page], uNoise: G.noise, uSkyA: A.tex, uSkyB: B.tex, uSkyS: set.blue.tex, uSky: [cx - sw / 2 + G.mx * 2, sw, sh, base], uDrift: tall ? [d.span * .0018, d.span * .00076, sky % 1, t] : [d.span * .0013, d.span * .00094, sky % 1, t], uGlow: 1.1 + .20 * Math.cos((t - T0 - 7) * .21), uAir: [tall && W < 1000 ? .82 : 0, L.yH],
+    var com = { uR: [W, H, G.K], uSt: [t, v, D, page], uNoise: G.noise, uSkyA: A.tex, uSkyB: B.tex, uSkyHvA: Math.log2(A.up), uSkyHvB: Math.log2(B.up), uSkyS: set.blue.tex, uSky: [cx - sw / 2 + G.mx * 2, sw, sh, base], uDrift: tall ? [d.span * .0018, d.span * .00076, sky % 1, t] : [d.span * .0013, d.span * .00094, sky % 1, t], uGlow: 1.1 + .20 * Math.cos((t - T0 - 7) * .21), uAir: [tall && W < 1000 ? .82 : 0, L.yH],
       uLand: set.land.tex, uLandR: [lx + d.land[0] * s, ly(d.land[1]), d.land[2] * s, d.land[3] * s], uMist: mist.tex, uNear: set.near.tex, uPk: [d.mist[3], ly(d.top), yH, .62 + .20 * Math.sin(t * .19)], uMs: [d.mist[0], d.mist[1], d.mist[2], 1], uMelt: tall && leg === 2 ? ramp(.49, .60, sky % 1) * (1 - ramp(.76, .90, sky % 1)) : 0, uMirR: [W / 2 - mw / 2, mw, mhh, yH] };
     water.step(t);
     gl.disable(gl.BLEND); mir.bind(); mirP.use(com); mirP.use({ uMz: [ms, ms] }); G.fill(); mir.mips();
     G.screen(); main.use(com);
-    main.use({ uTx: G.text(), uMir: mir.tex[0], uW0: water.tex[0], uWv: 9 / (1 + 1.4 * wind), uLk: [cx, L.F, fwd, .60], uLs: [water.size[0], water.size[1], gx, wind], uShore: set.shore.tex, uShR: [cx - d.w * ss / 2 + d.shore[0] * ss - G.mx * 8, shT, d.shore[2] * ss, d.shore[3] * ss],
+    main.use({ uTx: G.text(), uMir: mir.tex[0], uW0: water.tex[0], uWv: 9 / (1 + 1.4 * wind), uLk: [cx, L.F, fwd, .60], uLs: [water.size[0], water.size[1], gx, wind], uShore: set.shore.tex, uShv: Math.log2(set.shore.up), uShR: [cx - d.w * ss / 2 + d.shore[0] * ss - G.mx * 8, shT, d.shore[2] * ss, d.shore[3] * ss],
       uGr: !tall && W > 760 ? 1 : 0, uWarm: tall ? .72 : 0, uHz: tall ? [L.yH, .5, .78, .6] : [L.yH, .18, .82, .7], uVe: tall ? [.86, .22, .95, .13] : [.50, .46, .50, .28] });
     G.fill();
     flakes(G.dt, t, v - lastV, wind, D); lastV = v;
