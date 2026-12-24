@@ -75,4 +75,4 @@
 
 /* 入场：幕布是天亮前的蓝紫，退开时第一道光正好出来 */
 [data-scene="terraces"].is-ready:not(.is-leaving, .from-back) .curtain { animation-duration: 1100ms; }
-[data-scene="terraces"].is-ready:not(.is-leaving, .from-back) .top { animation-delay: 3600ms; }  /* 顶栏是深字，等天亮了再出来 */
+[data-scene="terraces"].is-ready:not(.is-leaving, .from-back) .top { animation-delay: 3700ms; }  /* 顶栏是深字，等天亮了再出来 */
