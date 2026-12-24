@@ -30,6 +30,9 @@
   [data-scene="sea"] .top::before { height: clamp(112px, 15svh, 360px); }
   [data-scene="sea"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
 }
+@media (max-width: 500px) and (min-height: 701px) {  /* 手机：「场景」图标靠近屏幕中间，暗晕往左铺宽一点（矮手机下面另有一套） */
+  [data-scene="sea"] .top::before { width: 118vw; }
+}
 @media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
   [data-scene="sea"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 65svh; }
   [data-scene="sea"] .mark { width: 16vw; }
