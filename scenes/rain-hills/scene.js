@@ -7,28 +7,28 @@ homeScenes['rain-hills'].mount = function (box, opt) {
   if (!G) { box.classList.add('no-gl'); return { ready: Promise.resolve(), start: function () {}, stop: function () {}, destroy: function () {} }; }  // 静态图见 scene.css
   var gl = G.gl, X = SceneGL.glsl, sizes = {
     // 单位自定（横屏整幅宽 2720、竖屏 1530）。w 宽，hz 水边；hill 山图的 左 上 宽 高；sky 云带的 一圈宽、高；sun 太阳（在云后）；cx 屏幕中心对着底图哪儿；
-    // lit 常亮的几处 [x y 横半径 纵半径]
+    // haze 山图在原照片上从哪儿开始、占多宽；lit 常亮的几处 [x y 横半径 纵半径]
     // mist 每一缕雾：[第几层，x，y，宽，不透明度，每秒往右、往上走多少，几秒一轮，起点（0～1），贴图]。层：0 远山前、左山后，1 左山前、右坡后，2 同 1，3 右坡前、近树后
-    p: { w: 1530, hz: 1400, cx: 765, hill: [0, 297.4, 1530, 1241.7], sky: [2646, 600], sun: [1837, 230],
+    p: { w: 1530, hz: 1400, cx: 765, hill: [0, 297.4, 1530, 1241.7], haze: [2230 / 5746, 2760 / 5746], sky: [2646, 600], sun: [1837, 230],
       lit: [[1010, 800, 330, 200], [560, 1180, 260, 220], [290, 1230, 230, 190]],
-      mist: [[0, 330, 640, 620, .6, 3, .6, 71, .2, 0], [0, 620, 760, 460, .55, 3.4, 1, 64, .55, 2], [1, 170, 900, 560, .8, 5, 1.4, 52, .22, 1], [1, 520, 960, 480, .75, 5.6, 1.4, 47, .30, 0], [1, 60, 740, 420, .6, 5, 1.2, 43, .25, 3],
+      mist: [[0, 330, 640, 620, .6, 3, .6, 71, .2, 0], [0, 620, 760, 460, .55, 3.4, 1, 64, .55, 2], [1, 700, 800, 400, .6, 5, 1.8, 41, .30, 1], [1, 170, 900, 560, .8, 5, 1.4, 52, .22, 1], [1, 520, 960, 480, .75, 5.6, 1.4, 47, .30, 0], [1, 60, 740, 420, .6, 5, 1.2, 43, .25, 3],
         [2, 470, 1290, 460, .8, 7, 1.2, 49, .25, 3], [2, 330, 1090, 420, .6, 7.6, 1.4, 45, .55, 1],
         [3, 960, 880, 500, .75, 8, 2.4, 51, .30, 1], [3, 900, 1210, 560, .6, 7, 1.6, 44, .7, 3], [3, 1300, 620, 400, .65, 6, 2.4, 46, .6, 1], [3, 700, 1360, 800, .38, 11, .6, 60, .5, 3]] },
-    l: { w: 2720, hz: 1126, cx: 1430, hill: [0, 142.4, 2720, 1107.8], sky: [2810, 430], sun: [2520, -170],
+    l: { w: 2720, hz: 1126, cx: 1430, hill: [0, 142.4, 2720, 1107.8], haze: [0, 5500 / 5746], sky: [2810, 430], sun: [2520, -170],
       lit: [[985, 960, 320, 200], [1340, 900, 330, 190], [1960, 690, 380, 230]],
       mist: [[0, 1050, 470, 620, .6, 3, .6, 71, .2, 0], [0, 1560, 610, 520, .6, 3.4, 1, 64, .55, 2],
-        [1, 230, 500, 620, .9, 5, 1.6, 52, .22, 1], [1, 520, 640, 560, .85, 5.6, 1.4, 47, .30, 0], [1, 860, 780, 520, .75, 5, 1.4, 43, .25, 3], [1, 1500, 860, 520, .75, 3, 1.4, 39, .4, 2],
+        [1, 1730, 590, 420, .6, 5, 1.8, 41, .30, 1], [1, 230, 500, 620, .9, 5, 1.6, 52, .22, 1], [1, 520, 640, 560, .85, 5.6, 1.4, 47, .30, 0], [1, 860, 780, 520, .75, 5, 1.4, 43, .25, 3], [1, 1500, 860, 520, .75, 3, 1.4, 39, .4, 2],
         [2, 1280, 1040, 620, .75, 7, 1.2, 49, .25, 3],
         [3, 2010, 640, 520, .75, 8, 2.4, 51, .30, 1], [3, 1870, 960, 620, .6, 9, 1.8, 54, .30, 0], [3, 2300, 430, 420, .7, 6, 2.4, 46, .6, 1], [3, 1560, 1090, 900, .4, 11, .8, 60, .5, 3]] }
   };
   var url = {
     p: ['scenes/rain-hills/hills-p.avif', 'scenes/rain-hills/sky-p.avif', 'scenes/rain-hills/hills-p-4k.avif'],
     l: ['scenes/rain-hills/hills-l.avif', 'scenes/rain-hills/sky-l.avif', 'scenes/rain-hills/hills-l-4k.avif']
-  }, sets = {}, wisp = G.image('scenes/rain-hills/mist.webp', { mip: true }), veil = G.image('scenes/rain-hills/veil.webp', { mip: true, repeat: true });
+  }, sets = {}, wisp = G.image('scenes/rain-hills/mist.webp', { mip: true }), haze = G.image('scenes/rain-hills/haze.webp', {}), veil = G.image('scenes/rain-hills/veil.webp', { mip: true, repeat: true });
   function load(k) {
     if (sets[k]) return sets[k];
     var u = url[k], s = sets[k] = { hill: G.image(u[0], { mip: true, alpha: true, hd: u[2] }), sky: G.image(u[1], { mip: true, repeat: true }) };
-    s.ready = Promise.all([s.hill, s.sky, wisp, veil].map(function (x) { return x.ready; })).then(function () { s.ok = true; });
+    s.ready = Promise.all([s.hill, s.sky, wisp, haze, veil].map(function (x) { return x.ready; })).then(function () { s.ok = true; });
     return s;
   }
 
@@ -57,6 +57,7 @@ float rain(vec2 p){
 `, WORLD = BASE + `
 uniform sampler2D uHill,uFog,uRay;uniform float uHv,uHr;   // uHv：换成大图后 mip 要多退几层；uHr：山图一个像素合屏上几个点的倒数再取对数（0 是一比一）
 uniform vec4 uHl;        // 山图在屏上的 左、上、宽、高
+uniform sampler2D uHaze;uniform vec2 uHz;   // 照片自带的雾有多浓（全图宽），这张山图从哪儿开始、占多宽
 uniform vec2 uFg;        // 雾图盖住的 上、高
 uniform vec4 uLt[3];     // 常亮的几处 x y、横纵半径
 uniform vec4 uTp;        // 顶栏那一角：左缘 x、下缘 y（CSS 像素）、云至少多亮、页面滚了多远
@@ -84,7 +85,8 @@ vec4 photo(vec2 u){
 // 一点的山：颜色、前后（0 天～1 近岸树）、照到多少光
 vec3 land(vec2 p,out float dep,out float L){
   float T=uSt.x,D=uSt.z;vec2 u=(p-uHl.xy)/uHl.zw,h=p/uSu.z,d=p-uSu.xy;
-  vec4 a=photo(u);vec3 c=a.rgb;dep=a.a*step(0.,u.y)*step(u.y,1.);
+  vec4 a=photo(u);vec3 c=a.rgb;if(p.y<uSu.w&&p.y>uSu.w-4./uR.z)a.a=min(a.a,textureLod(uHill,vec2(u.x,(uSu.w-7./uR.z-uHl.y)/uHl.w),0.).a);   // 紧挨水平线的几行别沾上水面以下那条岸脚
+  dep=a.a*step(0.,u.y)*step(u.y,1.);
   // 近树的边上，透明通道是「背后的山」和「树」掺出来的：往四角看一眼，把两样分开，雾和空气才能从树梢后面过，不镶黑边
   vec2 e=1.5*max(1./(uHl.zw*uR.z),1./vec2(textureSize(uHill,0)));vec4 q4=vec4(texture(uHill,u+e).a,texture(uHill,u-e).a,texture(uHill,u+vec2(e.x,-e.y)).a,texture(uHill,u+vec2(-e.x,e.y)).a);
   float edge=step(.75,max(dep,max(max(q4.x,q4.y),max(q4.z,q4.w))));backD=mix(dep,min(dep,min(min(q4.x,q4.y),min(q4.z,q4.w))),edge);nearK=edge*clamp((dep-backD)/max(1.-backD,.01),0.,1.);if(backD>.75)nearK=1.;
@@ -101,21 +103,28 @@ vec3 land(vec2 p,out float dep,out float L){
   c=mix(c,mix(vec3(.50,.585,.635),vec3(.97,.91,.79),clamp(exp(-r*1.5)*(.45+.8*R.y)*D*1.5,0.,1.))*mix(.58,1.,D),far*(.17+.30*exp(-r*1.7)*D));   // 远处的空气
   return c;
 }
+// 四层雾在这一点各露多少：只露在挡住它的那座山后面。a 山的前后，k 近树盖住多少，dp 虚一些的前后，让雾漫过山脊一点点，不是齐着树梢切断
+vec4 open4(float a,float k,float dp){vec4 e0=vec4(.32,.405,.405,.50),e1=vec4(.355,.435,.435,.95);return max(1.-smoothstep(e0,e1,vec4(a)),.42*(1.-smoothstep(e0-.02,e1+.03,vec4(dp))))*(1.-k);}
+// 雾：四层的浓淡存在 uFog 四个通道，o 是各露多少。p 是这一点，g 是到哪儿去取雾（水面上取的是岸线以上对称的那一点）
+vec3 mist(vec3 c,vec2 p,vec2 g,float L,float cov,vec4 o){
+  vec2 f=vec2(g.x/uR.x,1.-(g.y-uFg.x)/uFg.y),u=(g-uHl.xy)/uHl.zw;if(f.y<=0.||f.y>=1.)return c;
+  float t=dot(texture(uFog,f),o),t2=dot(texture(uFog,f+vec2(.016,.012*uR.x/uFg.y)),o);
+  // 照片里原来就有的雾：大致还在那儿，边上不停地卷，身上一丝丝往上走，一处散、一处聚；最浓的地方照片里没有山，只许动、不许变薄
+  float T=uSt.x;vec2 q=g/uSu.z,w=(noise(q*4.2+vec2(T*.050,-T*.032)).xy-.5)*.036+(noise(q*11.+vec2(T*.09,T*.10)+7.).zw-.5)*.018+(noise(q*31.+vec2(-T*.18,T*.26)).xy-.5)*.007,k=vec2(uHz.y,1.)*uSu.z/uHl.zw,v=vec2(uHz.x+u.x*uHz.y,u.y)+w*k;
+  float h=min(max(textureLod(uHaze,v,0.).r,textureLod(uHaze,v-w*k,0.).r*.88),.97);if(h>.004){
+    float n=texture(uVeil,q*vec2(1.7,2.6)+w*2.4+vec2(-T*.0045,T*.0075)).r*.62+noise(q*vec2(6.,8.)+w*9.+vec2(-T*.07,T*.11)).x*.38,h2=min(textureLod(uHaze,v+vec2(.018,-.018)*k,0.).r,.97);
+    float a=-log(1.-h)*.59*o.y,b=a*mix(mix(.40,.82,smoothstep(.35,.75,h)),1.45,smoothstep(.25,.75,n));t+=b;t2+=b+clamp((-log(1.-h2)*.59*o.y-a)*.14,-.16,.12)+b*.22*(texture(uVeil,q*vec2(1.7,2.6)+w*2.4+vec2(.02-T*.0045,T*.0075-.03)).r-.5);}
+  vec2 d=p-uSu.xy;float r=length(d)/uSu.z*uFall,rel=clamp((t-t2)*1.1,-.45,.9);                       // 朝太阳那边比一下厚薄，迎光的一面亮
+  vec3 m=mix(vec3(.49,.565,.61),vec3(1.,.975,.93),clamp(.40+.34*L+rel*.75+.45*exp(-r*2.)*beam(d).y*(1.-.8*shade(p)),0.,1.))*mix(.55,1.,uSt.z);
+  return mix(c,m,(1.-exp(-t*1.7))*mix(.6,1.,cov));
+}
 vec3 world(vec2 p){
   float dep,L,D=uSt.z;vec3 g=land(p,dep,L),c=g;float cov=clamp(dep/.28,0.,1.);if(cov<1.)c=mix(heaven(p),g,cov);
   vec2 d=p-uSu.xy;float r=length(d)/uSu.z*uFall;vec2 R=beam(d);
   R*=1.-.8*shade(p);
   // 光柱：在云下面开始，落在山谷里；近处的树前面几乎没有
   c+=vec3(1.,.89,.66)*(R.x*exp(-r*1.15)*smoothstep(.10,.42,r)*mix(1.,.10,nearK)*mix(.35,1.,cov)*D*.68)*(1.-c*.62);
-  // 雾：四层的浓淡存在 uFog 四个通道，每层只露在挡住它的那座山后面
-  vec2 f=vec2(p.x/uR.x,1.-(p.y-uFg.x)/uFg.y);if(f.y>0.&&f.y<1.){
-    vec4 e0=vec4(.32,.405,.405,.50),e1=vec4(.355,.435,.435,.95),o=(1.-smoothstep(e0,e1,vec4(backD)))*(1.-nearK);
-    if(f.y<.98){float dp=textureLod(uHill,(p-uHl.xy)/uHl.zw,5.+uHv).a;o=max(o,.42*(1.-smoothstep(e0-.02,e1+.03,vec4(dp)))*(1.-nearK));}   // 雾漫过山脊一点点，不是齐着树梢切断
-    float t=dot(texture(uFog,f),o),t2=dot(texture(uFog,f+vec2(.016,.012*uR.x/uFg.y)),o),rel=clamp((t-t2)*1.1,-.45,.9);                       // 朝太阳那边比一下厚薄，迎光的一面亮
-    vec3 m=mix(vec3(.49,.565,.61),vec3(1.,.975,.93),clamp(.40+.34*L+rel*.75+.45*exp(-r*2.)*R.y,0.,1.))*mix(.55,1.,D);
-    c=mix(c,m,(1.-exp(-t*1.7))*mix(.6,1.,cov));
-  }
-  return c;
+  return mist(c,p,p,L,cov,open4(backD,nearK,textureLod(uHill,(p-uHl.xy)/uHl.zw,5.+uHv).a));
 }
 `;
   // 云缝漏下来的光：从太阳往每个方向，看云带上那一线有多亮、多厚
@@ -168,15 +177,25 @@ void main(){
     float el=dy/uLk.y;{mat2 m=mat2(.8,.6,-.6,.8);vec2 e=vec2(.55,1.)/uLs.y,k=vec2(z/uLk.y,z/dy)/uR.z;                       // 越近越看得见的细纹：gl.js 的两层波到脚下就太大、太软
       vec2 s=textureGrad(uW0,m*(w*e*3.1)+.2,m*(vec2(k.x,0.)*e*3.1),m*(vec2(w.x/z,1.)*k.y*e*3.1)).zw*m+textureGrad(uW0,(w*e*6.7)*m,(vec2(k.x,0.)*e*6.7)*m,(vec2(w.x/z,1.)*k.y*e*6.7)*m).zw*.7;
       d+=s*uLk.w*smoothstep(.22,1.,el)*(.45+.9*noise(w*2.3+vec2(T*.05,-T*.04)).y);}
-    vec2 wv;c=lake(p,d,wv);
-    float l=dot(c,vec3(.3,.59,.11));                                                                  // 湖水是墨绿的，倒影沉在里面；越往脚下看水色越深
-    c=mix(c,l*vec3(.62,1.02,.86),.42)*mix(vec3(.50,.60,.50),vec3(.30,.41,.37),smoothstep(.02,.50,el));
-    c=mix(vec3(.016,.082,.070)*mix(.5,1.,D),c,mix(.94,.66,smoothstep(.10,.80,el)));
-    c*=1.+clamp((wv.y+d.y*1.2)*20.,-.38,.75)*(1.-smoothstep(.3,1.1,el)*.35);
-    c+=vec3(.010,.038,.029)*mix(.4,1.,D)*exp(-el*5.)*smoothstep(0.,.05,el);
-    vec2 uh=(p-vec2(0.,uR.y*.010)-uHl.xy)/uHl.zw;c*=1.-.62*max(exp(-dy/(uR.y*.007)),smoothstep(.45,1.,textureLod(uHill,uh,4.6+uHv).a)*smoothstep(1.02,.94,uh.y));                 // 岸脚下的水最暗，岸和水化在一起
-    float bd=exp(-pow((dy-uR.y*.005)/(uR.y*.0022),2.))*.5;c=mix(c,vec3(.10,.17,.155)*mix(.5,1.,D),.55*bd*smoothstep(.5,.85,noise(vec2(p.x/uR.x*5.+T*.03,dy/uR.y*160.)).z));   // 断断续续   // 岸脚一线亮水
-    float dep,L;vec3 g=land(p,dep,L);c=mix(c,g,smoothstep(.55,.95,dep));   // 近树的岸伸到水面前面
+    float hy=dy/uR.y,deep=smoothstep(.0,.17,hy);
+    // 水波在这么平的视线下只把倒影上下拉长，左右几乎不动，亮块两侧就成了竖直的刀口。这里按一道道横波把取样点左右错开，越近错得越多
+    float sh=(noise(vec2(w.x*.9,log2(z)*34.)+vec2(T*.10,T*.5)).x-.5)*.9+(noise(vec2(w.x*2.3,log2(z)*90.)+vec2(-T*.16,T*.9)).y-.5)*.7+(noise(vec2(w.x*.35,log2(z)*9.)+vec2(T*.06,T*.12)).z-.5)*.8;
+    vec2 wv;c=lake(p+vec2(sh*uR.y*mix(.004,.075,smoothstep(0.,.22,hy)),0.),d,wv);
+    // 紧贴岸脚是一面清楚的镜子，岸上多亮水里就多亮；离开岸才被波纹上下拉长
+    {vec2 q=vec2(p.x+sh*uR.y*.004,dy*1.05+sh*uR.y*.0016*smoothstep(0.,.01,hy));c=mix((mirror(q,0.)+mirror(q+vec2(0.,uR.y*.004+dy*.35),1.)+mirror(vec2(q.x,q.y*.6),1.))/3.,c,smoothstep(.0,.07,hy));}
+    // 贴着岸是镜子，亮度和颜色跟岸上一样；越近看进水里越多，沉成墨绿
+    float l=dot(c,vec3(.3,.59,.11));
+    c=mix(c*vec3(.90,.93,.89),mix(c,l*vec3(.62,1.02,.86),.42)*mix(vec3(.50,.60,.50),vec3(.30,.41,.37),smoothstep(.02,.50,el)),deep);
+    c=mix(c,vec3(.016,.082,.070)*mix(.5,1.,D),mix(.03,mix(.06,.34,smoothstep(.10,.80,el)),deep));
+    c*=1.+clamp((wv.y+d.y*1.2)*20.,-.38,.75)*(1.-smoothstep(.3,1.1,el)*.35)*mix(.35,1.,deep);
+    // 岸：近树和右坡的岸脚比远岸低，都是照片里的像素，画在水前面；树根处窄窄一点暗，断断续续
+    float dep,L;vec3 g=land(p,dep,L);if(dy<2./uR.z)dep=max(dep,textureLod(uHill,(p+vec2(0.,3./uR.z)-uHl.xy)/uHl.zw,0.).a);float on=smoothstep(.55,.95,dep);
+    float root=smoothstep(.35,.95,textureLod(uHill,(p-vec2(0.,uR.y*.0022)-uHl.xy)/uHl.zw,1.5+uHv).a)*step(p.y,uHl.y+uHl.w);c*=1.-.34*root*smoothstep(.30,.75,noise(vec2(p.x/uR.y*38.,3.)).x);
+    c=mix(c,g,on);
+    // 雾贴着水面漫出来，往下淡掉。露不露得出来看正上方的岸是谁
+    float fd=exp(-hy/.020)*smoothstep(.10,.06,hy);if(fd>.003){vec2 q=vec2(p.x,hz-1.-dy*.55);vec4 o=vec4(0);
+      for(int i=-3;i<4;i++){vec2 e=(vec2(p.x+float(i)*(uR.y*.0016+dy*.2),hz-uR.y*.004)-uHl.xy)/uHl.zw;float a=textureLod(uHill,e,1.+uHv).a;o+=open4(min(a,.46),smoothstep(.50,.80,a),textureLod(uHill,e,5.+uHv).a)/7.;}
+      c=mix(c,mist(c,p,q,L,1.,o),fd);}
   }
   float py=p.y+uSt.w*uR.y;
   c=mix(c,vec3(.020,.070,.062),smoothstep(.62,1.25,py/uR.y)*.46);                                                  // 往下越来越沉，整幅一起，跟着页面走
@@ -204,8 +223,8 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
   var L = {}, set = null, art = null;
   G.onresize = function () {
     var W = G.W, H = G.H, a = W / H, tall = a < 1; L.tall = tall;
-    // 水边：竖屏照概念图在 62% 高，手机字块占得多，抬高一点；横屏在 75%
-    L.yH = H * (!tall ? .751 + .049 * ease((a - 1.80) / .24) - .045 * ease((1.6 - a) / .35) : W < 761 ? Math.min(.575, 1 - (H > 700 ? 420 : 340) / H) : a < .62 ? .625 : .585);
+    // 水边：竖屏照概念图在 62% 高，字块叠放居中占得多，窗口矮就抬高，商标不压到岸线（工具/字与岸线.py 逐个尺寸量过）；横屏在 75%
+    L.yH = H * (!tall && (W > 760 || H < 501) ? .751 + .049 * ease((a - 1.80) / .24) - .045 * ease((1.6 - a) / .35) : W < 761 ? Math.min(.575, 1 - (H > 700 ? 446 : 340) / H) : a < .62 ? .625 : W < 1000 ? Math.min(.585, 1 - 440 / H) : .585);
     var k = tall ? 'p' : 'l', d = sizes[k]; L.k = k;
     L.s = Math.max(W * 1.02 / d.w, L.yH / d.hz * (k === 'p' ? .96 : 1.0));  // 底图一个像素在屏上多大
     L.sy = L.s * Math.max(.84, Math.min(1, L.yH / d.hz / L.s));                 // 很扁的窗口：山在纵向收一点，天才露得出来，右边的树也不顶到顶栏
@@ -264,7 +283,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     var fogTop = Math.max(0, py(d.hill[1])), fogH = y0 - fogTop;
     for (i = 0; i < 3; i++) lt.set([px(d.lit[i][0]), py(d.lit[i][1]) - off, d.lit[i][2] * s, d.lit[i][3] * sy], i * 4);
     var com = { uR: [W, H, G.K], uSt: [t, v, D, page], uNoise: G.noise, uSky: set.sky.tex, uVeil: veil.tex, uSk: [px(0) + t * .00125 * W, sw, top - off, sh], uSu: [px(d.sun[0]), py(d.sun[1]) - off, 1000 * s, yH],
-      uHill: set.hill.tex, uHv: Math.log2(set.hill.up), uHr: Math.log2(set.hill.w / (d.hill[2] * s * G.K)), uFog: fog.tex[0], uRay: ray.tex[0], uHl: [px(d.hill[0]), py(d.hill[1]) - off, d.hill[2] * s, d.hill[3] * sy], uFg: [fogTop - off, fogH], uFall: L.k === 'p' ? 1 : .62, uTp: [W < 761 ? 0 : W - 440, 74, .31, off], uLt: lt,
+      uHill: set.hill.tex, uHv: Math.log2(set.hill.up), uHr: Math.log2(set.hill.w / (d.hill[2] * s * G.K)), uFog: fog.tex[0], uHaze: haze.tex, uHz: d.haze, uRay: ray.tex[0], uHl: [px(d.hill[0]), py(d.hill[1]) - off, d.hill[2] * s, d.hill[3] * sy], uFg: [fogTop - off, fogH], uFall: L.k === 'p' ? 1 : .62, uTp: [W < 761 ? 0 : W - 440, 74, .31, off], uLt: lt,
       uMirR: [-W * .12, W * 1.24, L.yH, yH] };
     water.step(t);
     gl.disable(gl.BLEND); ray.bind(); rayP.use(com); rayP.use({ uPh: L.k === 'p' ? 0 : 14 }); G.fill();
