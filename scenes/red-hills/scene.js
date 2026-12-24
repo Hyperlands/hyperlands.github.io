@@ -117,7 +117,7 @@ void main(){vec2 u=gl_FragCoord.xy/uMz,e=1./uMz;a=b=c=vec4(0);for(int i=0;i<4;i+
   // —— 整幅 ——
   var main = G.program(VIEW + `
 out vec4 o;
-uniform sampler2D uNear,uRest,uFa,uFb,uFc,uSk,uSea,uFd,uCi,uTop;
+uniform sampler2D uNear,uRest,uFa,uFb,uFc,uSk,uSea,uFd,uCi,uTop;uniform float uHvN;   // uHvN：换成大图后 mip 要多退几层
 uniform vec4 uNr,uRs;    // 两张山图在屏上的 左、上、宽、高
 uniform vec4 uMn;        // 残月 x y（CSS 像素）、半径、斜多少
 uniform vec4 uTx[2];     // 字块的位置，见 gl.js 的 G.text()
@@ -178,7 +178,7 @@ void main(){
       // 云和树的交界：云一缕缕往上爬、往下淌，树冠先露出来，树缝里还留着云
       vec2 cv2=vec2(p.x+p.y*.35,p.y)/uQ.z*mix(1.,1.7,uT.w);float cl=(noise(cv2*vec2(9.,5.)+vec2(-T*.030,T*.045)).x-.5)*.058+(noise(cv2*vec2(24.,13.)+vec2(-T*.06,T*.10)).y-.5)*.026+(noise(cv2*vec2(60.,40.)+vec2(-T*.10,T*.2)).z-.5)*.010;
       vec2 fq=fu-vec2(cl*.5*uQ.z/uR.x*mix(1.,.4,uT.w),mix(1.,.42,uT.w)*mix(.45,1.,w*smoothstep(-.16,.0,u))*(cl+(texture(uFd,cv2*vec2(1.7,1.5)+vec2(-T*.006,T*.010)).r-.5)*.085+(texture(uFd,cv2*vec2(5.1,4.3)+vec2(-T*.012,T*.022)).r-.5)*.030)*uQ.z/uR.y);vec4 ga=textureLod(uFa,fq,0.),gb=textureLod(uFb,fq,0.);ga*=smoothstep(.05,.30,ga);
-      float ht=clamp((g-lum(textureLod(uNear,un,4.2).rgb))*3.2,-.6,.9);ga.zw=clamp(ga.zw+ht*1.5*ga.zw*(1.-ga.zw),0.,1.);
+      float ht=clamp((g-lum(textureLod(uNear,un,4.2+uHvN).rgb))*3.2,-.6,.9);ga.zw=clamp(ga.zw+ht*1.5*ga.zw*(1.-ga.zw),0.,1.);
       float tr=mix(ga.z,ga.w,w),l=mix(mix(gb.z,gb.w,w),fc.w/max(1.-fc.z,.05)*(1.-tr),.85),lo=                                                                       smoothstep(1.,.86,un.y+de*.06);l+=tr*(1.-lo)*.35;tr*=lo;                              // 图的下沿永远埋在云里
       if(uRv[2].x>0.&&w<1.){                                                                            // 云从山口漫过来，顺着两座山之间的沟往下淌
         vec2 a0=uRv[0].xy,a1=uRv[0].zw,a2=uRv[1].xy;float k=clamp((a0.x-p.x)/(a0.x-a2.x),-.12,1.1),yc=mix(mix(a0.y,a1.y,clamp(k,0.,1.)),mix(a1.y,a2.y,clamp(k,0.,1.)),clamp(k,0.,1.)),hw=mix(uRv[1].z,uRv[1].w,clamp(k,0.,1.)),e=(p.y-yc)/hw;
@@ -231,7 +231,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1
   var ci = G.image('scenes/red-hills/cirrus.avif', { alpha: true, mip: true, repeat: true }), fd = G.image('scenes/red-hills/folds.webp', { mip: true, repeat: true, aniso: true }), sets = {}, set = null, L = {};
   function load(k) {
     if (sets[k]) return sets[k];
-    var u = k === 'p' ? ['scenes/red-hills/near-p.avif', 'scenes/red-hills/rest-p.avif'] : ['scenes/red-hills/near-l.avif', 'scenes/red-hills/rest-l.avif'], o = sets[k] = { near: G.image(u[0], { alpha: true, mip: true, aniso: true }), rest: G.image(u[1], { alpha: true, mip: true, aniso: true }) };
+    var u = k === 'p' ? ['scenes/red-hills/near-p.avif', 'scenes/red-hills/rest-p.avif'] : ['scenes/red-hills/near-l.avif', 'scenes/red-hills/rest-l.avif'], o = sets[k] = { near: G.image(u[0], { alpha: true, mip: true, aniso: true, hd: k === 'p' ? 'scenes/red-hills/near-p-4k.avif' : 'scenes/red-hills/near-l-4k.avif' }), rest: G.image(u[1], { alpha: true, mip: true, aniso: true, hd: k === 'p' ? 'scenes/red-hills/rest-p-4k.avif' : 'scenes/red-hills/rest-l-4k.avif' }) };
     o.ready = Promise.all([o.near.ready, o.rest.ready, ci.ready, fd.ready]).then(function () { o.ok = true; }); return o;
   }
   var tw = G.phone ? 512 : 768, th = G.phone ? 384 : 640, A = G.target(tw, th, { mip: true }), B = G.target(tw, th, { mip: true }), fog = null, fog2 = null;
@@ -260,7 +260,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1
     d.plane.forEach(function (q, i) { pl.set(q, i * 3); }); pools(t, it);
     var tx = G.text(), nt = (tx[1] - tx[3] + scrollY) / H, mk = document.querySelector('.mark').offsetHeight, e = L.at ? 1 - Math.exp(-G.dt / .5) : 1; L.at = L.at ? L.at + (nt - L.at) * e : nt;
     if (L.k === 'p') { var st = ((L.at * H - mk) - L.yH) / L.F, up = Math.max(0, Math.min(.5, 1 - st / (.298 + .45 * st) - .02)); } com.uTp = [L.at, L.k === 'p' ? up : .15];
-    com.uR = [W, H, G.K]; com.uT = [t, v, D, L.k === 'l' ? 1 : 0]; com.uQ = [cx, yH, L.F, far * 1.7]; com.uGd = [L.yH, H - L.yH, page, G.phone ? 1 : 0]; com.uXr = [-.15, 1.45]; com.uNoise = G.noise; com.uPool = pool; com.uPl = pl; com.uTx = tx;
+    com.uR = [W, H, G.K]; com.uT = [t, v, D, L.k === 'l' ? 1 : 0]; com.uQ = [cx, yH, L.F, far * 1.7]; com.uGd = [L.yH, H - L.yH, page, G.phone ? 1 : 0]; com.uXr = [-.15, 1.45]; com.uNoise = G.noise; com.uPool = pool; com.uPl = pl; com.uTx = tx; com.uHvN = Math.log2(set.near.up);
     com.uLv = [.02 * Math.sin((t - T0) * .11) + .72 * (1 - ease(it / 6.5)) + .55 * ease(v), (L.k === 'l' ? 1.5 : 1) * (1 - .35 * ease(v)), wind, 0]; com.uFd = fd.tex; com.uCi = ci.tex;
     com.uNr = [px(d.near[0]), py(d.near[1]), d.near[2] * s, d.near[3] * s]; com.uRs = [px(d.rest[0]), py(d.rest[1]), d.rest[2] * s, d.rest[3] * s]; com.uMn = [px(d.moon[0]), yH - d.moon[1] * L.yH, d.moon[2] * s, .52];
     com.uCc = [d.cirrus[0], d.cirrus[1] + (t - T0) * .001 / d.cirrus[0], d.cirrus[2], d.cirrus[3]]; com.uVe = [it > 8 ? 0 : 1 - ease((it - .1) / 4.8) * .4 - Math.min(1, Math.max(0, (it - .1) / 4.8)) * .6, 1.45 - 1.75 * ease(v * 1.15), ease((it - 3.5) / 4), .5 + .5 * Math.sin((t - T0) * .05 + 1.1)];
