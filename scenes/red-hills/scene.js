@@ -154,7 +154,7 @@ void main(){
   vec4 fa=textureLod(uFa,fu,0.),fb=textureLod(uFb,fu,0.),fc=textureLod(uFc,fu,0.);
   #define FOG(col,t,l) fog(col,t,l,f,de)
   if(s>0.){                                                                                          // 走一遍云得到的明暗，竖着会被视线抹匀；这里直接找视线落在云顶的哪一点，取那一点的受光，一团团的亮面暗面才有正确的远近
-    float mx=(x-uXr.x)/(uXr.y-uXr.x),q0=s/(1.-uLv.x),lv=max(clamp(log2(2.2/max(s*6.,.2))+1.3,0.,3.2),4.4*smoothstep(.22,.75,s));vec4 b=vec4(0);for(int i=0;i<3;i++){float hs=textureLod(uTop,vec2(mx,sqrt(min(q0/uQ.w,.99))),4.3).x;q0=mix(q0,(s<qa()?s/(1.-hs):s+qa()*(1./(1.-hs)-1.)),.75);}b=textureLod(uTop,vec2(mx,sqrt(min(q0/uQ.w,.99))),lv);
+    float mx=(x-uXr.x)/(uXr.y-uXr.x),q0=s/(1.-uLv.x),lv=max(clamp(log2(2.2/max(s*6.,.2))+1.3,0.,3.2)+.9*uT.w,4.4*smoothstep(.22,.75,s));vec4 b=vec4(0);for(int i=0;i<3;i++){float hs=textureLod(uTop,vec2(mx,sqrt(min(q0/uQ.w,.99))),4.3).x;q0=mix(q0,(s<qa()?s/(1.-hs):s+qa()*(1./(1.-hs)-1.)),.75);}b=textureLod(uTop,vec2(mx,sqrt(min(q0/uQ.w,.99))),lv);
     float r=clamp(b.y/max(fc.w/max(1.-fc.z,.02),.05),.45,1.9);r=mix(1.,r,.85*smoothstep(.01,.06,s)*mix(1.,.55,smoothstep(.7,1.2,f)));fb*=r;fc.yw*=r;
     float ks=smoothstep(.34,.62,f);fb=mix(fb,b.y*(1.-fa),ks);fc.w=mix(fc.w,b.y*(1.-fc.z),ks);}                                                              // 近处整个换成云顶表面的受光，山前面、山外面同一个数，不会有接缝
   {float k=smoothstep(.42,.95,f);fc.w=mix(fc.w,clamp(.42+(fc.w-.42)*mix(.55,.80,smoothstep(1.,1.5,f))+de*.05,0.,1.),k);}                                      // 第二屏更安静一点
