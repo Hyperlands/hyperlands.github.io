@@ -186,7 +186,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
   FR.forEach(function (f, i) { frames.set([f[0], f[1], f[2], f[3], f[4], f[5]], i * 8); }); frames.set([2048, 1632], 35 * 4 + 2);
   function load(k) {
     if (sets[k]) return sets[k];
-    var o = sets[k] = { ok: false, plate: G.image(k === 'p' ? 'scenes/moon-grass/plate-p.avif' : 'scenes/moon-grass/plate-l.avif', { alpha: true, mip: true }), roots: G.image(k === 'p' ? 'scenes/moon-grass/roots-p.webp' : 'scenes/moon-grass/roots-l.webp', { mip: true }), sky: new Float32Array(sizes[k].sky), top: new Float32Array(sizes[k].top) }, d = plant(sizes[k], 4242);
+    var o = sets[k] = { ok: false, plate: k === 'p' ? G.image('scenes/moon-grass/plate-p.avif', { alpha: true, mip: true }) : G.image('scenes/moon-grass/plate-l.avif', { alpha: true, mip: true, hd: 'scenes/moon-grass/plate-l-4k.avif' }), roots: G.image(k === 'p' ? 'scenes/moon-grass/roots-p.webp' : 'scenes/moon-grass/roots-l.webp', { mip: true }), sky: new Float32Array(sizes[k].sky), top: new Float32Array(sizes[k].top) }, d = plant(sizes[k], 4242);
     o.n = d.length / 12; o.vao = gl.createVertexArray(); gl.bindVertexArray(o.vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
     [0, 1, 2].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
     o.ready = Promise.all([both, o.plate.ready, o.roots.ready]).then(function () { o.ok = true; }); return o;
