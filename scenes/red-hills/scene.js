@@ -68,7 +68,7 @@ void main(){
   float h=(s1-.5)*.40*k.x+(1.-abs(2.*s2-1.)-.5)*.15*k.y+(s3-.5)*.085*k.z+fd*.10*k.w*smoothstep(1.2,3.,z);
   h=h*uLv.y+uLv.x;
   for(int i=0;i<${POOLS};i++){vec2 d=vec2(u-uPool[i].x,log(q/uPool[i].y)*.42)/uPool[i].z;h+=uPool[i].w*exp(-dot(d,d));}
-  h+=uTp.y*smoothstep(.22,.42,q)*smoothstep(1.6,.8,q/qa());                                          // 近处的云托到字块上沿，山坡不压字
+  h+=uTp.y*mix(1.,smoothstep(.0,-.20,u),uT.w)*smoothstep(.22,.42,q)*smoothstep(1.6,.8,q/qa());                                          // 近处的云托到字块上沿，山坡不压字
   float gu=(u-uLv.z+(log(q)+1.)*.22-(s2-.5)*.34)/.26;h+=uLv.w*.21*(gu<0.?exp(-gu*gu*1.6):exp(-gu*gu*.7))*(.65+.7*s1)*smoothstep(.9,.25,q);                         // 一阵风推着的一道浪
   o=vec4(h,mix(.045,.12,s1),fd,1.);
 }`);
@@ -243,7 +243,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1
     var g = G.t - gusts, wind = g < 7 ? Math.sin(Math.min(1, g / 7) * Math.PI) : 0;
     d.plane.forEach(function (q, i) { pl.set(q, i * 3); }); pools(t, it);
     var tx = G.text(), nt = (tx[1] - tx[3] + scrollY) / H, mk = document.querySelector('.mark').offsetHeight, e = L.at ? 1 - Math.exp(-G.dt / .5) : 1; L.at = L.at ? L.at + (nt - L.at) * e : nt;
-    if (L.k === 'p') { var st = ((L.at * H - mk) - L.yH) / L.F, up = Math.max(0, Math.min(.5, 1 - st / (.298 + .45 * st) - .02)); } com.uTp = [L.at, L.k === 'p' ? up : 0];
+    if (L.k === 'p') { var st = ((L.at * H - mk) - L.yH) / L.F, up = Math.max(0, Math.min(.5, 1 - st / (.298 + .45 * st) - .02)); } com.uTp = [L.at, L.k === 'p' ? up : .15];
     com.uR = [W, H, G.K]; com.uT = [t, v, D, L.k === 'l' ? 1 : 0]; com.uQ = [cx, yH, L.F, far * 1.7]; com.uGd = [L.yH, H - L.yH, page, G.phone ? 1 : 0]; com.uXr = [-.15, 1.45]; com.uNoise = G.noise; com.uPool = pool; com.uPl = pl; com.uTx = tx;
     com.uLv = [.02 * Math.sin((t - T0) * .11) + .72 * (1 - ease(it / 6.5)) + .55 * ease(v), (L.k === 'l' ? 1.4 : 1) * (1 - .35 * ease(v)), .75 - g * .20, wind]; com.uFd = fd.tex; com.uCi = ci.tex;
     com.uNr = [px(d.near[0]), py(d.near[1]), d.near[2] * s, d.near[3] * s]; com.uRs = [px(d.rest[0]), py(d.rest[1]), d.rest[2] * s, d.rest[3] * s]; com.uMn = [px(d.moon[0]), yH - d.moon[1] * L.yH, d.moon[2] * s, .52];
