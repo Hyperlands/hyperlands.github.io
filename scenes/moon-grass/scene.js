@@ -102,7 +102,7 @@ void main(){
       float px=1./(uMn.z*uCm.w*uR.z*Z),md=smoothstep(1.+px,1.-px*1.5,r);
       if(md>0.){vec3 mo=textureLod(uMo,z/uMn.z*.485+.5,max(0.,log2(px*160.))).rgb;float q=smoothstep(.10,.92,dot(mo,vec3(.33)));   // 暗的月海透出一点天色，亮处是暖白
         a=mix(a,mix(a*.55+vec3(.36,.31,.31),vec3(1.,.94,.865),q),md*.97);}
-      float d=veil(k,h);vec3 tn=mix(vec3(.66,.50,.72),mix(vec3(1.,.70,.66),vec3(1.,.86,.70),smoothstep(-.3,.6,k.x)),smoothstep(.45,.88,h));
+      float d=veil(k,h)*(uPh.w>.5?1.:1.-.55*smoothstep(.46,.24,f.x));vec3 tn=mix(vec3(.66,.50,.72),mix(vec3(1.,.70,.66),vec3(1.,.86,.70),smoothstep(-.3,.6,k.x)),smoothstep(.45,.88,h));
       a=mix(a,mix(max(tn,a*1.04),mix(a,tn*vec3(.90,.88,.95),.8),md),d*mix(.42,.78,smoothstep(.4,.9,h)));                                                    // 被霞光染着的薄云
       c=mix(a*mix(vec3(1.),vec3(.66,.62,.76),V),c,cov);sk=1.-cov;
     }
