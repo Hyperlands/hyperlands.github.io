@@ -7,7 +7,7 @@
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 /* 顶栏在亮天上，用深字；所以不写 --deep（见 README），云面上的投影颜色单独叫 --mist */
-[data-scene="red-hills"] { --mist: 24, 29, 66; --dusk: 52, 66, 112; }
+[data-scene="red-hills"] { --mist: 24, 29, 66; --dusk: 40, 50, 96; }
 [data-scene="red-hills"] :is(.brand, .projects, .more) { text-shadow: 0 1px 3px rgba(var(--mist), .5), 0 2px 24px rgba(var(--mist), .45); }
 [data-scene="red-hills"] .mark { filter: drop-shadow(0 1px 3px rgba(var(--mist), .45)) drop-shadow(0 4px 22px rgba(var(--mist), .40)); }
 [data-scene="red-hills"] :is(.brand, .projects)::before { display: none; }  /* 云面自己够深，不用再垫暗晕 */
