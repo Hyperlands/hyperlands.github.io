@@ -143,7 +143,7 @@ void main(){
       vec3 r=lake(pr,d,wv);
       float py=p.y+uGd.z*uR.y,e0=(py-uGd.x)/(uGd.y-uGd.x);                                                 // 跟着页面走：静水多深
       float k=mix(1.10,.98,arr);k=mix(k,.86,own*smoothstep(-.7,.0,e0));k=mix(k,.50,own*smoothstep(-.10,.42,e0));k=mix(k,.34,own*smoothstep(.35,1.,e0));k=mix(k,.40,own*smoothstep(1.1,1.8,e0));
-      float dk=own*smoothstep(-.35,.55,e0);r=mix(r,lum(r)*mix(vec3(.80,.90,1.42),vec3(1.02,.84,1.34),smoothstep(-.10,.06,r.r-r.b)),.70*dk);r=r*k+vec3(.030,.034,.085)*dk*mix(.5,1.,D);
+      float dk=own*smoothstep(-.35,.55,e0);r=mix(r,lum(r)*mix(vec3(.80,.90,1.42),mix(vec3(1.04,.84,1.32),vec3(.80,.84,1.40),smoothstep(.3,1.1,e0)),smoothstep(-.10,.06,r.r-r.b)),mix(.70,.86,smoothstep(.5,1.2,e0))*dk);r=r*k+vec3(.030,.034,.085)*dk*mix(.5,1.,D);
       r*=1.+clamp((wv.y+d.y*.6)*mix(9.,7.,own),-.22,.40);
       // 日出处的光落在水上：正对着的几块田最亮，一阶阶往下传的时候带一层碎金
       float gw=exp(-pow(sx/.30,2.))*(1.-own*.85),sp=smoothstep(.0,.05,wv.y+d.y)*.5+.5;
@@ -165,6 +165,38 @@ void main(){
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(T)),1.);
 }`);
 
+  // —— 秧苗：第二屏两侧几行刚插下的，一丛七片叶子，全在顶点着色器里弯；倒过来再画一遍是倒影 ——
+  var BL = 7, SG = 6, MAXR = 220, rb = new Float32Array(MAXR * 4), rn = 0, rfor = '', rvbo = gl.createBuffer(), rvao = gl.createVertexArray();
+  var rice = G.program(X.noise + `
+in vec4 k;in float e;out vec4 o;uniform vec4 uT;uniform float uFl;   // k：叶片横着 -1～1，从根到尖 0～1，亮暗，种子；e：半宽几个点
+void main(){
+  float w=max(e,.6),a=smoothstep(1.,1.-min(1.6/w,1.),abs(k.x))*min(e/.6,1.);
+  vec3 c=mix(vec3(.10,.20,.12),mix(vec3(.36,.56,.20),vec3(.62,.80,.34),k.z),smoothstep(.0,.65,k.y));c*=1.+.22*k.x-.18*smoothstep(.28,.0,abs(k.x));c+=vec3(.20,.13,.10)*smoothstep(.55,1.,k.y)*k.z;
+  c*=mix(.35,1.,uT.w);if(uFl>.5){c=c*vec3(.42,.46,.62);a*=.62*smoothstep(1.1,.15,k.y)*(.75+.5*noise(vec2(gl_FragCoord.y*.05,uT.x*.9+k.w*9.)).x);}else c*=smoothstep(-.12,.10,k.y)*.35+.65;
+  if(a<.004)discard;o=vec4(c,1.)*a;}`, X.noise + `
+layout(location=0) in vec4 a;uniform vec3 uR;uniform vec4 uT,uRw;uniform float uFl;out vec4 k;out float e;   // a：根在页面上的 x、y，多高，种子；uRw：页面滚了多少像素，横着偏多少，这阵风的前沿（屏高）和大小
+float h1(float n){return fract(sin(n*127.1)*43758.5453);}
+void main(){
+  int b=gl_VertexID/${6 * SG},v=gl_VertexID%${6 * SG},g=v/6,m=v%6;float s=(m==1||m==2||m==4)?1.:-1.,t=(float(g)+((m==2||m==4||m==5)?1.:0.))/${SG}.;
+  float q=float(b)+a.w*61.,L=a.z*(.62+.45*h1(q)),an=(float(b)/${BL - 1}.-.5)*1.15+(h1(q+3.)-.5)*.35,bend=an*.75+(h1(q+5.)-.5)*.5;
+  float f=(a.y-uRw.x)/uR.y,gu=uRw.w*exp(-pow((f-uRw.z)/.35,2.)),w=(noise(vec2(a.x/uR.y*2.-uT.x*.32,a.y/uR.y*2.+uT.x*.1)).x-.5)*.34+sin(uT.x*(1.3+h1(q+7.)*.7)+q)*.030+gu*(.55+.16*sin(uT.x*5.+q));
+  float th=an*.55+(bend+w)*t*t*.9,W2=a.z*.019*(1.-pow(t,2.2))*(.55+.75*smoothstep(0.,.25,t));vec2 d=vec2(sin(th),-cos(th)),P=vec2(a.x+uRw.y,a.y-uRw.x)+vec2((h1(q+9.)-.5)*a.z*.07,(h1(q+11.)-.5)*a.z*.03)+d*L*t+vec2(-d.y,d.x)*s*(W2+.7/uR.z);
+  if(uFl>.5){float y0=a.y-uRw.x;P.y=2.*y0-P.y+a.z*.02;P.x+=(noise(vec2(P.y*.045,uT.x*.7+a.w*9.)).x-.5)*a.z*.05*t;}
+  k=vec4(s*(W2+.7/uR.z)/max(W2,.01),t,h1(q+13.),a.w);k.x=clamp(k.x,-3.,3.);e=W2*uR.z;gl_Position=vec4(P.x/uR.x*2.-1.,1.-P.y/uR.y*2.,0,1);
+}`);
+  gl.bindVertexArray(rvao); gl.bindBuffer(gl.ARRAY_BUFFER, rvbo); gl.bufferData(gl.ARRAY_BUFFER, rb.byteLength, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.vertexAttribDivisor(0, 1); gl.bindVertexArray(null);
+  function plant() {   // 一行行往远处收拢；避开字，行头疏、越往下越齐
+    var W = G.W, H = G.H, end = document.documentElement.scrollHeight, box = document.querySelector('.more .all'), half = (box && box.offsetWidth ? Math.min(W, box.offsetWidth) : W * .8) / 2 + 46, key = [W, H, end, half].join(); if (key === rfor) return; rfor = key; rn = 0; if (W < 761) return;   // 手机两边没有地方
+    var F = L.F, step = L.k === 'p' ? .037 : .066, dz = step * .82, i = 0;
+    for (var z = F / (end + 120 - L.eye); z < F / (H * .98 - L.eye); z += dz) for (var c = -30; c <= 30; c++) {
+      var h = hash(c * 17 + Math.round(z / dz) * 5.3), h2 = hash(c * 7 + Math.round(z / dz) * 11.7), dy = F / (z + (h - .5) * dz * .35), x = (c + .5 + (h2 - .5) * .30) * step * dy, y = L.eye + dy, sz = clamp(step * dy * 1.05, 30, 170) * (.85 + .3 * h);
+      if (Math.abs(x) < half + sz * .42 || Math.abs(x) > W / 2 + sz * .5 || rn >= MAXR || hash(i++ * 3.1) > ease((y - H * 1.0) / (H * .3)) * .86) continue;
+      rb.set([W / 2 + x, y, sz, h], rn++ * 4);
+    }
+    var o = []; for (i = 0; i < rn; i++) o.push(Array.from(rb.subarray(i * 4, i * 4 + 4))); o.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (r, i) { rb.set(r, i * 4); });   // 从远到近画
+    gl.bindBuffer(gl.ARRAY_BUFFER, rvbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, rb);
+  }
+
   // —— 图：只下当前这套 ——
   var cd = G.image('scenes/terraces/cloud.avif', { alpha: true, mip: true, repeat: true }), sets = {};
   function load(k) {
@@ -179,7 +211,7 @@ void main(){
   var L = {}, set = null, clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); }, ease = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, rnd = function (a, b) { return a + Math.random() * (b - a); };
   G.onresize = function () {
     var W = G.W, H = G.H, k = W < H ? 'p' : 'l', d = sizes[k]; L.k = k; L.d = d; L.w = W * 1.02;
-    var bar = k === 'l' ? .705 * H : W < 761 ? H - (H > 700 ? 452 : 360) : H * .635;             // 主田埂最低到这儿，下面放字
+    var bar = k === 'l' ? .705 * H : W < 761 ? H - (H > 700 ? 452 : 360) : H * (W < 1000 ? .552 : .635);             // 主田埂最低到这儿，下面放字
     L.sq = clamp((bar - (k === 'l' ? .045 : W < 761 ? .085 : .15) * H) / (d.bank * L.w), .72, 1); L.h = L.w * d.h * L.sq; L.top = bar - d.bank * L.w * L.sq; L.bar = bar;
     L.eye = L.top + d.eye * L.w * L.sq; L.S = k === 'p' ? Math.max(W * 1.15, H * .62) : H * 1.02; L.F = k === 'p' ? W : W * .62;
     if (set && load(k) !== set) load(k).ready.then(function () { set = load(L.k); });   // 转屏：另一套下好再换
@@ -205,6 +237,12 @@ void main(){
     main.use({ uLand: set.land.tex, uMap: set.map.tex, uFog: fog.tex[0], uLa: [left, L.top - off, L.w, L.h], uPu: [fr(q1), fade(q1) * pulse[1], fr(q2), fade(q2) * gust[1]], uGd: [L.bar, H, page, FT / d.h], uTx: G.text(), uWd: [P ? 0 : 1, W < 761 ? 1 : 0],
       uMir: mir.tex[0], uW0: water.tex[0], uLk: [cx, L.F, v * .5 + G.more * .3, .34], uLs: [water.size[0], water.size[1], 0, 0] });
     G.fill();
+    if (page > .12) {
+      plant(); if (rn) {
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(rvao); rice.use(com); rice.use({ uRw: [off, -G.mx * 3, fr(q2) * 1.5 - .3, fade(q2) * gust[1]] });
+        [1, 0].forEach(function (f) { rice.use({ uFl: f }); gl.drawArraysInstanced(gl.TRIANGLES, 0, BL * SG * 6, rn); }); gl.bindVertexArray(null); gl.disable(gl.BLEND);
+      }
+    }
   };
 
   G.width(); set = load(L.k);
