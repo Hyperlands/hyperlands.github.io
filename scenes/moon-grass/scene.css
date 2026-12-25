@@ -1,7 +1,7 @@
 /* 场景「芒草与满月」：排版（竖屏商标在天上、目录在草影里；横屏整块靠左上）、月相花饰、没有 WebGL 时的静态图 */
 .s-grass { background: linear-gradient(#262A66, #55508A 26%, #D9A79A 33%, #6B5550 44%, #4A3228 70%, #171019); }
 .s-grass.no-gl { background: url(still-l.webp) 50% 40% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-grass.no-gl { background: url(still-p.webp) 50% 40% / cover; } }
+@media (max-aspect-ratio: 9999/10000) { .s-grass.no-gl { background: url(still-p.webp) 50% 40% / cover; } }
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="moon-grass"] { --deep: 22, 14, 38; }
@@ -26,12 +26,12 @@
   [data-scene="moon-grass"] .projects-h::before { display: none; }
 }
 /* 竖屏：商标在天上，目录在下面的草影里，中间让给月亮和草海 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   [data-scene="moon-grass"] .hero { justify-content: space-between; padding-top: max(76px, 7.4svh); }
   [data-scene="moon-grass"] .projects { margin-inline: 0; }
   [data-scene="moon-grass"] .mark { width: clamp(84px, min(30vw, 12svh), 140px); }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {
   [data-scene="moon-grass"] .hero { --bw: 72vw; padding-top: 6.2svh; }
   [data-scene="moon-grass"].has-more .hero { padding-bottom: 11.8svh; }
   [data-scene="moon-grass"] .mark { width: 14.4vw; }
@@ -47,7 +47,7 @@
   [data-scene="moon-grass"] .top { padding: 26px 30px; }
   [data-scene="moon-grass"] .pill { font-size: 16px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机 */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 700px) {  /* 矮手机 */
   [data-scene="moon-grass"] .hero { padding-top: 62px; }
   .has-more[data-scene="moon-grass"] .hero { padding-bottom: 56px; }
   [data-scene="moon-grass"] .mark { width: 68px; }
