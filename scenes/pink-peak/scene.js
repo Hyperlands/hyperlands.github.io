@@ -150,7 +150,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
   G.onresize = function () {
     var W = G.W, H = G.H, a = W / H, k = a < 1 ? 'p' : 'l', d = sizes[k]; tall = a < 1; L.k = k;
     // 地平线：照概念图在 57% 高；手机上字块占得多，抬高一点，矮手机再抬
-    L.yH = H * (!tall ? .573 : W < 761 ? Math.min(.555, 1 - (H > 700 ? 444 : 352) / H) : .572 - Math.max(0, a - .5625) * .42);   // 手机：字块高度固定，商标要整个落在水面上
+    L.yH = H * (!tall ? .573 - .155 * Math.max(0, Math.min(1, (520 - H) / 60)) : W < 761 ? Math.min(.555, 1 - (H > 700 ? 444 : 352) / H) : .572 - Math.max(0, a - .5625) * .42);   // 手机：字块高度固定，商标要整个落在水面上；手机横放时水岸抬高，名字落在山影里，不压浅色的天
     L.s = Math.max(W * 1.03 / d.w, L.yH / d.sky[1] / 1.04);   // 底图一个像素在屏上多大；天空必须盖到顶
     L.sq = tall && W < 1000 ? .86 : 1;        // 手机和平板：天空压扁一点，粉云放低，让出顶栏
     L.ss = W * 1.03 / d.w; L.F = d.w * L.s * (tall ? .98 : .62);
@@ -184,7 +184,8 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     // 云：三张天空首尾相接，匀速走；下一张没到就在这一程末尾等
     var leg = Math.floor(sky) % 3, has = function (i) { var x = set.sky[i % 3]; return x && x.ok; }; sky += G.dt / d.span; if (!has(leg + 1)) sky = leg; else if (Math.floor(sky) % 3 !== leg && !has(leg + 2)) sky = leg + .9999;
     leg = Math.floor(sky) % 3; var A = set.sky[leg], B = has(leg + 1) ? set.sky[(leg + 1) % 3] : A;
-    var sw = d.w * s * 1.08, sh = sw / d.sky[0] * L.sq, base = yH + (d.sky[1] - d.hz) * s * 1.08, mw = W * 1.24, mhh = Math.min(sh * .98, Math.max(L.yH, hill * 2.2));
+    var up = tall ? 1 : Math.max(1, (L.yH + 8) / (d.hz * s * 1.08));   // 接近方形的横窗口：天空单独放大到盖住顶，不然图的上沿会拉成竖条
+    var sw = d.w * s * 1.08 * up, sh = sw / d.sky[0] * L.sq, base = yH + (d.sky[1] - d.hz) * s * 1.08 * up, mw = W * 1.24, mhh = Math.min(sh * .98, Math.max(L.yH, hill * 2.2));
     var com = { uR: [W, H, G.K], uSt: [t, v, D, page], uNoise: G.noise, uSkyA: A.tex, uSkyB: B.tex, uSkyHvA: Math.log2(A.up), uSkyHvB: Math.log2(B.up), uSkyS: set.blue.tex, uSky: [cx - sw / 2 + G.mx * 2, sw, sh, base], uDrift: tall ? [d.span * .0018, d.span * .00076, sky % 1, t] : [d.span * .0013, d.span * .00094, sky % 1, t], uGlow: 1.1 + .20 * Math.cos((t - T0 - 7) * .21), uAir: [tall && W < 1000 ? .82 : 0, L.yH],
       uLand: set.land.tex, uLandR: [lx + d.land[0] * s, ly(d.land[1]), d.land[2] * s, d.land[3] * s], uMist: mist.tex, uNear: set.near.tex, uPk: [d.mist[3], ly(d.top), yH, .62 + .20 * Math.sin(t * .19)], uMs: [d.mist[0], d.mist[1], d.mist[2], 1], uMelt: tall && leg === 2 ? ramp(.49, .60, sky % 1) * (1 - ramp(.76, .90, sky % 1)) : 0, uMirR: [W / 2 - mw / 2, mw, mhh, yH] };
     water.step(t);
