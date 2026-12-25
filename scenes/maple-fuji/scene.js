@@ -215,19 +215,23 @@ void main(){
   // —— 单片的叶子：空中的、浮着的、倒影，同一种小网格，三根轴由 CPU 算好 ——
   var MAX = 120, LS = 6, leafB = new Float32Array(MAX * 16), lvbo = gl.createBuffer(), lvao = gl.createVertexArray(), ln = 0;
   var leaf = G.program(X.noise + `
-in vec2 q,g;in vec4 k,e;out vec4 o;uniform sampler2D uI;uniform vec4 uT;   // k：亮，不透明，虚，倒影 1；e：透光，种子，浮着 1，弧度
+in vec2 q,g;in vec4 k,e;flat in vec4 fr;out vec4 o;uniform sampler2D uI;uniform vec4 uT;   // k：亮，不透明，虚，倒影 1；e：透光，种子，浮着 1，弧度
 void main(){
   vec2 u=q;if(k.w>.5)u.x+=(noise(vec2(gl_FragCoord.y*.07,uT.x*1.3+e.y*9.)).x-.5)*.010;
-  vec4 t=textureLod(uI,u,k.z);float a=t.a*k.y;if(a<.004)discard;float r=dot(g,g),L=dot(t.rgb,vec3(.3,.59,.11));
+  // 叶子转到侧面，叶尖不到一个点粗：只取点中心会漏成一串碎点，所以在一个点里取八处平均，细的地方自然淡下去。正面的叶子八处收成一处，尖角不变
+  vec2 dx=dFdx(q),dy=dFdy(q),sz=vec2(textureSize(uI,0));float ft=max(length(dx*sz),length(dy*sz)),w=smoothstep(1.4,2.4,ft/exp2(k.z))*.125;
+  vec4 t=vec4(0);for(int i=0;i<8;i++){vec4 s=textureLod(uI,clamp(u+(dx*(float(i)-3.5)+dy*(float(i*5%8)-3.5))*w,fr.xy,fr.zw),k.z);t+=vec4(s.rgb*s.a,s.a);}t.rgb/=max(t.a,.001);t.a*=.125;
+  if(e.z<.5){float n=max(length(dx),length(dy))/length(fr.zw-fr.xy);t.a*=mix(1.,smoothstep(0.,.7,t.a),smoothstep(.12,.30,n))*smoothstep(.55,.16,n);}   // n：一个点横跨叶子的几分之几，卷到不足几个点厚的那一段也淡掉
+  float a=t.a*k.y;if(a<.004)discard;float r=dot(g,g),L=dot(t.rgb,vec3(.3,.59,.11));
   vec3 c=t.rgb*k.x*(1.+e.w*(r*2.-.35));c+=t.rgb*t.rgb*vec3(1.1,.9,.35)*e.x;
   if(e.z>.5)c=mix(c,L*vec3(.62,.50,.86)*k.x,.16)+vec3(.10,.07,.09)*smoothstep(.10,.30,r)*(noise(g*5.+e.y*9.).x)*k.x*.8;                     // 湿的叶面映一点天光
   if(k.w>.5)c=c*vec3(.50,.40,.56);
   c=mix(L*vec3(.14,.12,.28),c,smoothstep(.12,.85,uT.w));o=vec4(c,1.)*a;}`, `
 layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;layout(location=3) in vec4 d;   // a：中心、横轴；b：竖轴、翘起的轴；c：哪一片，亮，不透明，虚；d：翘多少，倒影，透光，种子（负的是浮着）
-uniform vec3 uR;uniform vec4 uF[${12 + 1}];out vec2 q,g;out vec4 k,e;
+uniform vec3 uR;uniform vec4 uF[${12 + 1}];out vec2 q,g;out vec4 k,e;flat out vec4 fr;
 void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+ivec2(m==1||m==2||m==4,m==2||m==4||m==5);vec2 lo=vec2(i)/${LS}.;vec4 r=uF[int(c.x+.5)];
   g=(lo-vec2(.5,.45))*vec2(r.z/r.w,1.);float up=d.x*(dot(g,g)*3.2-.22+g.x*g.y*1.1);vec2 p=a.xy+a.zw*g.x-b.xy*g.y+b.zw*up;
-  q=(r.xy+lo*r.zw)/uF[12].xy;k=vec4(c.y,c.z,clamp(log2(r.w/max(length(a.zw)*uR.z,1.))-.3+c.w,0.,5.),d.y);e=vec4(d.z,abs(d.w),step(d.w,0.),d.x);gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0,1);}`);
+  fr=vec4(r.xy,r.xy+r.zw)/uF[12].xyxy;q=(r.xy+lo*r.zw)/uF[12].xy;float th=abs(a.z*b.y-a.w*b.x)/max(length(a.zw),length(b.xy))*uR.z;k=vec4(c.y,c.z*(d.w<0.?1.:smoothstep(.4,2.,th)),clamp(log2(r.w/max(length(a.zw)*uR.z,1.))-.3+c.w,0.,5.),d.y);e=vec4(d.z,abs(d.w),step(d.w,0.),d.x);gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0,1);}`);
   gl.bindVertexArray(lvao); gl.bindBuffer(gl.ARRAY_BUFFER, lvbo); gl.bufferData(gl.ARRAY_BUFFER, leafB.byteLength, gl.DYNAMIC_DRAW);
   [0, 1, 2, 3].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
 
