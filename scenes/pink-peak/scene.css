@@ -2,6 +2,7 @@
 .s-peak { background: linear-gradient(#6F86B4, #C9C8DC 34%, #EBD3C4 46%, #3A4566 57%, #2A3350 78%, #1B2440); }
 .s-peak.no-gl { background: url(still-l.webp) 50% 57% / cover; }
 @media (max-aspect-ratio: 9999/10000) { .s-peak.no-gl { background: url(still-p.webp) 50% 57% / cover; } }
+@media (max-aspect-ratio: 9999/10000) and (max-width: 760px) { .s-peak.no-gl { background: url(still-m.webp) 50% 100% / cover; } }  /* 手机上字块离底边是定长，另拍一张，贴着底边放，商标才不会压到山和岸 */
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="pink-peak"] { --deep: 14, 20, 44; --dusk: 24, 32, 74; }
