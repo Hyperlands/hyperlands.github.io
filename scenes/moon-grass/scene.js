@@ -94,7 +94,7 @@ void main(){
         d=vec2(sw*(.82+.36*tw)+sin(t*2.8+tw*12.)*.07*(.25+w0),0.)*(1.5+24.*v)*fl;d.y=-d.x*.22;                             // 往左倒，倒下去也矮一点；各处多少不同
         k=(.34*(w0-.14)+.62*(w0-w1)+(tw-.5)*.30*w0)*fl;k=k>0.?.62*(1.-exp(-k*1.9)):-.24*(1.-exp(k*4.));   // 风刚过去只暗一点：压多了，亮穗子和暗草一样深，那一片就糊了
       }
-      vec2 pv=pu+d/vec2(uPh.x,uPh.y-uL.z);pv.y=1.-abs(1.-pv.y);vec4 l=texture(uPl,pv);gr=clamp(l.a*1.02-.01,0.,1.);   // 两头收一点：压缩会把 0 存成 1/255，山就跟着草海闪一级
+      vec2 pv=pu+d/vec2(uPh.x,uPh.y-uL.z);pv.y=1.-abs(1.-pv.y);vec4 l=texture(uPl,pv);gr=clamp(l.a*1.04-.02,0.,1.);   // 两头收一点：压缩会把 0 存成 1/255、2/255，山就跟着草海闪一级
       float lu=dot(l.rgb,vec3(.3,.59,.11));
       vec3 m=l.rgb*.90;m*=1.+k*smoothstep(.10,.42,lu)*(uPh.w>.5?.85:1.25)*(1.-.55*smoothstep(.45,.85,lu));gc=mix(m,vec3(dot(m,vec3(.3,.59,.11)))*vec3(1.10,.99,.92),clamp(k,0.,1.)*.35)*mix(.46,1.,dawn(g))*dusk(f.y,V);   // 穗子被风压倒的那一片泛亮，风过去又暗回来
     }
