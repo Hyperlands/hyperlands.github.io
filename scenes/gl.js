@@ -242,6 +242,8 @@ uniform vec4 uMirR;    // 小图盖住的 左、宽、高（CSS 像素），地�
 uniform vec4 uLk;      // 中心 x，焦距，镜头往前走了多远（相机离水面的高度 = 1），水波倍数
 uniform vec4 uLs;      // 大波、小波贴图盖多大，一阵风的前沿（屏宽 0～1），风力
 vec3 mirror(vec2 r,float lod){vec2 u=vec2((r.x-uMirR.x)/uMirR.y,max(r.y,0.)/uMirR.z);return textureLod(uMir,vec2(clamp(u.x,.004,.996),min(u.y,.992)),lod).rgb;}
+// 涟漪的收小倍数，乘在离圈心的距离上：手机窄而高，画面下沿是陡着往脚边看，照实画圈会有半屏宽、线有十几点粗。z：圈心，m：离得比「1 单位宽 m 点」还近的，都按 m 点画，并且压扁
+vec2 tame(float z,float m){if(uR.x>760.&&uR.y>500.)return vec2(1);float dy=uLk.y/max(z-uLk.z,.05);m=min(dy,m);return max(vec2(1),vec2(dy/m,dy*dy/uLk.y/(.38*m)));}
 // p：水面上一点；d：额外的坡度（石头边的细纹）。返回倒影颜色，wave 返回这一点的坡度
 vec3 lake(vec2 p,vec2 d,out vec2 wave){
   float dy=max(p.y-uMirR.w,.3),z=uLk.y/dy,px=1./uR.z;vec2 k=vec2((p.x-uLk.x)/uLk.y,1.),w=k*z+vec2(0.,uLk.z),gx=vec2(z/uLk.y*px,0.),gy=k*z/dy*px;

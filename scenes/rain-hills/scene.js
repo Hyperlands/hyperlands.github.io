@@ -124,7 +124,11 @@ vec3 world(vec2 p){
   R*=1.-.8*shade(p);
   // 光柱：在云下面开始，落在山谷里；近处的树前面几乎没有
   c+=vec3(1.,.89,.66)*(R.x*exp(-r*1.15)*smoothstep(.10,.42,r)*mix(1.,.10,nearK)*mix(.35,1.,cov)*D*.68)*(1.-c*.62);
-  return mist(c,p,p,L,cov,open4(backD,nearK,textureLod(uHill,(p-uHl.xy)/uHl.zw,5.+uHv).a));
+  c=mist(c,p,p,L,cov,open4(backD,nearK,textureLod(uHill,(p-uHl.xy)/uHl.zw,5.+uHv).a));
+  // 手机横放：右边的山头伸到顶栏后面，让天上的云漫下来罩住它，深色的字才看得清
+  if(uR.x>760.&&uR.y<501.){vec2 q=vec2(p.x,p.y+uTp.w);float n=noise(q*vec2(.012,.024)+vec2(-uSt.x*.02,uSt.x*.01)).x*.65+noise(q*vec2(.034,.06)+vec2(-uSt.x*.04,uSt.x*.02)).y*.35-.5;
+    float v=smoothstep(uR.x-250.,uR.x-130.,q.x+n*70.)*(1.-smoothstep(50.,118.,q.y+n*110.));c=mix(c,max(c,vec3(.76,.79,.80)+n*.34),v*.92);}
+  return c;
 }
 `;
   // 云缝漏下来的光：从太阳往每个方向，看云带上那一线有多亮、多厚
@@ -163,9 +167,9 @@ void main(){vec2 u=gl_FragCoord.xy/uMz;o=vec4(world(vec2(uMirR.x+u.x*uMirR.y,uMi
 out vec4 o;
 uniform vec4 uTx[2];     // 字块的位置，见 gl.js 的 G.text()
 uniform vec4 uDp[8];     // 水滴落点：水面上的 x z、过了几秒、多大
-vec3 hush(vec3 c,vec2 p,float hz){                                                  // 兜底：字背后只压超过上限的亮处，本来就暗的水不变；手机横放时字叠到岸上，岸也压
+vec3 hush(vec3 c,vec2 p,float hz){                                                  // 兜底：字背后只压超过上限的亮处，本来就暗的水不变
   float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d/vec2(1.6,1.))/(uR.y*.17)));}
-  if(uR.y>500.)m*=smoothstep(hz,hz+uR.y*.05,p.y);float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/.150,4.),-.25);return c*mix(1.,sqrt(k/l),m);
+  m*=smoothstep(hz,hz+uR.y*(uR.y>500.?.05:.015),p.y);float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/.150,4.),-.25);return c*mix(1.,sqrt(k/l),m);
 }
 void main(){
   vec2 p=vec2(gl_FragCoord.x,-gl_FragCoord.y)/uR.z+vec2(0,uR.y);float hz=uMirR.w,D=uSt.z,T=uSt.x;vec3 c;
@@ -173,7 +177,7 @@ void main(){
   else{
     float dy=max(p.y-hz,.3),z=uLk.y/dy;vec2 w=vec2((p.x-uLk.x)/uLk.y*z,z+uLk.z),d=vec2(0);
     for(int i=0;i<8;i++)if(uDp[i].w>0.){                                                                         // 一滴水荡开的圈：波纹往外走，越走越淡
-      vec2 e=w-uDp[i].xy;float r=length(e)+1e-4,t=uDp[i].z,f=r-t*.46,k=exp(-f*f/(.018+.030*t))*uDp[i].w*exp(-t*.62)*smoothstep(0.,.12,t);d+=e/r*k*sin(f*mix(30.,17.,min(t*.4,1.)))*smoothstep(.0,.05,r);}
+      vec2 e=(w-uDp[i].xy)*tame(uDp[i].y,40.);float r=length(e)+1e-4,t=uDp[i].z,f=r-t*.46,k=exp(-f*f/(.018+.030*t))*uDp[i].w*exp(-t*.62)*smoothstep(0.,.12,t);d+=e/r*k*sin(f*mix(30.,17.,min(t*.4,1.)))*smoothstep(.0,.05,r);}
     float el=dy/uLk.y;{mat2 m=mat2(.8,.6,-.6,.8);vec2 e=vec2(.55,1.)/uLs.y,k=vec2(z/uLk.y,z/dy)/uR.z;                       // 越近越看得见的细纹：gl.js 的两层波到脚下就太大、太软
       vec2 s=textureGrad(uW0,m*(w*e*3.1)+.2,m*(vec2(k.x,0.)*e*3.1),m*(vec2(w.x/z,1.)*k.y*e*3.1)).zw*m+textureGrad(uW0,(w*e*6.7)*m,(vec2(k.x,0.)*e*6.7)*m,(vec2(w.x/z,1.)*k.y*e*6.7)*m).zw*.7;
       d+=s*uLk.w*smoothstep(.22,1.,el)*(.45+.9*noise(w*2.3+vec2(T*.05,-T*.04)).y);}
@@ -222,12 +226,12 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
   // —— 取景 ——
   var L = {}, set = null, art = null;
   G.onresize = function () {
-    var W = G.W, H = G.H, a = W / H, tall = a < 1; L.tall = tall;
+    var W = G.W, H = G.H, a = W / H, tall = a < 1, low = tall ? 0 : Math.max(0, Math.min(1, (520 - H) / 60)); L.tall = tall;   // low：手机横放，目录整块要落在水上，岸线抬高、山再收一点，山才不顶到顶栏
     // 水边：竖屏照概念图在 62% 高，字块叠放居中占得多，窗口矮就抬高，商标不压到岸线（工具/字与岸线.py 逐个尺寸量过）；横屏在 75%
-    L.yH = H * (!tall && (W > 760 || H < 501) ? .751 + .049 * ease((a - 1.80) / .24) - .045 * ease((1.6 - a) / .35) - .09 * Math.max(0, Math.min(1, (520 - H) / 60)) : W < 761 ? Math.min(.575, 1 - (H > 700 ? 446 : 340) / H) : a < .62 ? .625 : Math.min(.585, 1 - (W < 1000 ? 440 : 294 + W * .2) / H));   // 接近方形的竖窗口：字贴着底边排，岸线往上让，商标落在水上
+    L.yH = H * (!tall && (W > 760 || H < 501) ? .751 + .049 * ease((a - 1.80) / .24) - .045 * ease((1.6 - a) / .35) - .275 * low : W < 761 ? Math.min(.575, 1 - (H > 700 ? 446 : 340) / H) : a < .62 ? .625 : Math.min(.585, 1 - (W < 1000 ? 440 : 294 + W * .2) / H));   // 接近方形的竖窗口：字贴着底边排，岸线往上让，商标落在水上
     var k = tall ? 'p' : 'l', d = sizes[k]; L.k = k;
     L.s = Math.max(W * 1.02 / d.w, L.yH / d.hz * (k === 'p' ? .96 : 1.0));  // 底图一个像素在屏上多大
-    L.sy = L.s * Math.max(.84, Math.min(1, L.yH / d.hz / L.s));                 // 很扁的窗口：山在纵向收一点，天才露得出来，右边的树也不顶到顶栏
+    L.sy = L.s * Math.max(.84 - .09 * low, Math.min(1, L.yH / d.hz / L.s));                 // 很扁的窗口：山在纵向收一点，天才露得出来，右边的树也不顶到顶栏
     L.F = (k === 'p' ? 1530 : 1690) * L.s;
     if (art && set && load(k) !== set) load(k).ready.then(function () { set = load(L.k); });   // 转屏：另一套下好再换
   };

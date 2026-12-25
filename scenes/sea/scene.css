@@ -24,8 +24,8 @@
   [data-scene="sea"] .motto { align-self: start; margin-top: 8px; font-size: clamp(18px, 1.46vw, 42px); }
   [data-scene="sea"] .projects { width: clamp(330px, 29.2vw, 760px); margin: 0; }
 }
-@media (min-width: 761px) and (max-height: 500px) {  /* 手机横放：云和天边离顶栏近，多压一点 */
-  [data-scene="sea"] .top::before { width: 100vw; height: 190px; background: radial-gradient(110% 100% at 100% 0, rgba(0, 50, 110, .72), rgba(0, 50, 110, .62) 36%, rgba(0, 50, 110, .32) 66%, rgba(0, 50, 110, .08) 86%, rgba(0, 50, 110, 0)); }
+@media (min-width: 761px) and (max-height: 500px) {  /* 手机横放：云和天边离顶栏近，多压一点；整幅横着压，只压右边的话云会一半白一半灰 */
+  [data-scene="sea"] .top::before { width: 100vw; height: 150px; background: linear-gradient(rgba(0, 50, 110, .66), rgba(0, 50, 110, .60) 36%, rgba(0, 50, 110, .26) 68%, rgba(0, 50, 110, 0)); }
 }
 /* 竖屏：叠放居中，落在光柱下面的暗处（手机照默认排版贴着屏底，商标收一点，让出水线） */
 @media (max-width: 760px), (max-aspect-ratio: 9999/10000) {

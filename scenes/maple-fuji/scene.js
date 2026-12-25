@@ -142,7 +142,7 @@ void main(){
   if(p.y<uQ.y){c=world(p,1.);if(p.y>uQ.y-.10*uR.y)c=fog(c,p);}
   else{
     float dy=max(p.y-uQ.y,.3),z=uLk.y/dy;vec2 w=vec2((p.x-uLk.x)/uLk.y*z,z+uLk.z),d=vec2(0),wv;float ring=0.,fine=smoothstep(.5,2.,.042*dy/z*uR.z);   // fine：远处一圈波挤进不到一个点里，会碎成一排点，淡掉
-    for(int i=0;i<${RN};i++){vec4 q=uRp[i];if(q.w<=0.)continue;vec2 e=w-q.xy;float r=length(e),R=q.z*.145,s=.045+q.z*.030,a=exp(-pow((r-R*.80)/s,2.))*q.w*exp(-q.z*.50)*smoothstep(0.,.22,q.z)*smoothstep(R+.03,R,r)*fine;if(a<.004)continue;
+    for(int i=0;i<${RN};i++){vec4 q=uRp[i];if(q.w<=0.)continue;vec2 e=(w-q.xy)*tame(q.y,120.);float r=length(e),R=q.z*.145,s=.045+q.z*.030,a=exp(-pow((r-R*.80)/s,2.))*q.w*exp(-q.z*.50)*smoothstep(0.,.22,q.z)*smoothstep(R+.03,R,r)*fine;if(a<.004)continue;
       float f=sin((r-R)*(150./(1.+q.z*.35)));d+=e/max(r,.001)*f*a*.050;ring+=f*a;}
     // 近岸比水平线低 lo：倒影从它自己的水边翻下去，所以取样整体抬高两倍的 lo，越往近处越不用抬
     float lo=low(p.x),ds=max(dy-lo,0.),hs=ds/uR.y;gUp=2.*lo*smoothstep(.30,.02,hs);c=lake(p,d,wv);
