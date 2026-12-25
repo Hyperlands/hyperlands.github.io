@@ -218,7 +218,8 @@ void main(){
   // 往下滚：云从下往上涨，把山整个吞没。边缘是翻着的云，不是一条线
   if(uVe.y<1.4){vec2 q=vec2(x*uR.x,p.y+uGd.z*uR.y)/uR.y;float n=texture(uFd,q*vec2(.55,.8)+vec2(-T*.004,T*.006)).g*.5+noise(q*vec2(2.6,3.4)+vec2(-T*.05,T*.06)).x*.5,a=smoothstep(-.16,.16,p.y/uR.y-uVe.y+(n-.5)*.42);
     float ff=clamp(max(f,.30+.5*a),0.,2.2);c=mix(c,seaC(ff,clamp(.10+n*.62+de*.4,0.,1.)),a*smoothstep(.02,.16,uGd.z)*smoothstep(1.5,.75,f));}
-  {float m=smoothstep(uTp.x-mix(.18,.15,uT.w),uTp.x-mix(.04,-.03,uT.w),py);m=mix(m,m*smoothstep(.62,.36,x),uT.w*(1.-smoothstep(.95,1.2,py)));float l0=lum(c);c*=mix(1.,.80,m*smoothstep(1.3,.9,py));c=cap(c,mix(.160,.30,smoothstep(1.24,1.04,py)*smoothstep(.86,1.,py)),m);float r=1.-lum(c)/max(l0,.001);c=mix(c,lum(c)*vec3(.86,.93,1.60),clamp(r*1.7,0.,.85));}                      // 字落着的那一段：横着整幅（横屏是左半边）把亮处收住，跟着页面走
+  {bool low=uR.x>760.&&uR.y<501.;   // 手机横放：屏矮，左右过渡要放宽，不然蓝雾和暖雾之间是一道竖边
+    float m=smoothstep(uTp.x-mix(.18,.15,uT.w),uTp.x-mix(.04,-.03,uT.w),py);m=mix(m,m*(low?smoothstep(.88,.28,x):smoothstep(.62,.36,x)),uT.w*(1.-smoothstep(.95,1.2,py)));float l0=lum(c);c*=mix(1.,.80,m*smoothstep(1.3,.9,py));c=cap(c,mix(.160,.30,smoothstep(1.24,1.04,py)*smoothstep(.86,1.,py)),m);float r=1.-lum(c)/max(l0,.001);c=mix(c,lum(c)*vec3(.86,.93,1.60),clamp(r*1.7,0.,.85));}                      // 字落着的那一段：横着整幅（横屏是左半边）把亮处收住，跟着页面走
   // 开场：先是一整片云，从薄处破开、往下沉，山一座座露出来
   if(uVe.x>0.){vec2 q=vec2(x*uR.x/uR.y,p.y/uR.y);float n=noise(q*vec2(1.9,2.6)+vec2(-T*.05,T*.03)).x*.5+noise(q*vec2(4.6,6.8)+vec2(-T*.10,T*.05)+3.).y*.27+texture(uFd,q*vec2(.5,.75)+vec2(-T*.012,T*.008)).r*.23,
       n2=noise(q*vec2(1.9,2.6)+vec2(-T*.05,T*.03)+vec2(-.10,.05)).x*.5+noise(q*vec2(4.6,6.8)+vec2(-T*.10,T*.05)+3.+vec2(-.24,.13)).y*.27+.115,th=uVe.x*1.70-.60+(q.y-.5)*.50,a=smoothstep(-.20,.24,th+n-.55);

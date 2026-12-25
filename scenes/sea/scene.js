@@ -131,7 +131,7 @@ void main(){
   c=mix(c,b,smoothstep(-px,px,d));                                                       // 水上水下在一个多像素里接上：水线是透的，接缝会露出来
   c=mix(c,lc,mix(.35,.70,lw)*exp(-pow(d/(d<0.?wd:wd*1.25),2.)));                         // 水线：薄薄一层水，透得出后面
   float dn=smoothstep(.56,1.,p.y/uR.y);c=mix(c,vec3(.008,.115,.235),dn*uGl.w*(1.-uSt.y));
-  c=calm(clamp(c,0.,1.),p);
+  c=clamp(c,0.,1.);c=mix(c,calm(c,p),uR.x>760.&&uR.y<501.?smoothstep(-px,px,d):1.);   // 手机横放时目录贴着水线：只压水下，边正好落在水线上；水上的海面一压就是一道竖缝
   o=vec4(dither(c,gl_FragCoord.xy,fract(uSt.x)),1.);
 }`);
   // —— 气泡、微粒、破开的水圈：一批小方片 ——

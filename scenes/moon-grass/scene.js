@@ -45,8 +45,9 @@ float dawn(vec3 g){float u=uGs[3].x-(4.2-g.y)*.30-(noise(vec2(g.x*1.5,4.)).x-.5)
 vec3 dusk(float y,float s){return mix(vec3(1.),uPh.w>.5?vec3(.36,.33,.42):vec3(.72,.68,.76),smoothstep(uPh.w>.5?.70:.80,1.,y))*mix(vec3(1.),vec3(.66,.62,.76),s);}   // 越往脚下、越往下滚越暗
 vec3 cap(vec3 c,float top,float m){float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/top,4.),-.25);return c*mix(1.,sqrt(k/l),m);}   // 亮处柔和封顶，暗处不动
 vec3 hush(vec3 c,vec2 p){                                                  // 字背后的亮处封顶，白字对比度够
-  float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d)/(uR.y*.15)));}
-  c=cap(c,.155,m*m);return cap(c,.125,smoothstep(-.13,.07,p.y/uR.y-(1.-uWn.w)));      // 第二屏的列表从下面上来，暮色跟着它一起漫上来，整幅宽，看不出是为字压的
+  bool low=uR.x>760.&&uR.y<501.;   // 手机横放：字压在整片亮田上，硬封顶会压成平涂一块，改成越亮收得越多，草的纹理还在，外圈也放宽
+  float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d)/(uR.y*(low?.42:.15))));}
+  if(low)c*=mix(1.,inversesqrt(1.+dot(c*c,vec3(.2126,.7152,.0722))/.21),m*(2.-m));else c=cap(c,.155,m*m);return cap(c,.125,smoothstep(-.13,.07,p.y/uR.y-(1.-uWn.w)));      // 第二屏的列表从下面上来，暮色跟着它一起漫上来，整幅宽，看不出是为字压的
 }
 vec2 at(vec4 f){return vec2(f.x,-f.y)/uR.z+vec2(0,uR.y);}
 `;
