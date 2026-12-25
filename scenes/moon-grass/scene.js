@@ -249,7 +249,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     for (i = 0; i < 3; i++) { gusts[i * 4] += dt * .30; if (gusts[i * 4] > 3.2) gusts[i * 4 + 1] = 0; }
     gusts.set([it < 90 ? it * .42 + .52 : 9, it < 6 ? 1.05 : 0, 1, 11], 12);                             // 开场：一阵风从远处推到脚下
     var calm = .30 + .70 * ease(.5 + .75 * Math.sin(t * .31 + .6) * Math.sin(t * .13 + 1.1)); tr += dt * (.16 + .30 * calm); i = L.key === 'p' ? .42 : 1; ca += dt * .0021 * i; cb += dt * .0034 * i; fog += dt * .035;
-    if (look-- <= 0) { look = 30; L.to = airy(); if (!L.air) L.air = L.to; } L.air += (L.to - L.air) * Math.min(1, dt * 2);
+    if (look-- <= 0 && !(L.air && G.turning())) { look = 30; L.to = airy(); if (!L.air) L.air = L.to; } L.air += (L.to - L.air) * Math.min(1, dt * 2);
     var rise = 1 - Math.pow(1 - Math.min(1, it / 3.4), 3), m = d.moon, my = m[1] + m[2] * (2.05 * (1 - rise) - .30 * (1 - Math.exp(-t / 260)));   // 开场从山后升起来，之后几分钟里再慢慢抬一点就停住
     var U = s * H * .95 + G.more * H * .06, com = C; com.uR = [W, H, G.K]; com.uWn = [tr, calm, t, s]; com.uGs = gusts; com.uCm = [W / 2 + G.mx * 4, L.cy, U + G.my * 3, L.s]; com.uPh = [d.w, d.h, d.yh, L.key === 'p' ? L.sq : 0]; com.uTx = G.text(); com.uNoise = G.noise;
     com.uL = [L.x - G.mx * 3, L.y, d.cut, d.ye];
@@ -264,7 +264,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
   G.width(); set = load(L.key);
   return {
     ready: Promise.all([G.compiled(), set.ready]).then(function () { G.first(); }).catch(function (e) { console.error(e); G.stop(); box.classList.add('no-gl'); G.canvas.remove(); return e; }),
-    start: function () { if (born < 0) born = G.t; G.start(); }, stop: G.stop, destroy: G.destroy, view: G,
+    start: function () { if (born < 0) { born = G.t; look = L.air = 0; } G.start(); }, stop: G.stop, destroy: G.destroy, view: G,
     gust: function () { blow(.95); next = Math.max(next, 7); }   // 换项目时来一阵风
   };
 };

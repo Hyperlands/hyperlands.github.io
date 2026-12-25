@@ -2,6 +2,7 @@
 .s-grass { background: linear-gradient(#262A66, #55508A 26%, #D9A79A 33%, #6B5550 44%, #4A3228 70%, #171019); }
 .s-grass.no-gl { background: url(still-l.webp) 50% 40% / cover; }
 @media (max-aspect-ratio: 9999/10000) { .s-grass.no-gl { background: url(still-p.webp) 50% 40% / cover; } }
+@media (max-aspect-ratio: 9999/10000) and (max-width: 760px) { .s-grass.no-gl { background: url(still-m.webp) 50% 50% / cover; } }  /* 手机上字块高度固定，另拍一张，月亮才不会压到题词 */
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="moon-grass"] { --deep: 22, 14, 38; }

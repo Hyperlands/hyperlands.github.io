@@ -2,6 +2,7 @@
 .s-fuji { background: linear-gradient(#4A5A92, #9C94C0 32%, #EBCFC9 50%, #F3CDA6 54%, #8C7F9C 62%, #37335A 74%, #15121F); }
 .s-fuji.no-gl { background: url(still-l.webp) 50% 57% / cover; }
 @media (max-aspect-ratio: 9999/10000) { .s-fuji.no-gl { background: url(still-p.webp) 50% 54% / cover; } }
+@media (max-aspect-ratio: 9999/10000) and (max-width: 760px) { .s-fuji.no-gl { background: url(still-m.webp) 50% 100% / cover; } }  /* 手机上字块离底边是定长，另拍一张，贴着底边放，商标才不会压到山和岸 */
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="maple-fuji"] { --deep: 26, 18, 44; }

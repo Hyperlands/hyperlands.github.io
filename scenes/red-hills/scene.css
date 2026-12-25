@@ -2,6 +2,7 @@
 .s-red { background: linear-gradient(#7F98C0, #C8C9D2 14%, #F9D4B5 27%, #E9C5BC 38%, #8E88B4 50%, #454E86 64%, #20284F); }
 .s-red.no-gl { background: url(still-l.webp) 50% 60% / cover; }
 @media (max-aspect-ratio: 9999/10000) { .s-red.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
+@media (max-aspect-ratio: 9999/10000) and (max-width: 760px) { .s-red.no-gl { background: url(still-m.webp) 50% 100% / cover; } }  /* 手机上字块离底边是定长，另拍一张，贴着底边放，商标才不会压到山和岸 */
 /* 静态图不会跟着往下沉，第二屏背后垫上云的暗色，白字才读得清 */
 [data-scene="red-hills"]:has(.s-red.no-gl) .more { border-image: linear-gradient(rgba(38, 43, 84, 0), rgba(38, 43, 84, .94) 15vh) fill 0 / 0 / 0 100vw; }
 

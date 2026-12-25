@@ -283,7 +283,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1
   G.frame = function () {
     if (!set || !set.ok || set !== sets[L.k]) return;
     var W = G.W, H = G.H, t = G.t + T0, d = L.d, s = L.s, v = G.v, page = v + G.more, it = opt.intro ? (born < 0 ? 0 : G.t - born) : 99, D = ease((it - .2) / 5);
-    var tx = G.text(), nt = (tx[1] - tx[3] + scrollY) / H, mk = document.querySelector('.mark').offsetHeight, e = L.at ? 1 - Math.exp(-G.dt / .5) : 1; L.at = L.at ? L.at + (nt - L.at) * e : nt;
+    var tx = G.text(), nt = (tx[1] - tx[3] + scrollY) / H, mk = L.mk = L.at && G.turning() ? L.mk : document.querySelector('.mark').offsetHeight, e = L.at ? 1 - Math.exp(-G.dt / .5) : 1; L.at = L.at ? L.at + (nt - L.at) * e : nt;
     L.yH = L.k === 'l' ? Math.min(d.hz * s, H * .363, Math.max(H * .2, L.at * H - 130 * s)) : Math.min(H * (W < 761 ? .245 : .333), Math.max(H * .2, L.at * H - mk - 370 * s));   // 天是算的，地平线放哪儿都行：矮的屏往上提，让出字的位置，竖屏字块上面还看得见右坡的红叶
     var yH = L.yH - page * H - G.my * 3, cx = W / 2 - G.mx * 4, px = function (x) { return cx + (x - d.cx) * s; }, py = function (y) { return yH + (y - d.hz) * s; }, far = (H - yH) / L.F;
     var wind = 0; gusts = gusts.filter(function (g) { return G.t - g < GUST; }); for (var i = 0; i < 3; i++) { var g = gusts[i] === undefined ? GUST : G.t - gusts[i], a = Math.sin(g / GUST * Math.PI); gs.set([.80 - g * .115, a], i * 2); wind = Math.max(wind, a); } com.uGs = gs;
@@ -305,7 +305,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=vec4(b.x,b.y,1
   G.width(); set = load(L.k);
   return {
     ready: Promise.all([G.compiled(), set.ready]).then(function () { G.first(); }).catch(function (e) { console.error(e); G.stop(); box.classList.add('no-gl'); G.canvas.remove(); return e; }),
-    start: function () { if (born < 0) born = G.t; G.start(); }, stop: G.stop, destroy: G.destroy, view: G,
+    start: function () { if (born < 0) { born = G.t; L.at = 0; } G.start(); }, stop: G.stop, destroy: G.destroy, view: G,
     gust: function () { if (gusts.length < 3) gusts.push(G.t); }   // 换项目时一阵风推着云涌过近处山脊
   };
 };

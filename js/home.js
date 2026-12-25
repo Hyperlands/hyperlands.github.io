@@ -145,9 +145,10 @@
   }
   function swap(next, sign) {
     var old = scene, from = spots(), fade = halos();
-    next.start(); scene = next; drawn = true;
+    scene = next; drawn = true;
     R.classList.add('is-turning'); R.dataset.scene = next.name; S.tint(next.name);
     var to = spots(), out = crossing(from, to);
+    next.start();  // 新排版生效以后才开始：场景要照新位置给字压暗、定地平线
     to.forEach(function (b, i) {  // 新排版已生效：从旧位置、旧字号滑过来；会撞上别的字的，原地淡掉、到了新位置再现出来
       var a = from[i], k = /projects/.test(TEXT[i]) ? a.w / b.w : a.h / b.h, e = b.el.getBoundingClientRect();
       var start = 'translate(' + (a.x - e.left - k * (b.x - e.left)) + 'px,' + (a.y - e.top - k * (b.y - e.top)) + 'px) scale(' + k + ')';

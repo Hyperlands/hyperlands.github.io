@@ -256,7 +256,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   var L = {}, set = null;
   G.onresize = function () {
     var W = G.W, H = G.H, a = W / H, k = a < 1 ? 'p' : 'l', d = sizes[k]; L.key = k; L.d = d;
-    L.yH = H * (k === 'l' ? .577 : W < 761 ? Math.min(.545, 1 - (H > 700 ? 452 : 360) / H) : .545 - Math.max(0, a - .5625) * .32);   // 手机：字块高度固定，商标要整个落在水面上
+    L.yH = H * (k === 'l' ? (W < 761 && H > 560 ? Math.min(.577, 1 - 384 / H) : .577) : W < 761 ? Math.min(.545, 1 - (H > 700 ? 452 : 360) / H) : .545 - Math.max(0, a - .5625) * .32);   // 手机和窄的方窗口：字块高度固定，商标要整个落在水面上
     L.lw = k === 'p' ? Math.max(W * 1.03, H * .60) : Math.max(W * 1.03, H * 1.72); L.Q = k === 'p' ? L.yH : L.yH * 1.30; L.F = k === 'p' ? W : W * .62;
     L.ux = W / d.w; L.uy = Math.min(L.ux * 1.25, L.yH / d.hz * (k === 'p' && W < 761 ? .90 : 1)); L.u = Math.max(.42, Math.min(1.5, Math.sqrt(L.ux * L.uy)));
     if (set && load(k) !== set) load(k).ready.then(function () { set = load(L.key); });   // 转屏：另一套下好再换
@@ -356,7 +356,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   G.width(); set = load(L.key);
   return {
     ready: Promise.all([G.compiled(), set.ready]).then(function () { G.first(); }).catch(function (e) { console.error(e); G.stop(); box.classList.add('no-gl'); G.canvas.remove(); return e; }),
-    start: function () { if (born < 0) born = G.t; G.start(); }, stop: G.stop, destroy: G.destroy, view: G,
+    start: function () { if (born < 0) { born = G.t; L.for = ''; } G.start(); }, stop: G.stop, destroy: G.destroy, view: G,
     gust: function () {   // 换项目时一阵风：枝条大幅弯下去再弹回来，带下一小群叶子，湖面倒影碎开再合拢
       blow(1); breath = Math.max(breath, 10); for (var i = 0; i < (G.phone ? 4 : 8); i++) drop({ many: 1, wait: rnd(.5, 2.2) });
     }
