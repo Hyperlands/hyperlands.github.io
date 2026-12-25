@@ -248,10 +248,13 @@ html[lang="en"] .is-live .project .t-zh, html:not([lang="en"]) .is-live .project
 }
 /* 手机横放：商标收小、目录行收紧，整块从底边往上排，第一屏看得全 */
 @media (min-width: 761px) and (max-height: 500px) {
-  html[data-scene]:is([data-scene="terraces"], [data-scene="wisteria"]) .hero { padding-bottom: 52px; }
+  html[data-scene="terraces"] .hero { flex-direction: row; justify-content: space-between; align-items: flex-end; padding-bottom: 30px; }  /* 左右分开，都落在静水上 */
+  html[data-scene="terraces"] .hero .projects { width: 330px; margin: 0; }
+  html[data-scene="terraces"] .hero .project { padding-block: 6px 8px; }
+  html[data-scene="wisteria"] .hero { padding-bottom: 52px; }
   html[data-scene="red-hills"] .hero { padding-bottom: 46px; }
   html[data-scene="red-hills"] .hero .project { padding-block: 12px 6px; }
-  html[data-scene]:is([data-scene="terraces"], [data-scene="wisteria"]) .projects { margin-top: 18px; }
+  html[data-scene="wisteria"] .projects { margin-top: 18px; }
   html[data-scene="rain-hills"] .projects { margin-bottom: 18px; }
   html[data-scene]:is([data-scene="pink-peak"], [data-scene="milky-way"], [data-scene="moon-plum"]) .hero { height: 100svh; justify-content: flex-end; padding-bottom: 36px; }
   html[data-scene]:is([data-scene="pink-peak"], [data-scene="milky-way"], [data-scene="moon-plum"]) .projects { margin-bottom: auto; }

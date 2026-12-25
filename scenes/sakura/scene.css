@@ -45,7 +45,7 @@
 [data-scene="sakura"] .projects::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .5), rgba(16, 40, 96, .26) 60%, rgba(16, 40, 96, 0)); }
 /* 横屏：云会飘到标语和介绍后面。在天空层里、花枝下面用 darken 垫一团灰蓝，只收比它亮的云，蓝天和花原样不动；字后面的晕只在名字两头补匀一点 */
 @media (min-aspect-ratio: 1/1) {
-  .sky::after { content: ""; position: absolute; left: 0; top: 46%; width: 50%; height: 54%; mix-blend-mode: darken; background: radial-gradient(closest-side, rgba(88, 118, 166, .9), rgba(88, 118, 166, .8) 55%, rgba(88, 118, 166, .3) 82%, rgba(88, 118, 166, 0)); }
+  .sky::after { content: ""; position: absolute; left: 0; top: 63%; width: 50%; height: 44%; mix-blend-mode: darken; background: radial-gradient(closest-side, rgba(88, 118, 166, .8), rgba(88, 118, 166, .7) 50%, rgba(88, 118, 166, .3) 78%, rgba(88, 118, 166, 0)); }
   [data-scene="sakura"] .brand::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .42), rgba(16, 40, 96, .24) 60%, rgba(16, 40, 96, .16) 82%, rgba(16, 40, 96, 0)); }
   .sky :is(i, .dusk) { z-index: 1; }  /* 往下滚时换上的虚化天空要盖住它 */
 }

@@ -165,7 +165,7 @@ void main(){
   }
   float py=p.y/uR.y+uGd.z;
   float w1=own*wet,m=near(p,vec2(uR.x*.5,uR.y*(uR.x>uR.y?.20:.10)))*w1;c=cap(c,uR.x>uR.y?.168:.150,m*m);c=cap(c,.110,w1*smoothstep(.95,1.25,py));   // 字背后只收亮处；第二屏整幅一起收
-  if(uR.x>uR.y){m=near(p,vec2(uR.x*.14,uR.y*.18));m*=m*(1.-w1)*smoothstep(700.,560.,uR.y);c=cap(mix(c,lum(c)*vec3(1.02,.93,1.24),.6*m*smoothstep(.10,.45,lum(c))),.158,m);}                                              // 手机横放、矮窗口：品牌落在田上，田和雾的亮处也收；雾压暗会发灰褐，补成蓝紫
+  if(uR.x>uR.y){m=near(p,uR.xy*mix(vec2(.05,.08),vec2(.14,.18),smoothstep(430.,520.,uR.y)));m*=m*(1.-w1)*smoothstep(700.,560.,uR.y);c=cap(mix(c,lum(c)*vec3(1.02,.93,1.24),.6*m*smoothstep(.10,.45,lum(c))),.158,m);}                                              // 矮窗口：品牌落在田上；手机横放时字大半在水上，只贴着字收，田和雾的亮处也收；雾压暗会发灰褐，补成蓝紫
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(T)),1.);
 }`);
 
