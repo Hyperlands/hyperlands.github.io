@@ -356,7 +356,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   G.width(); set = load(L.key);
   return {
     ready: Promise.all([G.compiled(), set.ready]).then(function () { G.first(); }).catch(function (e) { console.error(e); G.stop(); box.classList.add('no-gl'); G.canvas.remove(); return e; }),
-    start: function () { if (born < 0) born = G.t; G.start(); }, stop: G.stop, destroy: G.destroy, view: G,
+    start: function () { if (born < 0) { born = G.t; L.for = ''; } G.start(); }, stop: G.stop, destroy: G.destroy, view: G,
     gust: function () {   // 换项目时一阵风：枝条大幅弯下去再弹回来，带下一小群叶子，湖面倒影碎开再合拢
       blow(1); breath = Math.max(breath, 10); for (var i = 0; i < (G.phone ? 4 : 8); i++) drop({ many: 1, wait: rnd(.5, 2.2) });
     }

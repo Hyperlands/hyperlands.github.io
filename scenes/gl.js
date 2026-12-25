@@ -126,8 +126,8 @@ window.SceneGL = (function () {
       G.v += (a - G.v) * k; if (Math.abs(a - G.v) < 1e-4) G.v = a;
       G.more += (b - G.more) * k; if (Math.abs(b - G.more) < 1e-4) G.more = b;
     }
-    // 字块在页面上的位置（名字加题词一块、目录一块），给着色器的 calm() 用；每半秒量一次，滚动时只减 scrollY
-    var spots = [], tick2 = 0, live = new Float32Array(8);
+    // 字块在页面上的位置（名字加题词一块、目录一块），给着色器的 calm() 用；每半秒量一次，滚动时只减 scrollY。换场景的途中不量：字正从旧位置滑过来，旧画面也还照着旧排版压暗
+    var spots = [], tick2 = 0, begun = false, live = new Float32Array(8);
     function measure() {
       spots = [['.name', '.motto'], ['.hero .projects']].map(function (g) {
         var r = g.map(function (q) { var a = document.createRange(); a.selectNodeContents(document.querySelector(q)); return a.getBoundingClientRect(); });
@@ -135,7 +135,8 @@ window.SceneGL = (function () {
         return [(l + x) / 2, (t + y) / 2 + scrollY, (x - l) / 2, (y - t) / 2];
       });
     }
-    G.text = function () { if (tick2-- <= 0) { tick2 = 30; measure(); } spots.forEach(function (s, i) { live.set(s, i * 4); live[i * 4 + 1] -= scrollY; }); return live; };
+    G.turning = function () { return document.documentElement.classList.contains('is-turning'); };
+    G.text = function () { if (tick2-- <= 0 && !G.turning()) { tick2 = 30; measure(); } spots.forEach(function (s, i) { live.set(s, i * 4); live[i * 4 + 1] -= scrollY; }); return live; };
     function draw() { G.frame(G); }
     function tick(now) {
       raf = requestAnimationFrame(tick);
@@ -147,7 +148,7 @@ window.SceneGL = (function () {
       }
       draw();
     }
-    G.start = function () { if (raf || document.hidden || off.signal.aborted) return; last = performance.now(); raf = requestAnimationFrame(tick); };
+    G.start = function () { if (!begun) { begun = true; measure(); } if (raf || document.hidden || off.signal.aborted) return; last = performance.now(); raf = requestAnimationFrame(tick); };
     G.stop = function () { cancelAnimationFrame(raf); raf = 0; };
     G.first = function () { resize(); read(1); draw(); };   // 画一帧但不走时间（入场前、截图用）
     G.destroy = function () { G.stop(); off.abort(); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); };
