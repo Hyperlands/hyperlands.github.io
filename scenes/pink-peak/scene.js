@@ -130,6 +130,7 @@ void main(){
   c=mix(c,DIM,a);c=mix(c,DIM,min(.42*max(py/uR.y-.58,0.)/.42,.42)+.02*smoothstep(1.,1.5,py/uR.y));
   c+=warm*(1.-.5*uSt.y);
   float cr=length(vec2(uR.x-p.x,py)/uR.xy/uVe.zw);c=mix(c,CORNER,.62*(cr<.28?mix(1.,.8,cr/.28):cr<.58?mix(.8,.45,(cr-.28)/.30):cr<.82?mix(.45,.14,(cr-.58)/.24):max(0.,.14*(1.-(cr-.82)/.18))));
+  if(uGr>0.){float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4;c*=mix(1.,pow(1.+pow(l/.200,4.),-.125),smoothstep(.95,.45,cr)*smoothstep(1900.,1400.,uR.x));}   // 小一些的横屏：顶栏背后的亮云再收住
   c=uGr>0.?hush(clamp(c,0.,1.),p,hz):calm(clamp(c,0.,1.),p);
   o=vec4(dither(c,gl_FragCoord.xy,fract(T)),1.);
 }`);
@@ -163,7 +164,8 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     snow.forEach(function (f) {
       var s = .35 + .65 * f.z; f.y += dt * (.022 + .050 * f.z) - dive * (.25 + .6 * f.z); f.x += dt * ((.010 + .012 * Math.sin(t * .11)) * s + .0075 * Math.sin(t * .7 * f.w + f.p) * s + wind * .20 * s);
       if (f.y > 1.05) f.y -= 1.1; else if (f.y < -.05) f.y += 1.1; if (f.x > 1.05) f.x -= 1.1; else if (f.x < -.05) f.x += 1.1;
-      var r = (.95 + 1.35 * f.z + (f.z > .8 ? (f.z - .8) * 11 : 0)) * u, blur = f.z > .8 ? 1 : .25, a = f.a * (.5 + .5 * f.z) * (f.z > .8 ? .42 : .85) * (.35 + .65 * D);
+      var away = tall || W >= 1900 ? 1 : Math.max(0, Math.min(1, Math.max(W - 420 - f.x * W, f.y * H - 60 + G.v * H) / 40));   // 小一些的横屏：雪片飘到顶栏的字后面就淡掉
+      var r = (.95 + 1.35 * f.z + (f.z > .8 ? (f.z - .8) * 11 : 0)) * u, blur = f.z > .8 ? 1 : .25, a = away * f.a * (.5 + .5 * f.z) * (f.z > .8 ? .42 : .85) * (.35 + .65 * D);
       buf.set([f.x * W - G.mx * 24 * f.z, f.y * H - G.my * 10 * f.z, r * (1 + wind * 1.2 * s), r, a, blur, .55 + .45 * D, wind * .3], n++ * 8);
     });
   }
@@ -189,7 +191,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     gl.disable(gl.BLEND); mir.bind(); mirP.use(com); mirP.use({ uMz: [ms, ms] }); G.fill(); mir.mips();
     G.screen(); main.use(com);
     main.use({ uTx: G.text(), uMir: mir.tex[0], uW0: water.tex[0], uWv: 9 / (1 + 1.4 * wind), uLk: [cx, L.F, fwd, .60], uLs: [water.size[0], water.size[1], gx, wind], uShore: set.shore.tex, uShv: Math.log2(set.shore.up), uShR: [cx - d.w * ss / 2 + d.shore[0] * ss - G.mx * 8, shT, d.shore[2] * ss, d.shore[3] * ss],
-      uGr: !tall && W > 760 ? 1 : 0, uWarm: tall ? .72 : 0, uHz: tall ? [L.yH, .5, .78, .6] : [L.yH, .18, .82, .7], uVe: tall ? [.86, .22, .95, .13] : [.50, .46, .50, .28] });
+      uGr: !tall && W > 760 ? 1 : 0, uWarm: tall ? .72 : 0, uHz: tall ? [L.yH, .5, .78, .6] : [L.yH, .18, .82, .7], uVe: tall ? [.86, .22, .95, .13] : [.50, .46, Math.min(.90, .50 * Math.max(1, Math.pow(1920 / W, 1.5))), Math.max(.28, 190 / H)] });   // 顶栏的字是定长，窗口小了占得多，角上的压暗跟着放宽
     G.fill();
     flakes(G.dt, t, v - lastV, wind, D); lastV = v;
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, n * 8);

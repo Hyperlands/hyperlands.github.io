@@ -80,10 +80,25 @@
     [0, 3].forEach(function (i) {
       for (var n = 1; n < 40 && !out[i]; n++) for (var k = 0; k < 4; k++) {
         var a = at(i, n / 40), b = at(k, n / 40);
-        if (k !== i && !out[k] && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) out[i] = true;
+        if (k !== i && !out[k] && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) out[i] = [.15, .7];  // 到什么时候淡完、从什么时候再现出来
       }
     });
+    // 商标不动时名字从它那里滑过：滑进来以前就得淡完，滑出去以后才再现出来。大写字母的笔画从字块高的两成处起
+    if (out[0]) for (var n = 1; n < 60; n++) {
+      var t = n / 60, m = at(1, glide(t)), top = m.t + (from[1].h + (to[1].h - from[1].h) * glide(t)) * .2;
+      [0, 1].forEach(function (p) {
+        var a = at(0, p);
+        if (a.l >= m.r || m.l >= a.r || a.t >= m.b || top >= a.b) return;
+        if (!p && t < .15) out[0][0] = Math.min(out[0][0], Math.max(.06, t - 1 / 60));
+        if (p && t > .7) out[0][1] = Math.min(.88, t + 1 / 60);
+      });
+    }
     return out;
+  }
+  // 滑动用的 cubic-bezier(.45, 0, .15, 1)：时间过了 t，路走了多少
+  function glide(t) {
+    for (var a = 0, b = 1, i = 0, u; i < 20; i++) { u = (a + b) / 2; if (3 * u * (1 - u) * (1 - u) * .45 + 3 * u * u * (1 - u) * .15 + u * u * u < t) a = u; else b = u; }
+    return u * u * (3 - 2 * u);
   }
   // 垫在字后面的晕是各场景自己的 ::before：换的时候旧的照原样留一份淡出，新的淡入
   function halos() {
@@ -137,7 +152,7 @@
       var a = from[i], k = /projects/.test(TEXT[i]) ? a.w / b.w : a.h / b.h, e = b.el.getBoundingClientRect();
       var start = 'translate(' + (a.x - e.left - k * (b.x - e.left)) + 'px,' + (a.y - e.top - k * (b.y - e.top)) + 'px) scale(' + k + ')';
       b.el.style.transformOrigin = '0 0';
-      b.el.animate(out[i] ? [{ transform: start, opacity: 1, easing: 'ease-out' }, { transform: start, opacity: 0, offset: .15 }, { transform: 'none', opacity: 0, offset: .7, easing: 'ease-in-out' }, { transform: 'none', opacity: 1 }] : [{ transform: start }, { transform: 'none' }],
+      b.el.animate(out[i] ? [{ transform: start, opacity: 1, easing: 'ease-out' }, { transform: start, opacity: 0, offset: out[i][0] }, { transform: 'none', opacity: 0, offset: out[i][1], easing: 'ease-in-out' }, { transform: 'none', opacity: 1 }] : [{ transform: start }, { transform: 'none' }],
         { duration: 1500, easing: out[i] ? 'linear' : 'cubic-bezier(.45, 0, .15, 1)' })
         .finished.then(function () { b.el.style.transformOrigin = ''; });
     });

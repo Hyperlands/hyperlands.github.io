@@ -1,7 +1,7 @@
 /* 场景「雪溪森林」：排版（竖屏叠放居中、横屏商标与目录分列两侧）、雪松花饰、没有 WebGL 时的静态图 */
 .s-snow { background: linear-gradient(#456797, #8D93BF 28%, #C9A9BC 34%, #6F83AE 50%, #57699B 70%, #28345F); }
 .s-snow.no-gl { background: url(still-l.webp) 50% 60% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-snow.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
+@media (max-aspect-ratio: 9999/10000) { .s-snow.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="snow-creek"] { --deep: 16, 22, 58; }
@@ -25,7 +25,7 @@
   [data-scene="snow-creek"] .projects { width: clamp(330px, 29.2vw, 760px); margin: 0; }
 }
 /* 竖屏：叠放居中，商标落在溪水转弯的暗处 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   [data-scene="snow-creek"] .projects { margin-inline: 0; }
   [data-scene="snow-creek"] .top::before { height: clamp(112px, 15svh, 360px); }
   [data-scene="snow-creek"] .mark { width: clamp(92px, min(31vw, 14.5svh), 150px); }
@@ -33,7 +33,7 @@
 @media (max-width: 500px) {  /* 手机：英文顶栏长，「场景」图标靠近屏幕中间；暗晕往左铺宽（伸出屏幕左边，看不见边） */
   [data-scene="snow-creek"] .top::before { width: 145vw; }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {
   [data-scene="snow-creek"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 69svh; }
   [data-scene="snow-creek"] .mark { width: 13.9vw; }
   [data-scene="snow-creek"] .name { font-size: 6.1vw; }
@@ -46,7 +46,7 @@
   [data-scene="snow-creek"] .top { padding: 26px 30px; }
   [data-scene="snow-creek"] .pill { font-size: 16px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，树和雪山多露一点 */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 700px) {  /* 矮手机：字块往下收，树和雪山多露一点 */
   .has-more[data-scene="snow-creek"] .hero { padding-bottom: 56px; }
   [data-scene="snow-creek"] .mark { width: 72px; }
   [data-scene="snow-creek"] .motto { margin-top: 2px; }

@@ -1,7 +1,7 @@
 /* 场景「海面之下」：排版（竖屏叠放居中、横屏商标与目录分列两侧）、气泡花饰、没有 WebGL 时的静态图 */
 .s-sea { background: linear-gradient(#0B4F8C, #5C97C9 37%, #1B6F93 47%, #04385F 70%, #021D38); }
 .s-sea.no-gl { background: url(still-l.webp) 50% 42% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-sea.no-gl { background: url(still-p.webp) 50% 38% / cover; } }
+@media (max-aspect-ratio: 9999/10000) { .s-sea.no-gl { background: url(still-p.webp) 50% 38% / cover; } }
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="sea"] { --deep: 2, 34, 68; --dusk: 0, 44, 98; }
@@ -24,8 +24,11 @@
   [data-scene="sea"] .motto { align-self: start; margin-top: 8px; font-size: clamp(18px, 1.46vw, 42px); }
   [data-scene="sea"] .projects { width: clamp(330px, 29.2vw, 760px); margin: 0; }
 }
+@media (min-width: 761px) and (max-height: 500px) {  /* 手机横放：云和天边离顶栏近，多压一点 */
+  [data-scene="sea"] .top::before { width: 100vw; height: 190px; background: radial-gradient(110% 100% at 100% 0, rgba(0, 50, 110, .72), rgba(0, 50, 110, .62) 36%, rgba(0, 50, 110, .32) 66%, rgba(0, 50, 110, .08) 86%, rgba(0, 50, 110, 0)); }
+}
 /* 竖屏：叠放居中，落在光柱下面的暗处（手机照默认排版贴着屏底，商标收一点，让出水线） */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   [data-scene="sea"] .projects { margin-inline: 0; }
   [data-scene="sea"] .top::before { height: clamp(112px, 15svh, 360px); }
   [data-scene="sea"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
@@ -33,7 +36,7 @@
 @media (max-width: 500px) and (min-height: 701px) {  /* 手机：「场景」图标靠近屏幕中间，暗晕往左铺宽一点（矮手机下面另有一套） */
   [data-scene="sea"] .top::before { width: 118vw; }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {
   [data-scene="sea"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 65svh; }
   [data-scene="sea"] .mark { width: 16vw; }
   [data-scene="sea"] .name { font-size: 6.4vw; }
@@ -47,7 +50,7 @@
   [data-scene="sea"] .pill { font-size: 16px; }
 }
 
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标整个落在水线以下（scene.js 里水线也跟着让） */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 700px) {  /* 矮手机：字块往下收，商标整个落在水线以下（scene.js 里水线也跟着让） */
   .has-more[data-scene="sea"] .hero { padding-bottom: 56px; }
   [data-scene="sea"] .top::before { background: radial-gradient(120% 100% at 100% 0, rgba(0, 50, 110, .74), rgba(0, 50, 110, .62) 40%, rgba(0, 50, 110, .30) 68%, rgba(0, 50, 110, .08) 86%, rgba(0, 50, 110, 0)); }  /* 云离顶栏近，多压一点 */
   [data-scene="sea"] .mark { width: 72px; }
@@ -56,7 +59,7 @@
   [data-scene="sea"] .hero .project { padding-block: 8px 9px; }
 }
 
-@media (max-aspect-ratio: 1/1) and (max-height: 600px) {  /* 再矮一档：云顶伸到顶栏后面，整条压深 */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 600px) {  /* 再矮一档：云顶伸到顶栏后面，整条压深 */
   [data-scene="sea"] .top::before { width: 100vw; background: linear-gradient(rgba(0, 50, 110, .74), rgba(0, 50, 110, .70) 46%, rgba(0, 50, 110, 0)); }
 }
 

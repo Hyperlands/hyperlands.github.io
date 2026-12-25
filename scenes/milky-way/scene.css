@@ -1,7 +1,7 @@
 /* 场景「银河与萤火」：排版（竖屏叠放居中、横屏整块靠左，都落在湖面上）、萤火花饰、没有 WebGL 时的静态图 */
 .s-milky { background: linear-gradient(#050F1E, #17283C 36%, #35484F 54%, #0D1A20 60%, #0C1622 74%, #04080F); }
 .s-milky.no-gl { background: url(still-l.webp) 50% 58% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-milky.no-gl { background: url(still-p.webp) 50% 58% / cover; } }
+@media (max-aspect-ratio: 9999/10000) { .s-milky.no-gl { background: url(still-p.webp) 50% 58% / cover; } }
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="milky-way"] { --deep: 4, 10, 20; }
@@ -26,11 +26,11 @@
   [data-scene="milky-way"] .projects-h::before { display: none; }
 }
 /* 竖屏：叠放居中，落在银河的倒影上 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   [data-scene="milky-way"] .projects { margin-inline: 0; }
   [data-scene="milky-way"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {
   [data-scene="milky-way"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 70.6svh; }
   [data-scene="milky-way"] .mark { width: 13.9vw; }
   [data-scene="milky-way"] .name { font-size: 5.83vw; }
@@ -45,7 +45,7 @@
   [data-scene="milky-way"] .top { padding: 26px 30px; }
   [data-scene="milky-way"] .pill { font-size: 16px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在水面上 */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在水面上 */
   .has-more[data-scene="milky-way"] .hero { padding-bottom: 56px; }
   [data-scene="milky-way"] .mark { width: 72px; }
   [data-scene="milky-way"] .motto { margin-top: 2px; }

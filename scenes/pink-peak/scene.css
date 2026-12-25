@@ -1,7 +1,7 @@
 /* 场景「粉云雪峰」：排版（竖屏叠放居中、横屏整块靠左）、雪花花饰、没有 WebGL 时的静态图 */
 .s-peak { background: linear-gradient(#6F86B4, #C9C8DC 34%, #EBD3C4 46%, #3A4566 57%, #2A3350 78%, #1B2440); }
 .s-peak.no-gl { background: url(still-l.webp) 50% 57% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-peak.no-gl { background: url(still-p.webp) 50% 57% / cover; } }
+@media (max-aspect-ratio: 9999/10000) { .s-peak.no-gl { background: url(still-p.webp) 50% 57% / cover; } }
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="pink-peak"] { --deep: 14, 20, 44; --dusk: 24, 32, 74; }
@@ -27,11 +27,11 @@
   [data-scene="pink-peak"] .projects-h::before { display: none; }
 }
 /* 竖屏：叠放居中，落在雪峰的倒影上 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   [data-scene="pink-peak"] .projects { margin-inline: 0; }
   [data-scene="pink-peak"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {
   [data-scene="pink-peak"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 65svh; }
   [data-scene="pink-peak"] .mark { width: 13.9vw; }
   [data-scene="pink-peak"] .name { font-size: 5.83vw; }
@@ -46,7 +46,7 @@
   [data-scene="pink-peak"] .top { padding: 26px 30px; }
   [data-scene="pink-peak"] .pill { font-size: 16px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在水面上 */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在水面上 */
   .has-more[data-scene="pink-peak"] .hero { padding-bottom: 56px; }
   [data-scene="pink-peak"] .mark { width: 72px; }
   [data-scene="pink-peak"] .motto { margin-top: 2px; }

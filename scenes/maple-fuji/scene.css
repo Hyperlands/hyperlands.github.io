@@ -1,7 +1,7 @@
 /* 场景「枫下富士」：排版（竖屏叠放居中、落在湖面上；横屏品牌在左上的天空里，目录在左下的水面上）、枫叶花饰、没有 WebGL 时的静态图 */
 .s-fuji { background: linear-gradient(#4A5A92, #9C94C0 32%, #EBCFC9 50%, #F3CDA6 54%, #8C7F9C 62%, #37335A 74%, #15121F); }
 .s-fuji.no-gl { background: url(still-l.webp) 50% 57% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-fuji.no-gl { background: url(still-p.webp) 50% 54% / cover; } }
+@media (max-aspect-ratio: 9999/10000) { .s-fuji.no-gl { background: url(still-p.webp) 50% 54% / cover; } }
 
 /* ================= 字：同一套字，换位置和投影颜色 ================= */
 [data-scene="maple-fuji"] { --deep: 26, 18, 44; }
@@ -26,11 +26,11 @@
   [data-scene="maple-fuji"] .projects-h::before { display: none; }
 }
 /* 竖屏：叠放居中，倒影里的山尖指着商标 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   [data-scene="maple-fuji"] .projects { margin-inline: 0; }
   [data-scene="maple-fuji"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {
   [data-scene="maple-fuji"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 61.6svh; }
   [data-scene="maple-fuji"] .mark { width: 14.6vw; }
   [data-scene="maple-fuji"] .name { font-size: 5.97vw; }
@@ -45,7 +45,7 @@
   [data-scene="maple-fuji"] .top { padding: 26px 30px; }
   [data-scene="maple-fuji"] .pill { font-size: 16px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在水面上 */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在水面上 */
   .has-more[data-scene="maple-fuji"] .hero { padding-bottom: 56px; }
   [data-scene="maple-fuji"] .mark { width: 72px; }
   [data-scene="maple-fuji"] .motto { margin-top: 2px; }

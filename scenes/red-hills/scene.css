@@ -1,7 +1,7 @@
 /* 场景「云海红山」：排版（竖屏叠放居中，横屏收在左下，都落在近处的云面上）、银杏叶花饰、没有 WebGL 时的静态图 */
 .s-red { background: linear-gradient(#7F98C0, #C8C9D2 14%, #F9D4B5 27%, #E9C5BC 38%, #8E88B4 50%, #454E86 64%, #20284F); }
 .s-red.no-gl { background: url(still-l.webp) 50% 60% / cover; }
-@media (max-aspect-ratio: 1/1) { .s-red.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
+@media (max-aspect-ratio: 9999/10000) { .s-red.no-gl { background: url(still-p.webp) 50% 60% / cover; } }
 /* 静态图不会跟着往下沉，第二屏背后垫上云的暗色，白字才读得清 */
 [data-scene="red-hills"]:has(.s-red.no-gl) .more { border-image: linear-gradient(rgba(38, 43, 84, 0), rgba(38, 43, 84, .94) 15vh) fill 0 / 0 / 0 100vw; }
 
@@ -31,11 +31,11 @@
   [data-scene="red-hills"] .projects-h::before { display: none; }
 }
 /* 竖屏：叠放居中，落在近处的云面上 */
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px), (max-aspect-ratio: 9999/10000) {
   [data-scene="red-hills"] .projects { margin-inline: 0; }
   [data-scene="red-hills"] .mark { width: clamp(92px, min(33vw, 15svh), 150px); }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 1000px) {
+@media (max-aspect-ratio: 9999/10000) and (min-width: 1000px) {
   [data-scene="red-hills"] .hero { --bw: 72vw; justify-content: flex-start; padding-top: 66.4svh; }
   [data-scene="red-hills"] .mark { width: 14.6vw; }
   [data-scene="red-hills"] .name { font-size: 5.97vw; }
@@ -50,7 +50,7 @@
   [data-scene="red-hills"] .top { padding: 26px 30px; }
   [data-scene="red-hills"] .pill { font-size: 16px; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在云面上 */
+@media (max-aspect-ratio: 9999/10000) and (max-height: 700px) {  /* 矮手机：字块往下收，商标落在云面上 */
   .has-more[data-scene="red-hills"] .hero { padding-bottom: 54px; }
   [data-scene="red-hills"] .mark { width: 72px; }
   [data-scene="red-hills"] .motto { margin-top: 2px; }

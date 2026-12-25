@@ -113,6 +113,7 @@ uniform vec4 uBed;       // 谷底常在的一层晨雾：中心 x、y，半宽�
 uniform float uUp;       // 取绿通道很糊的那一级：小图第 5 级，大图顺延
 uniform vec4 uTx[2];     // 字块的位置，见 gl.js 的 G.text()
 vec3 cap(vec3 c,float top,float m){float l=dot(c*c,vec3(.2126,.7152,.0722))+1e-4,k=l*pow(1.+pow(l/top,4.),-.25);return c*mix(1.,sqrt(k/l),m);}   // 亮处柔和封顶，暗处不动
+float near(vec2 p,vec2 r){float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d/r)));}return m;}   // 离字块多近
 float band(float a,float f,float w,float tail){float d=f-a;return smoothstep(-w,w*.4,d)*exp(-max(d,0.)/tail);}                                  // 前沿清楚，后面慢慢停
 void main(){
   vec2 p=vec2(gl_FragCoord.x,-gl_FragCoord.y)/uR.z+vec2(0,uR.y),u=(p-uLa.xy)/uLa.zw;float D=uT.w,T=uT.x;vec3 c;
@@ -163,7 +164,8 @@ void main(){
     }
   }
   float py=p.y/uR.y+uGd.z;
-  {float m=0.;for(int i=0;i<2;i++){vec2 d=max(abs(p-uTx[i].xy)-uTx[i].zw,0.);m=max(m,1.-smoothstep(0.,1.,length(d/vec2(uR.x*.5,uR.y*(uR.x>uR.y?.20:.10)))));}m*=own*wet;c=cap(c,uR.x>uR.y?.168:.150,m*m);c=cap(c,.110,own*wet*smoothstep(.95,1.25,py));}   // 字背后只收亮处；第二屏整幅一起收
+  float w1=own*wet,m=near(p,vec2(uR.x*.5,uR.y*(uR.x>uR.y?.20:.10)))*w1;c=cap(c,uR.x>uR.y?.168:.150,m*m);c=cap(c,.110,w1*smoothstep(.95,1.25,py));   // 字背后只收亮处；第二屏整幅一起收
+  if(uR.x>uR.y){m=near(p,vec2(uR.x*.14,uR.y*.18));m*=m*(1.-w1)*smoothstep(700.,560.,uR.y);c=cap(mix(c,lum(c)*vec3(1.02,.93,1.24),.6*m*smoothstep(.10,.45,lum(c))),.158,m);}                                              // 手机横放、矮窗口：品牌落在田上，田和雾的亮处也收；雾压暗会发灰褐，补成蓝紫
   o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(T)),1.);
 }`);
 
@@ -216,7 +218,7 @@ void main(){
   var L = {}, set = null, clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); }, ease = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, rnd = function (a, b) { return a + Math.random() * (b - a); };
   G.onresize = function () {
     var W = G.W, H = G.H, k = W < H ? 'p' : 'l', d = sizes[k]; L.k = k; L.d = d; L.w = W * 1.02;
-    var bar = k === 'l' ? .705 * H : W < 761 ? H - (H > 700 ? 452 : 360) : W < 1000 ? H - 462 : H * .640;             // 主田埂最低到这儿，下面放字
+    var bar = k === 'l' ? .705 * H : W < 761 ? H - (H > 700 ? 452 : 360) : W < 1000 ? H - 462 : Math.min(H * .640, H - 302 - W * .2);   // 主田埂最低到这儿，下面放字
     L.sq = clamp((bar - (k === 'l' ? .045 : W < 761 ? .085 : .15) * H) / (d.bank * L.w), .72, 1); L.h = L.w * d.h * L.sq; L.top = bar - d.bank * L.w * L.sq; L.bar = bar;
     L.eye = L.top + d.eye * L.w * L.sq; L.S = k === 'p' ? Math.max(W * 1.15, H * .62) : H * 1.02; L.F = k === 'p' ? W : W * .62;
     if (set && load(k) !== set) load(k).ready.then(function () { set = load(L.k); });   // 转屏：另一套下好再换
