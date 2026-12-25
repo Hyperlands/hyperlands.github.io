@@ -43,13 +43,16 @@
 /* ================= 字块的位置：按花枝量出来的，只用在这个场景 ================= */
 /* 目录后面那团再深一点：1920×1080 时介绍文字正好压在白云上 */
 [data-scene="sakura"] .projects::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .5), rgba(16, 40, 96, .26) 60%, rgba(16, 40, 96, 0)); }
-/* 横屏：名字的一头、飘过的花瓣会落到字背后，晕铺得匀一点；手机横放时字正压着花枝，再深一档 */
+/* 横屏：云会飘到标语和介绍后面。在天空层里、花枝下面用 darken 垫一团灰蓝，只收比它亮的云，蓝天和花原样不动；字后面的晕只在名字两头补匀一点 */
 @media (min-aspect-ratio: 1/1) {
-  [data-scene="sakura"] .brand::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .54), rgba(16, 40, 96, .38) 55%, rgba(16, 40, 96, .26) 76%, rgba(16, 40, 96, 0)); }
-  [data-scene="sakura"] .projects::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .58), rgba(16, 40, 96, .36) 60%, rgba(16, 40, 96, 0)); }
+  .sky::after { content: ""; position: absolute; left: 0; top: 63%; width: 50%; height: 44%; mix-blend-mode: darken; background: radial-gradient(closest-side, rgba(88, 118, 166, .8), rgba(88, 118, 166, .7) 50%, rgba(88, 118, 166, .3) 78%, rgba(88, 118, 166, 0)); }
+  [data-scene="sakura"] .brand::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .42), rgba(16, 40, 96, .24) 60%, rgba(16, 40, 96, .16) 82%, rgba(16, 40, 96, 0)); }
+  .sky :is(i, .dusk) { z-index: 1; }  /* 往下滚时换上的虚化天空要盖住它 */
 }
-@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
-  [data-scene="sakura"] .brand::before { background: radial-gradient(50% 42% at 50% 58%, rgba(16, 40, 96, .70), rgba(16, 40, 96, .64) 52%, rgba(16, 40, 96, .38) 76%, rgba(16, 40, 96, 0)); }
+@media (min-width: 761px) and (max-height: 500px) {  /* 手机横放：近处两根花枝往两边、往上收，字块落进中间那片天里；远景花团不动 */
+  :root { --ox: -60px; --oy: calc((100vh - var(--s) * 2160) / 2 - 45px); --f1-drop: 45px; }
+  .sky::after { top: 14%; width: 66%; height: 86%; background: radial-gradient(closest-side, rgba(66, 94, 144, .95), rgba(66, 94, 144, .9) 60%, rgba(66, 94, 144, .4) 84%, rgba(66, 94, 144, 0)); }
+  [data-scene="sakura"] .brand::before { background: radial-gradient(closest-side, rgba(16, 40, 96, .48), rgba(16, 40, 96, .32) 60%, rgba(16, 40, 96, .16) 82%, rgba(16, 40, 96, 0)); }
 }
 /* 竖屏：字块整体上移，落在近景花枝和远景花团之间的天上，向下提示仍在屏底。--lift 是底部留白：手机 12svh、宽一些的 20svh；
  * 再受第二项限制（屏高 − 花枝下沿约 min(75vw, 52svh)，平板上是那根垂枝的梢 − 字块 360px），放不下就少抬或不抬，接近正方的窗口也不会顶进花里 */
