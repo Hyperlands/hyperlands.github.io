@@ -217,7 +217,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
   var L = {}, set = null;
   G.onresize = function () {
     var W = G.W, H = G.H, k = W < H ? 'p' : 'l', d = sizes[k]; L.key = k; L.d = d;
-    L.yH = k === 'l' ? (W < 761 ? Math.max(H * .30, H - (H > 700 ? 468 : 374)) : H * .66) : W < 761 ? H - (H > 700 ? 468 : 374) : H * (.588 - Math.max(0, W / H - .5625) * .36);   // 手机和窄窗口：字块高度固定，商标要整个落在水面上
+    L.yH = k === 'l' ? (W < 761 ? Math.max(H * .30, H - (H > 700 ? 468 : 374)) : H * (.66 - Math.max(0, 1.35 - W / H) * .17)) : W < 761 ? H - (H > 700 ? 468 : 374) : H * (.588 - Math.max(0, W / H - .5625) * .36 - Math.max(0, W / H - .76) * .2);   // 手机和窄窗口：字块高度固定，商标要整个落在水面上；接近方形时字贴着底边排，再往上让一点，商标不碰花尖
     L.k = k === 'l' ? Math.max(W * 1.02 / d.w, L.yH * 1.012 / d.hz) : W * 1.02 / d.w; L.F = k === 'p' ? W : W * .62; L.ox = k === 'l' ? W * 1.01 - d.w * L.k : W / 2 - d.w * L.k / 2; L.S = Math.max(L.yH, d.hz * L.k * .8); L.u = Math.max(.42, Math.min(1.5, L.k * (k === 'p' ? 1.06 : 1.4)));
     if (set && load(k) !== set) load(k).ready.then(function () { set = load(L.key); });   // 转屏：另一套下好再换
   };
@@ -311,7 +311,7 @@ void main(){int n=gl_VertexID/6,m=gl_VertexID%6;ivec2 i=ivec2(n%${LS},n/${LS})+i
     com.uLa = [ox + d.land[0] * k, oy + d.land[1] * k, (d.land[2] - d.land[0]) * k, (d.land[3] - d.land[1]) * k]; com.uFo = [ox + d.foot[0] * k, oy + d.foot[1] * k, (d.foot[2] - d.foot[0]) * k, (d.foot[3] - d.foot[1]) * k]; com.uTr = [ox + d.tree[0] * k, oy + d.tree[1] * k, (d.tree[2] - d.tree[0]) * k, (d.tree[3] - d.tree[1]) * k];
     com.uCd = cd.tex; com.uLand = set.land.tex; com.uFoot = set.foot.tex; com.uHvL = Math.log2(set.land.up); com.uTree = set.tree.tex; com.uNoise = G.noise; com.uGu = [].concat(gu[0], gu[1]); com.uF = frames; com.uAx = axes; com.uI = fl.tex;
     var near = P ? Math.max(0, W / H - .76) / .24 : 0;   // 接近方形的窗口：顶栏正压在灯照亮的花上，顶上收得更暗、更高，飘过的花瓣也一起收
-    com.uTp = [P ? Math.max(.20, .62 - .56 * near) : .42, W < 761 ? 90 : 130 + 110 * near, page * H, Math.min(1, near * 3)];
+    com.uTp = [P ? Math.max(.20, .62 - .76 * near) : .42, W < 761 ? 90 : 130 + 110 * near, page * H, Math.min(1, near * 3)];
     water.step(t);
     function tree(mi) {   // 枝后的花、树干、枝前的花
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bloom.use(com); bloom.use({ uMi: mi }); part(0, set.back);
