@@ -1,5 +1,5 @@
 // 场景「芒草与满月」（秋季夜晚）：渐变的天和薄云、满月 / 几层山和山间的雾 / 被风一阵阵推过的草海 / 一株株自己弯的近处芒草 / 逆光草絮。一块画布
-// 照片只给山和草海、穗子和草叶、云和月面的纹理；天色、风、云的聚散、雾、每株草的弯和回弹都是算出来的。风只有一个函数 wind()，草海、近草、草絮都问它要
+// 山和树林是实拍照片的像素，一动不动；另外的图给草海、穗子和草叶、云和月面的纹理；天色、风、云的聚散、雾、每株草的弯和回弹都是算出来的。风只有一个函数 wind()，草海、近草、草絮都问它要
 homeScenes['moon-grass'].mount = function (box, opt) {
   'use strict';
   box.classList.add('s-grass');
@@ -8,19 +8,19 @@ homeScenes['moon-grass'].mount = function (box, opt) {
   var gl = G.gl, X = SceneGL.glsl;
   // 图集里每一片：左、上、宽、高，杆接在哪 x y（grass.avif 的像素，由 atlas.py 打印）。0～12 是穗子（0～5、11 往左弯），13～17 是草叶
   var FR = [[666,1197,287,374,266.7,370.1],[1211,662,285,418,262,414.8],[441,1197,205,383,174.7,379.4],[673,662,317,432,280.6,428.4],[1728,662,219,403,186.4,399.3],[1010,662,181,424,141.5,420.4],[518,662,135,487,38.9,483.6],[544,20,234,576,78,572.3],[798,20,307,544,95.8,540.6],[1516,662,192,415,70.9,411.1],[20,20,164,622,96.3,618.8],[215,662,283,507,253.3,503.4],[20,662,175,515,104.8,510.9],[973,1197,497,303,250.3,299.3],[204,20,320,585,158.9,580.5],[1125,20,406,537,331.5,532.6],[1551,20,403,519,72.4,515.2],[20,1197,401,402,204.8,397.9]];
-  // 尺寸都是照片像素。w h 整幅照片，cut 底图从哪一行开始，yh 地平线，ye 天色拟合到哪一行；moon 圆心和半径；top 草海的上沿（从左到右等分）；
-  // sky：天色的多项式（skyfit.py 从概念图拟合）；plume：近处的穗子 [哪一片，接点 x y，根 x y，穗长，1 左右翻]；leaf：草叶 [哪一片，根 x y，高，1 翻]；fill：补在后排的小穗 [几株，接点 y 从 到，穗长从 到]
+  // 尺寸都是照片像素。w h 整幅照片，cut 草海的图从哪一行开始，hills 山林图从哪一行开始、共几行，颜色那一段有几个像素高、整张几个像素高；yh 地平线，ye 天色拟合到哪一行；moon 圆心和半径；top 草海的上沿（从左到右等分）；
+  // sky：天色的多项式（skyfit.py 从概念图拟合）；plume：近处的穗子 [哪一片，接点 x y，根 x y，穗长，1 左右翻]；leaf：草叶 [哪一片，根 x y，高，1 翻]；fill：补在后排的小穗 [几株，接点 y 从 到，穗长从 到]；edge：沿草海上沿的一排小穗，错落地挡住树脚 [几株，穗长从 到]
   var sizes = {
-    p: { w: 1530, h: 2720, cut: 780, yh: 880, ye: 913.75, moon: [558, 794, 87], top: [1176, 1181, 1194, 1202, 1224, 1242, 1260, 1259, 1246, 1242, 1215],
+    p: { w: 1530, h: 2720, cut: 1130, hills: [800, 504, 672, 1024], yh: 880, ye: 913.75, moon: [558, 794, 87], top: [1176, 1181, 1194, 1202, 1224, 1242, 1260, 1259, 1246, 1242, 1215],
       sky: [0.1712,0.1772,0.3937,0.1326,-0.06499,-0.2245,1.387,3.533,5.836,-6.444,-17.12,-29.71,12.5,35.8,66.57,-6.153,-29.58,-65.33,-0.7909,7.813,23.04,0.03745,0.01899,0.01572,0.2257,0.01035,-0.1128,-1.619,0.5913,2.052,6.26,-2.873,-10.49,-9.736,6.239,23.09,6.799,-4.795,-22.1,-1.839,0.7978,7.528,0.001443,-0.001185,-0.008107,-0.516,-0.2838,-0.1324,5.679,2.67,0.2764,-23.52,-9.365,2.927,44.97,14.74,-13.61,-41,-10.7,19.58,14.47,2.92,-9.198,0.005432,0.003629,0.00327,-0.5295,-0.1311,-0.07744,6.512,1.707,0.806,-28.4,-6.752,-1.229,56.01,11.64,-2.434,-51.07,-9.061,6.878,17.49,2.591,-4.069],
       plume: [[3,795,1830,1040,2330,215],[0,880,1810,1010,2300,190],[0,700,1870,880,2250,150],[1,810,1940,900,2260,145],[3,980,1935,1060,2300,155],[0,600,1960,740,2260,155],[1,720,1950,800,2200,105],[1,900,1690,990,2200,180],[5,1018,1745,1050,2200,165],[4,1090,1700,1130,2200,180],[2,1140,1720,1180,2200,170],[4,1180,1650,1230,2200,185],[2,995,1800,1040,2150,145],[8,1170,1890,1200,2250,170],[2,1075,1910,1110,2200,125],[7,1245,1700,1250,2200,155],[7,1318,1660,1320,2200,205],[8,1350,1810,1340,2250,185,1],[7,1440,1680,1400,2250,215,1],[5,1450,1820,1455,2250,155],[7,1490,1820,1470,2250,175,1],[12,1255,1820,1262,2100,115],[2,1515,1480,1560,2200,155],[4,215,1660,260,2100,160],[6,315,1660,330,2100,125],[5,355,1700,370,2100,125],[2,150,1700,215,2150,125],[2,195,1720,260,2150,105],[6,40,1760,80,2150,135],[5,68,1795,85,2150,115],[2,95,1750,130,2150,105],[7,385,1790,395,2150,135],[5,172,1840,205,2200,125],[9,265,1840,270,2150,85],[1,115,1920,150,2250,85],[12,285,1930,290,2200,105],[9,465,1865,470,2150,75],[1,1040,1890,1090,2150,85]],
       leaf: [[15,1000,2330,330],[16,1180,2360,380],[14,1370,2340,400],[17,760,2420,300],[13,1010,2470,300],[15,1330,2520,440],[16,300,2420,330],[17,90,2380,330],[13,560,2560,330],[14,1500,2560,470,1],[15,180,2640,420],[16,1060,2700,420],[13,1420,2760,420],[17,700,2790,420],[13,300,2830,420]],
-      fill: [105, 1475, 1790, 52, 112] },
-    l: { w: 2720, h: 1530, cut: 600, yh: 745, ye: 729.6, moon: [1634, 641, 107], top: [866, 894, 922, 968, 988, 1006, 1024, 1044, 1061, 1050, 1022],
+      fill: [105, 1475, 1790, 52, 112], edge: [380, 10, 22] },
+    l: { w: 2720, h: 1530, cut: 830, hills: [600, 1504 / 3, 752, 1144], yh: 745, ye: 729.6, moon: [1634, 641, 107], top: [866, 894, 922, 968, 988, 1006, 1024, 1044, 1061, 1050, 1022],
       sky: [0.2937,0.3375,0.5674,0.2168,0.04616,0.06948,1.072,1.694,1.678,-5.927,-7.996,-9.45,15.4,18.33,22.56,-16.29,-18.51,-24.5,5.978,6.649,9.644,0.2127,0.1691,0.1571,-0.1706,-0.2461,0.09484,8.223,8.744,4.795,-29.93,-35.39,-20.81,50.22,65.36,38.25,-39.01,-55.41,-32.81,10.86,17.03,10.41,-0.04422,-0.07461,-0.09128,-0.1252,-0.5362,-1.192,1.303,5.87,12.36,8.263,-11.6,-40.66,-37.59,2.235,61.75,48.37,12.52,-43.18,-20.48,-8.729,10.74,-0.1288,-0.1475,-0.1523,-0.831,-1.035,-2.037,4.92,7.942,19.11,-14.27,-24.95,-72.14,23.21,40.96,133.4,-23.47,-37.13,-119.8,10.66,14.51,41.78],
       plume: [[0,1725,1160,1935,1500,150],[1,1850,1190,1975,1480,95],[0,1845,1105,1990,1490,150],[3,1903,1015,2050,1500,165],[1,1920,1085,2010,1500,140],[0,1975,1035,2060,1490,150],[1,2035,950,2120,1500,165],[0,2035,1100,2110,1480,110],[3,2105,1090,2185,1520,140],[4,2110,1015,2160,1490,135],[5,2135,1015,2175,1490,140],[4,2205,1010,2235,1480,160],[5,2225,1000,2260,1470,110],[4,2290,1045,2300,1480,150],[2,2288,895,2355,1500,165],[7,2350,995,2350,1470,150],[5,2420,895,2425,1500,165],[7,2448,970,2435,1490,150],[7,2547,905,2505,1500,165,1],[5,2648,830,2650,1500,130],[11,2452,1050,2440,1470,110,1],[8,2600,1010,2580,1480,125,1],[7,2680,940,2640,1500,165,1],[8,2670,1080,2640,1500,190,1],[12,2510,1060,2505,1470,120],[1,2195,1105,2215,1450,90],[10,2560,1080,2540,1480,120],[6,2718,1090,2700,1500,180],[9,2365,1095,2365,1440,80]],
       leaf: [[15,2040,1520,250],[16,2200,1530,300],[14,2330,1520,330],[15,2470,1540,340],[16,2600,1530,330],[14,2720,1550,360],[17,1880,1540,220],[13,2130,1590,260],[13,2430,1600,290],[13,2660,1610,300],[13,1650,1590,190],[17,1420,1590,190],[13,1130,1600,170],[17,820,1600,190],[13,480,1600,180],[16,180,1600,200]],
-      fill: [150, 1070, 1300, 38, 78] }
+      fill: [150, 1070, 1300, 38, 78], edge: [640, 8, 19] }
   };
 
   // —— 着色器共用：风、明暗、镜头 ——
@@ -54,8 +54,9 @@ vec2 at(vec4 f){return vec2(f.x,-f.y)/uR.z+vec2(0,uR.y);}
   // —— 天、月、云、山、雾、草海、草根 ——
   var main = G.program(X.noise + WIND + `
 out vec4 o;
-uniform sampler2D uPl,uRo,uCi,uMo;   // 底图（透明通道：0 是天，.3～1 是雾该有多浓）；草根；薄云；月面
-uniform vec4 uL;         // 照片在屏上的 左、上；底图从照片哪一行开始；天色拟合到哪一行
+uniform sampler2D uPl,uHi,uRo,uCi,uMo;   // 草海（透明通道是草盖住多少）；山林（上面颜色和盖住多少，下面压成半高的一段是雾该有多浓）；草根；薄云；月面
+uniform vec4 uL;         // 照片在屏上的 左、上；草海的图从照片哪一行开始；天色拟合到哪一行
+uniform vec4 uHl;        // 山林图从照片哪一行开始、共几行；颜色到图的几成为止，雾从几成开始
 uniform vec4 uMn;        // 月亮 x y 半径（照片像素），天色往下收多少：1 是照片原样，越大上面暗的一段越长
 uniform vec4 uCl;        // 两层云各飘了多远，雾流了多远，再往下滚的屏数
 uniform vec3 uS[28];uniform float uTo[11];
@@ -72,31 +73,45 @@ float veil(vec2 k,float h){
   c+=smoothstep(.55,.90,h)*.16-(uPh.w>.5?.30*smoothstep(.70,.45,h):.60*smoothstep(.52,.36,k.x/uPh.x*uPh.y+.5)*smoothstep(.0,.3,h));   // 天边多一点；字背后留干净
   return smoothstep(0.,.62+.55*nr,d-(1.0-c*.95)+.06*nr)*smoothstep(1.04,.96,h);
 }
+// 山林：照片的像素，缩小时照常取，大小相当时用 Catmull-Rom，镜头挪零点几个像素叶子也不发虚
+vec4 photo(vec2 u){
+  vec2 sz=vec2(textureSize(uHi,0)),s=u*sz;if(fwidth(s.x)>1.28)return vec4(texture(uHi,u,-.5).rgb,texture(uHi,u).a);
+  vec2 c=floor(s-.5)+.5,f=s-c,a=f*(-.5+f*(1.-.5*f)),b=1.+f*f*(-2.5+1.5*f),d=f*(.5+f*(2.-1.5*f)),e=f*f*(-.5+.5*f),g=b+d;vec2 t0=(c-1.)/sz,t1=(c+d/g)/sz,t2=(c+2.)/sz;
+  vec4 o=textureLod(uHi,vec2(t1.x,t0.y),0.)*g.x*a.y+textureLod(uHi,vec2(t0.x,t1.y),0.)*a.x*g.y+textureLod(uHi,t1,0.)*g.x*g.y+textureLod(uHi,vec2(t2.x,t1.y),0.)*e.x*g.y+textureLod(uHi,vec2(t1.x,t2.y),0.)*g.x*e.y;
+  return clamp(o/(g.x*a.y+a.x*g.y+g.x*g.y+e.x*g.y+g.x*e.y),0.,1.);
+}
 void main(){
   vec2 s=at(gl_FragCoord);float V=uWn.w,Z=1.+.22*V;vec2 b=uCm.xy+(s+vec2(0.,uCm.z)-uCm.xy)/Z,ph=(b-uL.xy)/uCm.w;ph.y+=max(ph.y-uPh.z,0.)*(max(uPh.w,1.)-1.);vec2 f=ph/uPh.xy;   // b：还没滚动时在哪；ph：照片上的哪一点
   float t=uWn.z,yb=uCm.y+(uL.y+(uPh.z+(uPh.y-uPh.z)/max(uPh.w,1.))*uCm.w-uCm.y)*Z-uCm.z;vec3 c=vec3(0);float sk=0.;   // sk：这里是天
   // 草根从照片的下沿接上去，边界是一片片草叶的样子
   float bl=(noise(vec2(s.x/uR.y*34.+s.y/uR.y*7.,s.y/uR.y*3.)).x-.5)*.12+(noise(vec2(s.x/uR.y*7.,s.y/uR.y*3.+5.)).x-.5)*.22,ro=smoothstep(-.17,.05,(s.y-yb)/uR.y+bl*.8-.16*smoothstep(.22,.0,V));
   if(ro<1.){
-    vec2 pu=vec2(f.x,(ph.y-uL.z)/(uPh.y-uL.z));vec4 l=vec4(0);float cov=0.;
+    vec2 pu=vec2(f.x,(ph.y-uL.z)/(uPh.y-uL.z));float cov=0.,gr=0.;vec3 gc=vec3(0),hc=vec3(0);   // gr gc：草海盖住多少、什么颜色；它在风里动，草梢挡在不动的树脚前面
     if(pu.y>0.){
-      float tx=clamp(f.x,0.,1.)*10.,ty=mix(uTo[int(tx)],uTo[min(int(tx)+1,10)],fract(tx)),fl=smoothstep(ty-6.,ty+16.,ph.y);vec3 g=ground(f);vec2 d=vec2(0);float k=0.;
+      float tx=clamp(f.x,0.,1.)*10.,ty=mix(uTo[int(tx)],uTo[min(int(tx)+1,10)],fract(tx)),fl=smoothstep(ty-30.,ty+16.,ph.y);vec3 g=ground(f);vec2 d=vec2(0);float k=0.;
       if(fl>0.){
         float w0=wind(g,.0),w1=wind(g,.55),v=max(f.y-uPh.z/uPh.y,0.),sw=w0*.6+w1*.5,tw=noise(ph/vec2(24.,40.)/(.4+v*2.4)).x;
         d=vec2(sw*(.82+.36*tw)+sin(t*2.8+tw*12.)*.07*(.25+w0),0.)*(1.5+24.*v)*fl;d.y=-d.x*.22;                             // 往左倒，倒下去也矮一点；各处多少不同
         k=(.34*(w0-.14)+.62*(w0-w1)+(tw-.5)*.30*w0)*fl;k=k>0.?.62*(1.-exp(-k*1.9)):k;
       }
-      vec2 pv=pu+d/vec2(uPh.x,uPh.y-uL.z);pv.y=1.-abs(1.-pv.y);l=texture(uPl,pv);cov=smoothstep(.03,.27,l.a);
-      float lu=dot(l.rgb,vec3(.3,.59,.11)),op=mix(1.,mix(.46,1.,dawn(g)),fl);
-      vec3 m=l.rgb*mix(1.,.90,fl);m*=1.+k*smoothstep(.10,.42,lu)*(uPh.w>.5?.85:1.25)*(1.-.55*smoothstep(.45,.85,lu));m=mix(m,vec3(dot(m,vec3(.3,.59,.11)))*vec3(1.10,.99,.92),clamp(k,0.,1.)*.35)*op;   // 穗子被风压倒的那一片泛亮，风过去又暗回来
-      // 雾：夹在一道道山脊之间，慢慢往一边流
-      float w=clamp((l.a-.31)/.69,0.,1.);if(w>.0){
-        vec2 q=vec2(f.x*uPh.x/uPh.y,f.y)*vec2(5.5,17.);float n=fbm(q*vec2(.8,1.)+vec2(-uCl.z,uCl.z*.10))*.62+fbm(q*vec2(1.9,2.1)+vec2(-uCl.z*1.7,-uCl.z*.2)+5.)*.38;
-        float r=smoothstep(.0,.9,f.x);m=mix(m,mix(mix(vec3(.36,.32,.46),vec3(.62,.49,.56),r),mix(vec3(.66,.56,.66),vec3(.95,.74,.70),r),smoothstep(.45,.75,n)),clamp(smoothstep(.30,.80,n)*w*.70,0.,.72));
-      }
-      c=m*dusk(f.y,V);
+      vec2 pv=pu+d/vec2(uPh.x,uPh.y-uL.z);pv.y=1.-abs(1.-pv.y);vec4 l=texture(uPl,pv);gr=l.a;
+      float lu=dot(l.rgb,vec3(.3,.59,.11));
+      vec3 m=l.rgb*.90;m*=1.+k*smoothstep(.10,.42,lu)*(uPh.w>.5?.85:1.25)*(1.-.55*smoothstep(.45,.85,lu));gc=mix(m,vec3(dot(m,vec3(.3,.59,.11)))*vec3(1.10,.99,.92),clamp(k,0.,1.)*.35)*mix(.46,1.,dawn(g))*dusk(f.y,V);   // 穗子被风压倒的那一片泛亮，风过去又暗回来
     }
-    if(cov<1.){
+    vec2 hu=vec2(clamp(f.x,.0002,.9998),(ph.y-uHl.x)/uHl.y);
+    if(gr<1.&&hu.y>0.&&hu.y<1.){
+      vec4 l=photo(vec2(hu.x,min(hu.y*uHl.z,uHl.z-.0008)));cov=l.a;vec3 m=l.rgb;
+      if(cov>0.){
+      // 雾：夹在一道道山脊之间，慢慢往一边流
+        float w=texture(uHi,vec2(hu.x,max(uHl.w+hu.y*(1.-uHl.w),uHl.w+.0015))).r;if(w>.004){
+          vec2 q=vec2(f.x*uPh.x/uPh.y,f.y)*vec2(5.5,17.);float n=fbm(q*vec2(.8,1.)+vec2(-uCl.z,uCl.z*.10))*.62+fbm(q*vec2(1.9,2.1)+vec2(-uCl.z*1.7,-uCl.z*.2)+5.)*.38;
+          float r=smoothstep(.0,.9,f.x);m=mix(m,mix(mix(vec3(.36,.32,.46),vec3(.62,.49,.56),r),mix(vec3(.66,.56,.66),vec3(.95,.74,.70),r),smoothstep(.45,.75,n)),clamp(smoothstep(.30,.80,n)*w*.70,0.,.72));
+        }
+      }
+      hc=m*dusk(f.y,V);
+    }
+    c=mix(hc,gc,gr);
+    if(gr<1.&&cov<1.){
       vec2 k=vec2((f.x-.5)*uPh.x/uPh.y,f.y);float h=ph.y/uL.w;vec3 a=air(vec2(f.x*2.-1.,pow(clamp(h,0.,1.),uMn.w)));if(uPh.w<.5)a*=mix(.88,1.,smoothstep(.22,.52,f.x));vec2 z=ph-uMn.xy;float r=length(z)/uMn.z;
       a+=vec3(1.,.90,.80)*(exp(-max(r-1.,0.)*1.15)*.13+exp(-max(r-1.,0.)*.30)*.055)*(1.-a*.75);                                       // 一圈很淡的光晕
       float px=1./(uMn.z*uCm.w*uR.z*Z),md=smoothstep(1.+px,1.-px*1.5,r);
@@ -104,7 +119,7 @@ void main(){
         a=mix(a,mix(a*.55+vec3(.36,.31,.31),vec3(1.,.94,.865),q),md*.97);}
       float d=veil(k,h)*(uPh.w>.5?1.:1.-.55*smoothstep(.46,.24,f.x));vec3 tn=mix(vec3(.66,.50,.72),mix(vec3(1.,.70,.66),vec3(1.,.86,.70),smoothstep(-.3,.6,k.x)),smoothstep(.45,.88,h));
       a=mix(a,mix(max(tn,a*1.04),mix(a,tn*vec3(.90,.88,.95),.8),md),d*mix(.42,.78,smoothstep(.4,.9,h)));                                                    // 被霞光染着的薄云
-      c=mix(a*mix(vec3(1.),vec3(.66,.62,.76),V),c,cov);sk=1.-cov;
+      vec3 sc=a*mix(vec3(1.),vec3(.66,.62,.76),V);sk=(1.-gr)*(1.-cov);c=mix(mix(sc,hc,cov),gc,gr);
     }
   }
   if(ro>0.){
@@ -115,7 +130,8 @@ void main(){
     float mist=fbm(vec2(s.x/uR.y*1.6-t*.02,s.y/uR.y*2.6+uCm.z/uR.y*2.6))*smoothstep(1.1,.2,y);r+=vec3(.034,.024,.038)*mist;
     c=mix(c,r*mix(.50,1.,smoothstep(.04,.42,y))*mix(1.,.86,smoothstep(.5,1.4,y)),ro);
   }
-  o=vec4(dither(clamp(mix(hush(c,s),c,sk*(1.-ro)),0.,1.),gl_FragCoord.xy,fract(t)),1.);
+  c=mix(hush(c,s),c,sk*(1.-ro));{float m=smoothstep(960.,560.,uR.y)*smoothstep(.24,.60,s.x/uR.x)*smoothstep(56.+uR.y*.30,48.,s.y);if(m>0.&&uPh.w<.5)c=mix(c,cap(c,.155,1.)*vec3(.93,.90,1.10),m);}   // 窗口矮的时候顶栏背后正是亮的天：从上往下压成暮紫
+  o=vec4(dither(clamp(c,0.,1.),gl_FragCoord.xy,fract(t)),1.);
 }`);
 
   // —— 一株株芒草：细长的带子，从根往上一节节累加转角，根不动、穗尖动得最多 ——
@@ -166,7 +182,13 @@ void main(){
     [[.25, 1.19, 0, .20, 7], [.77, 1.20, 0, .22, 3], [.20, 1.28, 0, .23, 1], [.82, 1.27, 0, .22, 0], [.27, 1.42, 0, .22, 4], [.78, 1.50, 0, .24, 11]].forEach(function (p) {
       var q = land ? .75 : .62, H = d.h * p[3] * q; A.push([(p[0] + .03) * d.w, d.h * p[1] + H * 1.5, p[0] * d.w, d.h * p[1], -.15, H, p[4], 0, .50, R(), .60, .30]);
     });
-    return new Float32Array([].concat.apply([], A));
+    s = 77; var E = [];   // 沿草海上沿的一排小穗，另起一串随机数，近处的排法不受影响
+    for (var j = 0; j < d.edge[0]; j++) {
+      var ex = (j + R()) / d.edge[0], q = Math.min(9, ex * 10 | 0), eh = d.edge[1] + (d.edge[2] - d.edge[1]) * R() * R(), ey = d.top[q] + (d.top[q + 1] - d.top[q]) * (ex * 10 - q) + 3 + 15 * R();
+      E.push([ex * d.w, ey + .01, ex * d.w, ey, 0, eh, [1, 2, 4, 5, 11, 12, 1, 4][R() * 8 | 0], R() < .25 ? 1 : 0, 0, R(), .74 + .3 * R(), .12]);
+    }
+    E.sort(function (a, b) { return a[1] - b[1]; });
+    return new Float32Array([].concat.apply([], E.concat(A)));
   }
 
   // —— 草絮：风来时从草面扬起，顺风飘，被夕光照亮 ——
@@ -186,10 +208,10 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
   FR.forEach(function (f, i) { frames.set([f[0], f[1], f[2], f[3], f[4], f[5]], i * 8); }); frames.set([2048, 1632], 35 * 4 + 2);
   function load(k) {
     if (sets[k]) return sets[k];
-    var o = sets[k] = { ok: false, plate: k === 'p' ? G.image('scenes/moon-grass/plate-p.avif', { alpha: true, mip: true }) : G.image('scenes/moon-grass/plate-l.avif', { alpha: true, mip: true, hd: 'scenes/moon-grass/plate-l-4k.avif' }), roots: G.image(k === 'p' ? 'scenes/moon-grass/roots-p.webp' : 'scenes/moon-grass/roots-l.webp', { mip: true }), sky: new Float32Array(sizes[k].sky), top: new Float32Array(sizes[k].top) }, d = plant(sizes[k], 4242);
+    var o = sets[k] = { ok: false, field: k === 'p' ? G.image('scenes/moon-grass/field-p.avif', { alpha: true, mip: true }) : G.image('scenes/moon-grass/field-l.avif', { alpha: true, mip: true, hd: 'scenes/moon-grass/field-l-4k.avif' }), hills: k === 'p' ? G.image('scenes/moon-grass/hills-p.avif', { alpha: true, mip: true }) : G.image('scenes/moon-grass/hills-l.avif', { alpha: true, mip: true, hd: 'scenes/moon-grass/hills-l-4k.avif' }), roots: G.image(k === 'p' ? 'scenes/moon-grass/roots-p.webp' : 'scenes/moon-grass/roots-l.webp', { mip: true }), sky: new Float32Array(sizes[k].sky), top: new Float32Array(sizes[k].top) }, d = plant(sizes[k], 4242);
     o.n = d.length / 12; o.vao = gl.createVertexArray(); gl.bindVertexArray(o.vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
     [0, 1, 2].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
-    o.ready = Promise.all([both, o.plate.ready, o.roots.ready]).then(function () { o.ok = true; }); return o;
+    o.ready = Promise.all([both, o.field.ready, o.hills.ready, o.roots.ready]).then(function () { o.ok = true; }); return o;
   }
 
   // —— 取景 ——
@@ -238,7 +260,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     var U = s * H * .95 + G.more * H * .06, com = C; com.uR = [W, H, G.K]; com.uWn = [tr, calm, t, s]; com.uGs = gusts; com.uCm = [W / 2 + G.mx * 4, L.cy, U + G.my * 3, L.s]; com.uPh = [d.w, d.h, d.yh, L.key === 'p' ? L.sq : 0]; com.uTx = G.text(); com.uNoise = G.noise;
     com.uL = [L.x - G.mx * 3, L.y, d.cut, d.ye];
     gl.disable(gl.BLEND); G.screen();
-    main.use(com); main.use({ uPl: set.plate.tex, uRo: set.roots.tex, uCi: cirrus.tex, uMo: disc.tex, uMn: [m[0], my, m[2], L.air], uCl: [ca, cb, fog, G.more], uS: set.sky, uTo: set.top }); G.fill();
+    main.use(com); main.use({ uPl: set.field.tex, uHi: set.hills.tex, uHl: [d.hills[0], d.hills[1], d.hills[2] / d.hills[3], (d.hills[2] + 16) / d.hills[3]], uRo: set.roots.tex, uCi: cirrus.tex, uMo: disc.tex, uMn: [m[0], my, m[2], L.air], uCl: [ca, cb, fog, G.more], uS: set.sky, uTo: set.top }); G.fill();
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     stalk.use(com); stalk.use({ uI: reed.tex, uF: frames }); gl.bindVertexArray(set.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, SEG * 6, set.n);
     particles(dt, s * H * .9); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, n * 8); fluff.use({ uR: com.uR, uNoise: G.noise }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.bindVertexArray(null);
