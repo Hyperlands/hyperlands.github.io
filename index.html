@@ -61,6 +61,7 @@
     S.tint = function (n) {
       r.style.setProperty('--curtain', S[n].curtain); r.style.setProperty('--back', S[n].back);
       document.querySelector('meta[name="theme-color"]').content = S[n].bar;
+      r.style.setProperty('--soft', S[names.filter(function (m) { return S[m].season === S[n].season && S[m].time === 'day'; })[0]].curtain);  // 去成员目录时合上的颜色：那边用当季白天的场景（js/season.js）
       try { sessionStorage.setItem('home-curtain', S[n].curtain); } catch (e) {}
     };
     // 商标：四季各一张，按场景的 season 取，四张里 H 的位置逐像素相同

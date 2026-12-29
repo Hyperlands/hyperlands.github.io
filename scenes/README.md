@@ -44,6 +44,14 @@
 
 **幕布的颜色**：打开页面、从成员目录返回时是场景的 `curtain`（首页把它记在 `sessionStorage` 的 `home-curtain`，成员目录离场时合上同一个颜色）；从启动器站返回、或者没经过首页直接打开成员目录再返回时，两页都用 `#10121A`。开场不要做成从亮色突然变暗，也要在 `#10121A` 的幕布下看一遍。
 
+## 成员目录也用这些场景
+
+- 每季用白天那一个：夏 `sea`、秋 `maple-fuji`、冬 `snow-creek`，由 `js/members.js` 装进成员目录；春天是成员目录自己的樱花图层（`css/members.css`）。只下载当季的文件。
+- `js/season.js` 决定季节，写在 `<head>` 里同步执行，首帧就是当季的颜色。它抄了场景表里的场景名和三个颜色：加场景、改季节或改这几个颜色时，两处一起改。
+- `mount` 收到 `opt.members` 时按那一页的字取景（字在画面中间，地平线、水面要抬高），写在各场景的 `onresize` 里；字块由 `SceneGL.text` 指定，在 `mount` 以前换。
+- 改了这三个场景的画面，要连成员目录一起看；起始页用的是它们的静态图 `still-l.webp`、`still-p.webp`，也要重出。
+- 没有 WebGL 时用场景的 `no-gl` 静态图，成员目录在上面再压一层暗。没有 JS 时是春天。
+
 ## 加一个场景要写什么
 
 1. `homeScenes` 加一行，只改这一处，选择规则和顶栏列表都会自动认得：
@@ -56,7 +64,7 @@
 2. `scene.js`：
 
    ```js
-   homeScenes.名字.mount = function (box, opt) {   // box：空的 .stage；opt.intro：是不是打开页面的第一个场景（要不要演开场）
+   homeScenes.名字.mount = function (box, opt) {   // box：空的 .stage；opt.intro：是不是打开页面的第一个场景（要不要演开场）；opt.members：装在成员目录里
      // 往 box 里放画布或图层
      return {
        ready: Promise,        // 能画出第一帧了。退到静态图时把错误当结果返回（照现有场景的 return e），换场景靠它分清是没下成还是显卡不行

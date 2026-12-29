@@ -1,4 +1,4 @@
-// 成员目录：语言切换（同首页，记进 wtfml-lang）、头像错开入场、换页转场（字上移淡出、幕布合上再走）
+// 成员目录：语言切换（同首页，记进 wtfml-lang）、夏秋冬的场景、头像错开入场、换页转场（字上移淡出、幕布合上再走）
 (function () {
   var R = document.documentElement;
 
@@ -15,6 +15,24 @@
       try { localStorage.setItem('wtfml-lang', en ? 'en' : 'zh'); } catch (e) {}
     });
   });
+
+  // —— 夏秋冬：装上首页的场景（scenes/<名>/），标题下的花饰也用它的；opt.members 让场景按这一页的字取景 ——
+  if (window.memberFiles) {
+    var scene = null, drawn = false, go = function () { if (drawn && !document.hidden && R.classList.contains('is-ready')) scene.start(); };
+    window.memberFirst = memberFiles.then(function () {
+      var box = document.createElement('div'), f = document.querySelector('.fleuron');
+      box.className = 'stage'; document.querySelector('.scene').appendChild(box);
+      f.innerHTML = homeScenes[memberScene].fleuron; f.classList.add('b-' + memberScene);
+      SceneGL.text = [['.title', '.members'], ['.members']];  // 标题和头像合成一大块：只圈标题的话字块太小，压暗看得出方形的边
+      scene = homeScenes[memberScene].mount(box, { intro: true, members: true });
+      return scene.ready.then(function () {
+        if (R.classList.contains('is-ready')) box.animate({ opacity: [0, 1] }, 900);  // 来晚了，幕布已经退开：淡进来，不突然跳出
+        drawn = true; go();
+      });
+    }).catch(function (e) { console.error(e); });
+    document.addEventListener('members-ready', go);
+    document.addEventListener('visibilitychange', function () { if (drawn && document.hidden) scene.stop(); else go(); });
+  }
 
   document.querySelectorAll('.member').forEach(function (a, i) { a.style.setProperty('--i', i); });
 

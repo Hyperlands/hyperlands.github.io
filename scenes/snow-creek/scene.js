@@ -238,6 +238,7 @@ void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;k=b;float s=sin(
     var W = G.W, H = G.H, a = W / H, k = a < 1 ? 'p' : 'l', d = sizes[k]; L.key = k;
     if (k === 'p') { L.k = Math.max(W / d.w * 1.012, H / d.h * .94); L.y = H * (W < 761 ? .425 : .461 - Math.max(0, Math.min(1, (a - .5625) / .1875)) * .05); }
     else { L.k = Math.max(W / d.w * 1.012, H / d.h); L.y = H * .493; }
+    if (opt.members) { L.y = H * .40; L.k = Math.max(L.k, (H - L.y) / (d.h - d.yH) * 1.01); }   // 成员目录：字在画面中间，雪山抬到标题上面，雪地和溪水铺到底
     L.d = d; L.f = d.F * L.k; L.u = Math.min(1.6, (k === 'p' ? W : W * .6) / 1440 * .7 + .42);
     if (art && load(k) !== set) load(k).ready.then(function () { set = load(L.key); });   // 转屏：另一套下好再换
   };

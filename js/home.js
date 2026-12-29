@@ -22,7 +22,7 @@
   });
 
   // —— 点进项目：字淡出、幕布换成启动器站的深底，再走；那边按「从主页进来」从 #10121A 退开并升起 ——
-  //    点进成员目录（data-soft）：同样淡出，幕布是樱花白，那边从白幕退开
+  //    点进成员目录（data-soft）：同样淡出，幕布是那边当季场景的开场色（--soft），那边从同一个颜色退开
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.project, a[data-soft]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

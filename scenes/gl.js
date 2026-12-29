@@ -2,6 +2,8 @@
 // 用法见 scenes/README.md；成品例子是 scenes/sea/scene.js
 window.SceneGL = (function () {
   'use strict';
+  // 图片路径都从站点根目录写起；成员目录在下一层，按这个脚本自己的地址补上前面那段。打包成单文件时没有地址，照原样
+  var ROOT = ((document.currentScript || {}).src || '').replace(/scenes\/gl\.js.*$/, '');
   var VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}';
   var HEAD = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n';
 
@@ -62,7 +64,7 @@ window.SceneGL = (function () {
     G.image = function (url, o) {
       o = o || {}; var T = { tex: gl.createTexture(), w: 1, h: 1, up: 1, ok: false };
       gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); filter({});
-      function pull(u, opt) { return fetch(u, opt).then(function (r) { if (!r.ok) throw new Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }); }
+      function pull(u, opt) { return fetch(ROOT + u, opt).then(function (r) { if (!r.ok) throw new Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }); }
       T.ready = pull(url).then(function (im) {
         if (off.signal.aborted) return;
         T.w = im.width; T.h = im.height; gl.bindTexture(gl.TEXTURE_2D, T.tex);
@@ -129,7 +131,7 @@ window.SceneGL = (function () {
     // 字块在页面上的位置（名字加题词一块、目录一块），给着色器的 calm() 用；每半秒量一次，滚动时只减 scrollY。换场景的途中不量：字正从旧位置滑过来，旧画面也还照着旧排版压暗
     var spots = [], tick2 = 0, begun = false, live = new Float32Array(8);
     function measure() {
-      spots = [['.name', '.motto'], ['.hero .projects']].map(function (g) {
+      spots = api.text.map(function (g) {
         var r = g.map(function (q) { var a = document.createRange(); a.selectNodeContents(document.querySelector(q)); return a.getBoundingClientRect(); });
         var l = Math.min.apply(0, r.map(function (b) { return b.left; })), t = Math.min.apply(0, r.map(function (b) { return b.top; })), x = Math.max.apply(0, r.map(function (b) { return b.right; })), y = Math.max.apply(0, r.map(function (b) { return b.bottom; }));
         return [(l + x) / 2, (t + y) / 2 + scrollY, (x - l) / 2, (y - t) / 2];
@@ -297,5 +299,7 @@ o0=vec4(a.xy,b.xy);o1=vec4(a.z,0,0,1);}`);
       }
     };
   }
-  return { create: create, glsl: glsl, water: water };
+  // text：哪两块字要避让、压暗；别的页面用场景时在 mount 以前换成自己的
+  var api = { create: create, glsl: glsl, water: water, text: [['.name', '.motto'], ['.hero .projects']] };
+  return api;
 })();

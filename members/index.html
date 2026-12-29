@@ -10,6 +10,7 @@
 <link rel="icon" href="../assets/home/hyperlands-icon-256.png?v=2" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="../assets/home/apple-touch-icon.png?v=2">
 <link rel="preload" href="../fonts/home/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../js/season.js"></script>
 <script>
   // 语言规则同首页（wtfml-lang，没记住过看浏览器语言）；js / is-ready 两个标记也同首页：JS 不跑就没有隐藏态，内容直接可见
   (function () {
@@ -19,11 +20,20 @@
     if (pref === 'en' || (pref !== 'zh' && !/^zh/i.test(nav))) r.lang = 'en';
     r.classList.add('js');
     var done = false;
-    function ready() { if (done) return; done = true; r.classList.add('is-ready'); }
-    setTimeout(ready, 1200);
+    function ready() { if (done) return; done = true; r.classList.add('is-ready'); document.dispatchEvent(new Event('members-ready')); }
+    // 春天是下面的图层；夏秋冬用首页场景的脚本，由 members.js 装进 .scene。只下载当季的，画出第一帧再开场，最多等 2.5 秒
+    var n = memberScene, gl = n !== 'sakura';
+    if (gl) {
+      window.homeScenes = {}; homeScenes[n] = {};
+      window.memberFiles = Promise.all([['link', { rel: 'stylesheet', href: '../scenes/' + n + '/scene.css' }], ['script', { src: '../scenes/gl.js', async: false }], ['script', { src: '../scenes/' + n + '/scene.js', async: false }]].map(function (f) {
+        return new Promise(function (ok, no) { var e = Object.assign(document.createElement(f[0]), f[1]); e.onload = ok; e.onerror = function () { no(new Error('没有下成：' + (e.src || e.href))); }; document.head.appendChild(e); });
+      }));
+    }
+    setTimeout(ready, gl ? 2500 : 1200);
     document.addEventListener('DOMContentLoaded', function () {
       var w = [];
       if (document.fonts && document.fonts.load) w.push(document.fonts.load('400 40px Cinzel', 'MEMBERS'), document.fonts.load('italic 500 20px "Cormorant Garamond"', 'Aa'));
+      w.push(window.memberFirst);
       document.querySelectorAll('.scene img, .member img').forEach(function (i, n) { if (n < 16 && i.decode) w.push(i.decode().catch(function () {})); });
       Promise.all(w).then(ready, ready);
     });
@@ -34,11 +44,13 @@
 <body>
 
 <div class="scene" aria-hidden="true">
-  <div class="sky"></div>
+  <!-- 春天的图层，也是没有 JS 时的画面。放在 noscript 里，别的季节就不会去下这几张图 -->
+  <noscript><div class="sky"></div>
   <div class="layer f1"><img src="../scenes/sakura/flower-1.webp" width="1280" height="664" alt=""></div>
-  <div class="layer f3"><img src="../scenes/sakura/flower-3-560.webp" width="560" height="835" alt=""></div>
+  <div class="layer f3"><img src="../scenes/sakura/flower-3-560.webp" srcset="../scenes/sakura/flower-3-560.webp 560w, ../scenes/sakura/flower-3-1037.webp 1037w" sizes="(max-width: 760px) 46vw, 27vw" width="560" height="835" alt=""></div>
   <div class="veil"></div>
-  <div class="petals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="petals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></noscript>
+  <script>if (memberScene === 'sakura') (function (n) { n.outerHTML = n.textContent; })(document.currentScript.previousElementSibling);</script>
 </div>
 <div class="curtain" aria-hidden="true"></div>
 
