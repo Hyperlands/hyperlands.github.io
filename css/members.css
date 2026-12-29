@@ -76,9 +76,11 @@ html:not(.js) .petals { display: none; }  /* 关了 JS 是静态拼图 */
 .pill svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(12, 32, 78, .55)); }
 .pill.back span { font: 400 15px/1 var(--serif); letter-spacing: .16em; margin-right: -.16em; }
 .pill::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 7px; height: 1.5px; border-radius: 1px; background: currentColor; box-shadow: 0 1px 3px rgba(12, 32, 78, .5);
-  transform: scaleX(0); transition: transform 360ms var(--enter); }
-@media (hover: hover) { .pill:hover::after { transform: scaleX(1); } .pill.back:hover svg { transform: translateX(-3px); } }
+  clip-path: inset(-6px 50%); transition: clip-path 360ms var(--enter); }  /* 用 clip-path 不用 scaleX，原因见 home.css */
+@media (hover: hover) { .pill:hover::after { clip-path: inset(-6px); } .pill.back:hover svg { transform: translateX(-3px); } }
 .pill.back svg { transition: transform 320ms var(--enter); }
+.pill.back { isolation: isolate; }
+.pill.back::after { z-index: -1; }  /* 横线先画：箭头一动就单独成层，后画的横线会被带进那一层，不再对齐像素，停稳时变粗细 */
 html:not(.js) [data-lang-toggle] { display: none; }
 
 /* ================= 标题与成员 ================= */
@@ -96,11 +98,11 @@ html:not([lang="en"]) .title { font-family: var(--ui); font-weight: 300; letter-
   box-shadow: 0 0 0 2px rgba(255, 255, 255, .78), 0 0 0 7px rgba(244, 182, 200, 0), 0 10px 28px rgba(12, 32, 78, .38);
   transition: transform 520ms var(--enter), box-shadow 520ms var(--enter); }
 .member b { position: relative; margin-top: 16px; max-width: 100%; font: italic 500 clamp(21px, 1.45vw, 26px)/1.2 var(--italic); letter-spacing: .02em; font-variant-numeric: lining-nums; overflow-wrap: anywhere; }  /* 等高数字：旧式数字里 0 像字母 o，0x7fffff 会认错 */
-.member b::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: #fff; transform: scaleX(0); transition: transform 520ms var(--enter); }
+.member b::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: #fff; clip-path: inset(-6px 50%); transition: clip-path 520ms var(--enter); }
 .member span { margin-top: 6px; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .86); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (hover: hover) {
   .member:hover img { transform: translateY(-5px) scale(1.04); box-shadow: 0 0 0 2px #fff, 0 0 0 7px rgba(244, 182, 200, .55), 0 16px 34px rgba(12, 32, 78, .42); }  /* 外面多出一圈樱花粉的光环 */
-  .member:hover b::after { transform: scaleX(1); }
+  .member:hover b::after { clip-path: inset(-6px); }
 }
 
 @media (max-width: 760px) {

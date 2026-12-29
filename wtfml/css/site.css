@@ -22,18 +22,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline
     radial-gradient(50% 44% at 50% 42%, rgba(var(--hero-veil), var(--hero-top)), rgba(var(--hero-veil), 0) 100%);
 }
 .topbar { display: flex; align-items: center; gap: 6px; height: 76px; max-width: 1280px; }
-.home-mark { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; height: 40px; min-width: 40px; padding: 0 6px; margin-left: -6px;
+.home-mark { position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; justify-content: center; height: 40px; min-width: 40px; padding: 0 6px; margin-left: -6px;
   border-radius: var(--r-ctl); color: var(--hero-ink); text-decoration: none; }
 .home-mark img { display: block; width: auto; height: 26px; opacity: .92; filter: drop-shadow(0 1px 4px rgba(10, 11, 18, .45));
   transition: opacity var(--t-fast) var(--ease), transform 260ms var(--enter); }
-.home-mark::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 5px; height: 1.5px; border-radius: 1px;
-  background: currentColor; opacity: .75; transform: scaleX(0); transition: transform 320ms var(--enter); }
+.home-mark::after { content: ""; position: absolute; z-index: -1; left: 6px; right: 6px; bottom: 5px; height: 1.5px; border-radius: 1px;
+  background: currentColor; opacity: .75; clip-path: inset(-6px 50%); transition: clip-path 320ms var(--enter); }  /* 不用 scaleX：缩放途中线单独成一层，占两行像素，停稳后并回一行，看着突然变暗。z-index 让它先于会挪动的图标画，否则会被图标带进另一层，同样跳一下 */
 @media (hover: hover) {
   .home-mark:hover img { opacity: 1; transform: translateX(-1px); }
-  .home-mark:hover::after { transform: scaleX(1); }
+  .home-mark:hover::after { clip-path: inset(-6px); }
 }
 .home-mark:active img { opacity: 1; transform: translateX(-1px); }
-.home-mark:active::after, .home-mark:focus-visible::after { transform: scaleX(1); }
+.home-mark:active::after, .home-mark:focus-visible::after { clip-path: inset(-6px); }
 .brand-sep { flex: none; width: 1px; height: 18px; margin: 0 4px; background: rgba(244, 243, 250, .24); transform: rotate(16deg); }
 .logo { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--hero-ink); text-decoration: none; border-radius: var(--r-ctl); }
 .logo .mark { width: 26px; height: 26px; flex: none; fill: var(--accent); }
@@ -310,10 +310,10 @@ main, .hero { overflow-x: clip; }  /* 截图滑进、风景入场放大时探出
   .btn.primary:hover::after { opacity: 1; }
   .btn.primary:hover:active { transform: translateY(1px); }
   .topbar .nav-item::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 1.5px; border-radius: 1px;
-    background: currentColor; opacity: .75; transform: scaleX(0); transition: transform 320ms var(--enter); }
-  .topbar .nav-item:hover::after { transform: scaleX(1); }
+    background: currentColor; opacity: .75; clip-path: inset(-6px 50%); transition: clip-path 320ms var(--enter); }
+  .topbar .nav-item:hover::after { clip-path: inset(-6px); }
 }
-.topbar .nav-item:focus-visible::after { transform: scaleX(1); }
+.topbar .nav-item:focus-visible::after { clip-path: inset(-6px); }
 .topbar .social { padding: 0 11px; }  /* GitHub 与媒体用图标：方形按钮，下划线与图标同宽 */
 .topbar .social::after { left: 11px; right: 11px; }
 .topbar .social svg { width: 18px; height: 18px; fill: currentColor; }
