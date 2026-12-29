@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WTFML 功能详解</title>
-<meta name="description" content="WTFML 的外观、安装、整合包、账号、实例、服务端、智能体、HUD 与工具箱。">
+<meta name="description" content="WTFML 的外观、安装、整合包、账号、实例、服务端、联机、智能体、HUD 与工具箱。">
 <link rel="alternate" hreflang="zh-CN" href="https://hyperlands.github.io/wtfml/features.html">
 <link rel="alternate" hreflang="en" href="https://hyperlands.github.io/wtfml/en/features.html">
 <link rel="alternate" hreflang="x-default" href="https://hyperlands.github.io/wtfml/features.html">
@@ -213,7 +213,28 @@
     </div>
   </section>
 
-  <section class="detail d-side flip" id="agent" aria-labelledby="h-agent">
+  <section class="detail d-side flip" id="multiplayer" aria-labelledby="h-multiplayer">
+    <div class="detail-copy">
+      <h2 id="h-multiplayer">联机</h2>
+      <p class="lead">房主创建房间并发送邀请码，好友凭码加入；玩家之间直接连接，无需端口映射。</p>
+    </div>
+    <div class="g-stage">
+      <figure class="g-item" data-thumb="assets/shots/tour/multiplayer-create-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/multiplayer-create@2x.webp"><img class="shot" src="assets/shots/tour/multiplayer-create.webp" alt="联机页的创建房间与加入房间" width="1120" height="760" loading="lazy"></a>
+        <figcaption>联机来源可选局域网世界、本地服务端或指定端口；同一页可凭邀请码加入他人的房间。</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="assets/shots/tour/multiplayer-room-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/multiplayer-room@2x.webp"><img class="shot" src="assets/shots/tour/multiplayer-room.webp" alt="房主的房间页" width="1120" height="760" loading="lazy"></a>
+        <figcaption>房主的房间页显示邀请码与在线人数，并列出每位成员的连接方式和延迟。</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="assets/shots/tour/multiplayer-guest-t.webp">
+        <a class="g-zoom" href="assets/shots/tour/multiplayer-guest@2x.webp"><img class="shot" src="assets/shots/tour/multiplayer-guest.webp" alt="房客加入房间后的页面" width="1120" height="760" loading="lazy"></a>
+        <figcaption>房客加入后，房间出现在游戏「多人游戏」的局域网列表中；游戏可直接在此页启动。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="detail d-side" id="agent" aria-labelledby="h-agent">
     <div class="detail-copy">
       <h2 id="h-agent">智能体</h2>
       <p class="lead">接入兼容 OpenAI 接口的模型（本地模型亦可），围绕所选实例分析日志、诊断崩溃，并搜索安装模组、资源包与光影。</p>
@@ -251,7 +272,7 @@
     </div>
   </section>
 
-  <section class="detail d-side" id="toolbox" aria-labelledby="h-toolbox">
+  <section class="detail d-side flip" id="toolbox" aria-labelledby="h-toolbox">
     <div class="detail-copy">
       <h2 id="h-toolbox">工具箱</h2>
       <p class="lead">收录附魔、坐标、信标、酿造、旗帜、彩色文本、服务器延迟等常用工具；「游戏设置」里保存的键位与选项可在下载新游戏时套用。</p>

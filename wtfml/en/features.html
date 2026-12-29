@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WTFML Features</title>
-<meta name="description" content="Appearance, installation, modpacks, accounts, instances, servers, agent, HUD and toolbox in WTFML.">
+<meta name="description" content="Appearance, installation, modpacks, accounts, instances, servers, multiplayer, agent, HUD and toolbox in WTFML.">
 <link rel="alternate" hreflang="zh-CN" href="https://hyperlands.github.io/wtfml/features.html">
 <link rel="alternate" hreflang="en" href="https://hyperlands.github.io/wtfml/en/features.html">
 <link rel="alternate" hreflang="x-default" href="https://hyperlands.github.io/wtfml/features.html">
@@ -201,7 +201,28 @@
     </div>
   </section>
 
-  <section class="detail d-side flip" id="agent" aria-labelledby="h-agent">
+  <section class="detail d-side flip" id="multiplayer" aria-labelledby="h-multiplayer">
+    <div class="detail-copy">
+      <h2 id="h-multiplayer">Multiplayer</h2>
+      <p class="lead">The host creates a room and shares the invite code for friends to join. Players connect directly, with no port forwarding.</p>
+    </div>
+    <div class="g-stage">
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/multiplayer-create-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/multiplayer-create@2x.webp"><img class="shot" src="../assets/shots/en/tour/multiplayer-create.webp" alt="The multiplayer page: create or join a room" width="1120" height="760" loading="lazy"></a>
+        <figcaption>Share a LAN world, a local server or a specific port. The same page joins another room with an invite code.</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/multiplayer-room-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/multiplayer-room@2x.webp"><img class="shot" src="../assets/shots/en/tour/multiplayer-room.webp" alt="The room page of the host" width="1120" height="760" loading="lazy"></a>
+        <figcaption>The host's room page shows the invite code and players online, with the connection type and latency of each member.</figcaption>
+      </figure>
+      <figure class="g-item" data-thumb="../assets/shots/en/tour/multiplayer-guest-t.webp">
+        <a class="g-zoom" href="../assets/shots/en/tour/multiplayer-guest@2x.webp"><img class="shot" src="../assets/shots/en/tour/multiplayer-guest.webp" alt="The page after a guest joins a room" width="1120" height="760" loading="lazy"></a>
+        <figcaption>After a guest joins, the room is listed under LAN worlds in the game's Multiplayer screen; the game can be started from this page.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="detail d-side" id="agent" aria-labelledby="h-agent">
     <div class="detail-copy">
       <h2 id="h-agent">Agent</h2>
       <p class="lead">Connects an OpenAI-compatible model, local ones included, to analyze logs and diagnose crashes for the selected instance, and to find and install mods, resource packs and shaders.</p>
@@ -239,7 +260,7 @@
     </div>
   </section>
 
-  <section class="detail d-side" id="toolbox" aria-labelledby="h-toolbox">
+  <section class="detail d-side flip" id="toolbox" aria-labelledby="h-toolbox">
     <div class="detail-copy">
       <h2 id="h-toolbox">Toolbox</h2>
       <p class="lead">Common tools for enchanting, coordinates, beacons, brewing, banners, colored text, server ping and more. Key bindings and options saved in Game settings can be applied when downloading a new game.</p>
