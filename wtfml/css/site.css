@@ -166,8 +166,7 @@ main > .detail:first-child { padding-top: 72px; scroll-margin-top: -16px; }  /* 
 .lb[open] { display: grid; place-items: center; animation: m-fade 360ms var(--enter); }
 .lb.is-closing { opacity: 0; transition: opacity 360ms ease-in; }
 .lb-fig { margin: 0; display: grid; justify-items: center; gap: 18px; padding: 24px 88px; }
-.lb-img { display: block; width: min(calc(100vw - 176px), calc((100vh - 140px) * 1.4737), 1680px); height: auto; aspect-ratio: 1120 / 760; border-radius: 12px; background: #141622;
-  box-shadow: 0 40px 120px rgba(0, 0, 0, .6), 0 0 0 1px var(--line-2); }
+.lb-img { display: block; width: min(calc(100vw - 176px), calc((100vh - 140px) * 1.4737), 1680px); height: auto; aspect-ratio: 1120 / 760; border-radius: 12px; background: #141622; box-shadow: 0 0 0 1px var(--line-2); }
 .lb-fig figcaption { display: flex; gap: 20px; align-items: baseline; justify-content: center; max-width: 46em; text-align: center; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
 .lb-count { flex: none; font-size: 13px; color: var(--ink-3); }
 .lb-btn { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: var(--ink);
