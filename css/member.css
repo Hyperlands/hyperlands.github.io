@@ -1,28 +1,41 @@
 /* 成员起始页（members/<名字>/index.html）共用的一张小样式：天空底、头像、名字、返回链接。
- * 不靠 JS：入场是纯 CSS 动画，播完内容停在原位；成员写自己的页面时整页替换，这张样式不必再引 */
+ * 入场是纯 CSS 动画，不靠 JS，播完内容停在原位；成员写自己的页面时整页替换，这张样式不必再引。
+ * 页头引了 js/season.js 的跟着季节换背景和幕布，没引的（和没有 JS 时）是春天 */
 @font-face { font-family: "Cinzel"; font-weight: 400; font-display: swap; src: url(../fonts/home/cinzel-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url(../fonts/home/cormorant-garamond-latin-500-italic.woff2) format("woff2"); }
 * { box-sizing: border-box; }
-html { background: #6FA3DD; color: #fff; }
+:root { --deep: 12, 32, 78; --haze: 18, 44, 102; }  /* 字的投影 */
+html { background: var(--back, #6FA3DD); color: #fff; }
 html[lang="en"] .t-zh, html:not([lang="en"]) .t-en { display: none; }
 body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 96px 20px; overflow-x: clip;
   font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif; -webkit-font-smoothing: antialiased;
   background: radial-gradient(52% 56% at 50% 48%, rgba(16, 40, 96, .4), rgba(16, 40, 96, 0)), url(../assets/members/sky.webp) center / cover fixed #6FA3DD; }  /* 天空图同成员目录（说明见 css/members.css） */
-body::before { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; background: #FFF7FA; opacity: 0; animation: s-curtain 1300ms cubic-bezier(.33, 0, .2, 1); }  /* 樱花白的幕布退开，接成员目录的离场 */
+body::before { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; background: var(--curtain, #FFF7FA); opacity: 0; animation: s-curtain 1300ms cubic-bezier(.33, 0, .2, 1); }  /* 当季颜色的幕布退开，接成员目录的离场 */
+/* 夏秋冬：首页场景的静态图，头像落在下半屏，不挡山；字背后压深一点 */
+[data-season="summer"] { --deep: 2, 34, 68; --haze: 2, 34, 68; --pic: url(../scenes/sea/still-l.webp); }
+[data-season="autumn"] { --deep: 26, 18, 44; --haze: 26, 18, 44; --pic: url(../scenes/maple-fuji/still-l.webp); }
+[data-season="winter"] { --deep: 16, 22, 58; --haze: 16, 22, 58; --pic: url(../scenes/snow-creek/still-l.webp); }
+@media (max-aspect-ratio: 9999/10000) {
+  [data-season="summer"] { --pic: url(../scenes/sea/still-p.webp); }
+  [data-season="autumn"] { --pic: url(../scenes/maple-fuji/still-p.webp); }
+  [data-season="winter"] { --pic: url(../scenes/snow-creek/still-p.webp); }
+}
+[data-season]:not([data-season="spring"]) body { padding: max(96px, min(42svh, 100svh - 300px)) 20px 24px; background: radial-gradient(48% 46% at 50% 72%, rgba(var(--deep), .62), rgba(var(--deep), 0)), var(--pic) center / cover fixed var(--back); }
 a { color: inherit; }
 a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
 .back { position: fixed; top: 22px; left: clamp(20px, 3vw, 44px); display: flex; align-items: center; gap: 6px; font: 400 15px/40px "Cinzel", Georgia, serif; letter-spacing: .16em;
-  text-shadow: 0 1px 3px rgba(12, 32, 78, .55), 0 0 14px rgba(18, 44, 102, .5); animation: s-fade 900ms ease 700ms backwards; }
+  text-shadow: 0 1px 3px rgba(var(--deep), .55), 0 0 14px rgba(var(--haze), .5); animation: s-fade 900ms ease 700ms backwards; }
+[data-season] .back::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(760px 300px at 120px 0, rgba(var(--deep), .74), rgba(var(--deep), .6) 34%, rgba(var(--deep), .22) 68%, rgba(var(--deep), 0)); }  /* 返回链接背后从左上角压深；整条压的话白云上看得出横边 */
 .back a { text-decoration: none; padding: 0 4px; }
 .back a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
-.back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(12, 32, 78, .55)); }
+.back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(var(--deep), .55)); }
 .back .t-zh { letter-spacing: .12em; }
-.me { margin: 0; text-align: center; }
+.me { position: relative; margin: 0; text-align: center; }
 .me img { display: block; width: 168px; height: 168px; margin: 0 auto; border-radius: 50%; object-fit: cover;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 0 0 10px rgba(255, 236, 244, .18), 0 18px 44px rgba(12, 32, 78, .42);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 0 0 10px rgba(255, 236, 244, .18), 0 18px 44px rgba(var(--deep), .42);
   animation: s-bloom 1500ms cubic-bezier(.16, 1, .3, 1) 250ms backwards; }
-.me h1 { margin: 26px 0 0; font: italic 500 clamp(40px, 5vw, 60px)/1.1 "Cormorant Garamond", Georgia, serif; letter-spacing: .02em; font-variant-numeric: lining-nums; overflow-wrap: anywhere;
-  text-shadow: 0 1px 3px rgba(12, 32, 78, .45), 0 2px 22px rgba(18, 44, 102, .45); animation: s-rise 1200ms cubic-bezier(.16, 1, .3, 1) 550ms backwards; }
+.me h1 { margin: 26px 0 0; font: italic 500 clamp(40px, 5vw, 60px)/1.1 "Cormorant Garamond", Georgia, serif; letter-spacing: .02em; font-variant-numeric: lining-nums; overflow-wrap: anywhere; text-wrap: balance;
+  text-shadow: 0 1px 3px rgba(var(--deep), .45), 0 2px 22px rgba(var(--haze), .45); animation: s-rise 1200ms cubic-bezier(.16, 1, .3, 1) 550ms backwards; }
 @keyframes s-curtain { from { opacity: 1; } }
 @keyframes s-fade { from { opacity: 0; } }
 @keyframes s-bloom { from { opacity: 0; scale: .82; filter: blur(14px); } }

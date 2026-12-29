@@ -25,6 +25,11 @@ Hyperlands 组织官网。根目录是组织首页，`wtfml/` 是 WTFML 启动�
 
 例如 `members/loserkugua/index.html` 对应 `https://hyperlands.github.io/members/loserkugua/`；文件夹里的 `posts/first.html` 对应 `…/members/loserkugua/posts/first.html`。
 
+### 背景跟着季节
+
+- 成员目录和起始页按季节换背景，规则同首页：春樱花、夏海面、秋枫下富士、冬雪溪；这次访问在首页手动选过场景的，跟那个场景的季节。季节和颜色都写在 `js/season.js`。
+- 起始页的 `<head>` 里有 `<script src="../../js/season.js"></script>` 就跟着换，去掉这一行固定是春天；整页自己写的页面不受影响。
+
 ### 规则
 
 - 每人只改自己的文件夹，不改别人的文件夹，也不改文件夹以外的文件。成员目录 `members/index.html` 里自己的那张卡片除外，可以在上面加一句介绍，写法见下文。
@@ -37,7 +42,7 @@ Hyperlands 组织官网。根目录是组织首页，`wtfml/` 是 WTFML 启动�
 
 1. 在 `members/` 下新建文件夹，名称为 GitHub 用户名的小写形式。
 2. 下载头像 `https://github.com/<用户名>.png`，缩放为 256×256，转成 WebP，存为该文件夹下的 `avatar.webp`。
-3. 复制任一成员的起始页 `index.html` 到新文件夹，把 `<title>` 和 `<h1>` 中的名字改为 GitHub 原名（保留原大小写）。
+3. 复制一份起始页（如 `members/awa108/index.html`）到新文件夹，把 `<title>` 和 `<h1>` 中的名字改为 GitHub 原名（保留原大小写）。
 4. 在 `members/index.html` 的成员列表中加一张卡片，按用户名字母顺序插入：
 
    ```html
