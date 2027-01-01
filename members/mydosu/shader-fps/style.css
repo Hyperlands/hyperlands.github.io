@@ -138,7 +138,9 @@ code { font-family: "Cascadia Mono", Consolas, Menlo, monospace; font-size: .88e
 .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 1.2rem; }
 .shots a { position: relative; display: block; } .shots img { width: 100%; height: auto; border-radius: .7rem; }
 .shots .hud { position: absolute; left: .7rem; top: .7rem; width: 50%; image-rendering: pixelated; border-radius: .3rem; box-shadow: 0 0 0 2px #fff, 0 .3rem 1rem rgba(var(--deep), .45); }
-.shots figcaption { margin-top: .6rem; font-size: 1rem; color: var(--ink); }
+.shots figcaption, .case figcaption { margin-top: .6rem; font-size: 1rem; color: var(--ink); }
+.case { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 485px)); gap: 1.2rem; }
+.case p { margin: 0; max-width: 24rem; padding-right: 1.5rem; } .case img { width: 100%; height: auto; border-radius: .7rem; }
 .photo img, .photo video { width: 100%; height: auto; border-radius: .7rem; }
 .spec { margin: 0; }
 .spec div { display: grid; grid-template-columns: 16rem minmax(0, 46rem); padding: .5rem 0; }
@@ -194,6 +196,7 @@ pre del { text-decoration-thickness: 1px; color: var(--ink2); } pre ins { text-d
   main section > h2 { grid-column: text; grid-row: auto; padding: 0; margin: 0 0 1rem; } main section > h2 br { display: none; }
   main section > p, main section > :is(ul, ol, dl):not(.wide) { max-width: 42rem; }
   .open { grid-template-columns: minmax(0, 1fr); } .versus { --n: 26vw; grid-column: 1; grid-row: auto; padding: 1.9rem 0 .6rem; } .intro { grid-row: auto; }
+  .case { grid-template-columns: repeat(2, minmax(0, 485px)); } .case p { grid-column: 1 / -1; max-width: 42rem; padding: 0; }
   .bar-row { grid-template-columns: 13rem 1fr 7rem; } .spec div { grid-template-columns: 6rem 1fr; }
 }
 @media (max-width: 700px) {
@@ -204,7 +207,7 @@ pre del { text-decoration-thickness: 1px; color: var(--ink2); } pre ins { text-d
   .bar-row { grid-template-columns: 1fr auto; gap: .35rem 1rem; } .bar-row .track { grid-column: 1 / -1; grid-row: 2; } .tries { gap: .7rem; } .tries .track { height: 1.4rem; }
   .results :is(th, td) { padding-right: .5rem; } .results thead th { font-size: .85rem; word-break: keep-all; } .results tbody th { font-size: .85rem; } .results tbody td { font-size: 1.45rem; } .results .avg td { font-size: 2.1rem; }
   .lanes { --h: 2.1rem; } .lane { grid-template-columns: 1fr; } .lanes .axis { margin-left: 0; } .lane .wait span { font-size: .7rem; padding: .2em; } .lane i { font-size: 1.25rem; }
-  .shots { grid-template-columns: 1fr; gap: 1.3rem; } .shots .hud { width: 62%; }
+  .shots { grid-template-columns: 1fr; gap: 1.3rem; } .shots .hud { width: 62%; } .case { gap: .8rem; } .case figcaption { font-size: .9rem; line-height: 1.6; }
   .gates { grid-template-columns: 1fr; } .spec div { grid-template-columns: 1fr; padding: .4rem 0; } .credits li { grid-template-columns: 8.5rem 1fr; }
   .walk { padding: 0 4.9rem 0 1.7rem; } .plot em { width: 4.6rem; font-size: 1.05rem; left: calc(100% + .35rem); } .photo img { height: 14rem; object-fit: cover; }
   pre { font-size: .9rem; }

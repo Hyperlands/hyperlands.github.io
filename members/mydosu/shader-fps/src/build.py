@@ -160,7 +160,18 @@ def fig_shots(d):
     return f'<div class="wide shots">{out}</div>'
 
 
-FIGS = {f.__name__.removeprefix("fig_"): f for f in (fig_versus, fig_ticks, fig_walk, fig_budget, fig_combos, fig_lanes, fig_tries, fig_table, fig_video, fig_shots)}
+def fig_case(d):
+    """机箱屏幕的照片，[占用, 温度]。照片由 shots.py 出，显示最宽 485 像素。"""
+    out = ""
+    for side, zh, en in (("before", "改前", "Before"), ("after", "改后", "After")):
+        (c, ct), (g, gt) = d["case"][side]["cpu"], d["case"][side]["gpu"]
+        alt = f"机箱屏幕，{zh}：处理器 {c}%，{ct}℃；显卡 {g}%，{gt}℃ / Case screen, {en.lower()}: CPU {c}%, {ct} °C; GPU {g}%, {gt} °C"
+        out += (f'<figure><img src="img/case-{side}.webp" width="485" height="647" loading="lazy" alt="{alt}">'
+                f'<figcaption>{t(f"{zh}，显卡 {g}%，{gt}℃", f"{en}, GPU {g}%, {gt} °C")}</figcaption></figure>')
+    return out
+
+
+FIGS = {f.__name__.removeprefix("fig_"): f for f in (fig_versus, fig_ticks, fig_walk, fig_budget, fig_combos, fig_lanes, fig_tries, fig_table, fig_video, fig_shots, fig_case)}
 
 
 # —— 页面 ——

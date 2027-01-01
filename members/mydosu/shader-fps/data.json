@@ -41,6 +41,7 @@
   "cycle": { "cpuBusy": 11.3, "cpuWait": 1.4, "gpuBusy": 12.2 },
   "video": null,
   "shots": { "walk": { "before": [42, 40], "after": [88, 85] }, "stand": { "before": [45, 45], "after": [81, 81] } },
+  "case": { "before": { "cpu": [15, 66], "gpu": [43, 55] }, "after": { "cpu": [24, 65], "gpu": [99, 67] } },
   "stutter": { "perFrame": 3000, "savedMs": 6, "mobsMs": [8.2, 2.3] },
   "steadyframe": { "version": "1.0.2", "url": "https://github.com/Hyperlands/mods/releases/tag/steadyframe-v1.0.2", "tested": "1.0.1" },
   "resize": { "before": 80, "after": [72, 74] },
