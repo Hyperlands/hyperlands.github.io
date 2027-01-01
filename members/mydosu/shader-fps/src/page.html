@@ -1,0 +1,249 @@
+<header class="hero">
+<div class="scene" aria-hidden="true"><picture><source media="(max-width: 700px) and (orientation: portrait)" srcset="img/garden-tall.webp"><img src="img/garden.webp" srcset="img/garden-1920.webp 1920w, img/garden.webp 3840w" sizes="100vw" width="3840" height="2160" fetchpriority="high" alt=""></picture></div>
+<div class="top">
+<nav aria-label="Breadcrumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5-5-5 5 5 5"/></svg><a href="../../../">Hyperlands</a><span aria-hidden="true">/</span><a href="../../"><span class="t-zh">成员</span><span class="t-en" lang="en">Members</span></a><span aria-hidden="true">/</span><a class="name" href="../#shader-fps">mydosu</a></nav>
+<button type="button" data-lang-toggle title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg><span class="t-zh">中文</span><span class="t-en" lang="en">EN</span></button>
+</div>
+<div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="open">
+<h1><span class="t-zh">处理器等显卡，<br>显卡等处理器</span><span class="t-en" lang="en">The CPU waits for the GPU, the GPU waits for the CPU</span></h1>
+{{fig versus}}
+<div class="intro">
+<p class="t-zh">这个 Minecraft 装了 {{client.mods}} 个模组和 {{client.packs}} 个江原绘景材质包，开着 Eclipse 光影，以 2560×1440 运行。走动时只有 {{top.from}} 帧，显卡却有一半时间闲着。原因是处理器和显卡在互相等。让两边同时工作，再修好两个模组之间的冲突，走动时到了 {{top.to}} 帧。没有超分，没有插帧，材质、光影和模组一样没减。</p>
+<p class="t-en" lang="en">This Minecraft has {{client.mods}} mods and {{client.packs}} 江原绘景 resource packs, and runs the Eclipse shaders at 2560×1440. Walking gave only {{top.from}} fps, yet the GPU sat idle half of the time, because the CPU and the GPU were waiting for each other. Letting both work at the same time, and then fixing a conflict between two mods, brought walking to {{top.to}} fps. No upscaling, no frame generation, and no texture, shader or mod removed.</p>
+<a class="go" href="#fix"><span class="t-zh">直接看怎么改</span><span class="t-en" lang="en">Skip to the fix</span><svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2v23M3 18l7 7 7-7"/></svg></a>
+</div>
+<figure class="second">
+{{fig ticks}}
+<figcaption><span class="t-zh">上下是同一条路线上的同一秒。一竖是一帧，横线断开的地方是处理器在等。这里放慢四倍。</span><span class="t-en" lang="en">Both rows show the same second of the same route. Each stroke is one frame, and the line breaks where the CPU is waiting. Played four times slower.</span> <button type="button" data-replay><span class="t-zh">重放</span><span class="t-en" lang="en">Replay</span></button></figcaption>
+</figure>
+</div>
+</header>
+
+<main>
+{{if shots}}
+<section class="proof">
+{{fig shots}}
+</section>
+{{end}}
+<section>
+<h2><span class="t-zh"><span style="word-break: keep-all">这套客户端<wbr>有多重</span></span><span class="t-en" lang="en">How heavy this client is</span></h2>
+<p class="t-zh"><b>材质：</b>江原绘景以 128× 贴图为主，还带着记录凹凸和反光的贴图，方块也做成了立体的。一个工作台从 {{client.table.0}} 个面变成 {{client.table.1}} 个，一块树叶从 {{client.leaves.0}} 个面变成 {{client.leaves.1}} 个。</p>
+<p class="t-en" lang="en"><b>Textures:</b> 江原绘景 is mostly 128×, adds maps for surface relief and reflection, and gives blocks real depth. A crafting table goes from {{client.table.0}} faces to {{client.table.1}}, a leaf block from {{client.leaves.0}} to {{client.leaves.1}}.</p>
+<p class="t-zh"><b>光影：</b>Eclipse，大致是中档，另外打开了视差、彩色光照和高空云。</p>
+<p class="t-en" lang="en"><b>Shaders:</b> Eclipse, close to its medium preset, with parallax, coloured lighting and high clouds switched on as well.</p>
+<p class="t-zh"><b>模组：</b>{{client.mods}} 个。看得见的有远景、方块和生物的动作、粒子、落叶和连接纹理。</p>
+<p class="t-en" lang="en"><b>Mods:</b> {{client.mods}}. The visible ones add distant terrain, block and mob animations, particles, falling leaves and connected textures.</p>
+<figure class="wide photo">
+{{fig video}}
+{{if video}}
+<figcaption><span class="t-zh">测量时站的位置，改前和改后的对比。</span><span class="t-en" lang="en">Where the measurements were taken, before and after the change.</span></figcaption>
+{{end}}
+{{if not video}}
+<figcaption><span class="t-zh">测试用的庭院。</span><span class="t-en" lang="en">The garden used for testing.</span></figcaption>
+{{end}}
+</figure>
+</section>
+
+<section>
+<h2><span class="t-zh">为什么这么慢</span><span class="t-en" lang="en">Why it was so slow</span></h2>
+<h3><span class="t-zh">处理器和显卡在互相等</span><span class="t-en" lang="en">The CPU and the GPU wait for each other</span></h3>
+<p class="t-zh">画一帧分两步。处理器先算好要画什么，把命令交给显卡，显卡再照着画。正常情况下，处理器交完命令就去准备下一帧，两边同时工作，一帧要多久，由慢的那一边决定。</p>
+<p class="t-en" lang="en">A frame is drawn in two steps. The CPU works out what to draw and hands the commands to the GPU, which then draws it. Normally the CPU moves on to the next frame as soon as the commands are handed over. Both work at the same time, and the slower one decides how long a frame takes.</p>
+<p class="t-zh">这里不是这样。处理器交完命令就停下来，等显卡画完；显卡画完了，又要等处理器送来下一帧的命令。两边轮流停着，一帧的时间就接近两边相加。</p>
+<p class="t-en" lang="en">That is not what happened here. The CPU handed over its commands and stopped until the GPU had finished. Then the GPU had to wait for the commands of the next frame. They took turns standing still, and a frame took nearly as long as both parts added up.</p>
+<figure class="wide">
+{{fig lanes}}
+<figcaption><span class="t-zh">数字是第几帧，斜纹表示在等。上面是实测，下面按实测的平均长度画，先后位置是示意。</span><span class="t-en" lang="en">Numbers are frames; hatching means waiting. The upper part is measured. The lower part is drawn from measured average lengths, and its positions are a sketch.</span></figcaption>
+</figure>
+<p class="t-zh">处理器每一帧会在两个地方停下来：写入形状数据时，和把画面送到屏幕时。</p>
+<p class="t-en" lang="en">In every frame the CPU stops in two places: when it writes shape data, and when it sends the picture to the screen.</p>
+<div class="wide gates">
+<div><h3><span class="t-zh">写入形状数据时</span><span class="t-en" lang="en">Writing shape data</span></h3>
+<ol class="flow"><li><span class="t-zh">游戏把生物、界面、阴影的形状写进一块缓冲区，留给显卡读</span><span class="t-en" lang="en">The game writes the shapes of mobs, interface and shadows into a buffer for the GPU to read</span></li><li class="stop"><span class="t-zh">驱动把这块缓冲区从显存搬回内存，要等显卡用完</span><span class="t-en" lang="en">The driver moves the buffer from video memory to system memory, which has to wait for the GPU</span></li><li><span class="t-zh">继续准备这一帧</span><span class="t-en" lang="en">Work on the frame continues</span></li></ol>
+<p class="t-zh">这是游戏自己的问题，Mojang 的编号是 MC-307596。换一种写法，就不会引起搬运。</p><p class="t-en" lang="en">This is a problem in the game itself, tracked by Mojang as MC-307596. Written another way, the data does not have to be moved.</p></div>
+<div><h3><span class="t-zh">把画面送到屏幕时</span><span class="t-en" lang="en">Sending the picture to the screen</span></h3>
+<ol class="flow"><li><span class="t-zh">处理器交完这一帧的命令</span><span class="t-en" lang="en">The CPU has handed over all commands for the frame</span></li><li class="stop"><span class="t-zh">用 OpenGL 把画面送出去，要等显卡画完这一帧</span><span class="t-en" lang="en">Presenting through OpenGL waits until the GPU has finished this frame</span></li><li><span class="t-zh">开始下一帧</span><span class="t-en" lang="en">The next frame begins</span></li></ol>
+<p class="t-zh">OpenGL 和 Vulkan 都是游戏用来指挥显卡的接口。游戏仍用 OpenGL 渲染，只把送画面这一步交给 Vulkan，就不用等了。</p><p class="t-en" lang="en">OpenGL and Vulkan are both interfaces a game uses to drive the GPU. The game still renders through OpenGL. Handing only this last step to Vulkan avoids the wait.</p></div>
+</div>
+<p class="t-zh">只去掉其中一个，处理器还会停在另一个上，所以要一起解决。</p>
+<p class="t-en" lang="en">Remove only one, and the CPU still stops at the other. They have to be solved together.</p>
+<h3><span class="t-zh">两个模组的冲突</span><span class="t-en" lang="en">A conflict between two mods</span></h3>
+<p class="t-zh">不再互相等以后，走动时从 {{results.walk.before.avg}} 帧到了 {{results.walk.after.avg}} 帧，但走到生物多的地方还是会掉。这是另一个问题：处理器在白干活。</p>
+<p class="t-en" lang="en">With the waiting gone, walking went from {{results.walk.before.avg}} to {{results.walk.after.avg}} fps, but it still dropped where there were many mobs. This is a separate problem: the CPU was doing work for nothing.</p>
+<p class="t-zh">它出在两个同时装着的模组之间。Armor Hider 用来隐藏盔甲，EMF 用来显示资源包里自定义的生物模型。EMF 每画生物身上的一个零件，Armor Hider 都要按玩家名查一次。生物没有玩家名，每查一次就报一次错。EMF 会把报错接住，所以画面正常，也没有提示，但每次都要花处理器的时间。走动时，平均每帧约有 {{stutter.perFrame}} 次。</p>
+<p class="t-en" lang="en">It happens between two mods installed together. Armor Hider hides armour; EMF shows the custom mob models in a resource pack. For every mob part EMF draws, Armor Hider looks something up by player name. Mobs have no player name, so every lookup ends in an error. EMF catches it, so the picture is correct and nothing is reported, but each one costs CPU time. While walking there were about {{stutter.perFrame}} per frame on average.</p>
+<p class="t-zh">修好这个冲突，走动时就到了 {{results.walk.fixed.avg}} 帧。</p>
+<p class="t-en" lang="en">With this conflict fixed, walking reached {{results.walk.fixed.avg}} fps.</p>
+</section>
+
+<section>
+<h2 id="fix"><span class="t-zh">怎么改</span><span class="t-en" lang="en">How to change it</span></h2>
+<p class="t-zh">先看自己是不是这种情况：</p>
+<p class="t-en" lang="en">First, check whether this is your case:</p>
+<ul class="checks">
+<li><span class="t-zh"><b>开光影后，显卡利用率只有五六成，帧数却上不去。</b></span><span class="t-en" lang="en"><b>With shaders on, GPU usage stays around 50–60% and the frame rate will not rise.</b></span></li>
+<li><span class="t-zh"><b>降低光影的渲染分辨率，帧数只涨一点。</b></span><span class="t-en" lang="en"><b>Lowering the shader resolution only helps a little.</b></span></li>
+<li><span class="t-zh"><b>游戏是 26.2，显卡是 NVIDIA，用 OpenGL 渲染。</b></span><span class="t-en" lang="en"><b>The game is 26.2 with an NVIDIA card, rendering through OpenGL.</b></span></li>
+</ul>
+<p class="t-zh">都符合，处理器和显卡很可能也在互相等，第 1、2 步要一起做。只是走到生物多的地方才掉帧的，看第 3 步。显卡利用率已经在 95% 上下的，是显卡到了上限，这些办法帮不上。模组和生物越多，涨得越多；只装 Sodium、Iris 和光影的客户端，涨一成多。</p>
+<p class="t-en" lang="en">If all of these apply, your CPU and GPU are probably waiting for each other too: do steps 1 and 2 together. If the frame rate only drops where there are many mobs, see step 3. If GPU usage is already around 95%, the GPU is at its limit and none of this will help. The more mods and mobs, the larger the gain; a client with only Sodium, Iris and shaders gains a little over a tenth.</p>
+<ol class="steps">
+<li>
+<h3><span class="t-zh">装上 FramePace</span><span class="t-en" lang="en">Install FramePace</span></h3>
+<p class="t-zh"><b>解决「写入形状数据时」的停顿。只有用 Sodium 0.9.1 及更早版本的人需要。</b>Sodium 0.9.2 起自带同样的修复，直接做下一步。</p>
+<p class="t-en" lang="en"><b>Removes the stop when shape data is written. Only needed with Sodium 0.9.1 or older.</b> Sodium includes the same fix from 0.9.2 on, so go straight to the next step.</p>
+<p class="t-zh">从作者的<a href="https://modrinth.com/mod/framepace">发布页</a>下载 1.0.1，放进 <code>mods</code> 文件夹。它支持 26.2 的 Fabric 和 NeoForge。</p>
+<p class="t-en" lang="en">Download 1.0.1 from its <a href="https://modrinth.com/mod/framepace">release page</a> and put it in the <code>mods</code> folder. It supports Fabric and NeoForge on 26.2.</p>
+</li>
+<li>
+<h3><span class="t-zh">让 Vulkan 把画面送到屏幕</span><span class="t-en" lang="en">Let Vulkan send the picture to the screen</span></h3>
+<p class="t-zh"><b>解决「把画面送到屏幕时」的停顿。处理器和显卡在互相等的人都需要。</b>用的是 Super Resolution 这个模组，只用它送画面的功能，不用它的超分。</p>
+<p class="t-en" lang="en"><b>Removes the stop when the picture is sent to the screen. Needed by everyone whose CPU and GPU wait for each other.</b> It uses a mod called Super Resolution, but only its way of presenting the picture, not its upscaling.</p>
+<p class="t-zh">从<a href="https://modrinth.com/mod/superresolution">发布页</a>下载，本文用的是 0.9.3-alpha.2。放进 <code>mods</code> 文件夹，启动一次游戏再退出。然后打开 <code>config/super_resolution/config.toml</code>，把这三项改好：</p>
+<p class="t-en" lang="en">Get it from its <a href="https://modrinth.com/mod/superresolution">release page</a> (0.9.3-alpha.2 was used here). Put it in the <code>mods</code> folder, start the game once and quit. Then open <code>config/super_resolution/config.toml</code> and set these three options:</p>
+<pre><code><del>enable_upscale = true</del>
+<ins>enable_upscale = false</ins>
+
+[presentation]
+    <del>backend = "OPENGL"</del>
+    <ins>backend = "VULKAN"</ins>
+
+[debug]
+    <del>skip_init_vulkan = true</del>
+    <ins>skip_init_vulkan = false</ins></code></pre>
+<p class="t-zh">第一项关掉超分。超分是先用低分辨率渲染再放大，新装好时是开着的，不关画面会变糊。第二项改由 Vulkan 送画面。第三项让 Vulkan 能启动，不改的话会自己退回 OpenGL。插帧默认是关的，不用改。</p>
+<p class="t-en" lang="en">The first turns off upscaling, which renders at a lower resolution and enlarges the result. It is on in a fresh install and makes the picture blurry. The second lets Vulkan present the picture. The third allows Vulkan to start; without it the mod falls back to OpenGL. Frame generation is off by default, so there is nothing to change.</p>
+</li>
+<li>
+<h3><span class="t-zh">装上 SteadyFrame</span><span class="t-en" lang="en">Install SteadyFrame</span></h3>
+<p class="t-zh"><b>解决 Armor Hider 和 EMF 的冲突。只有同时装了这两个模组，并且资源包带自定义生物模型（例如 Fresh Animations）的人需要。</b></p>
+<p class="t-en" lang="en"><b>Fixes the conflict between Armor Hider and EMF. Only needed with both mods installed and a resource pack that has custom mob models, such as Fresh Animations.</b></p>
+<p class="t-zh">下载 <a href="{{steadyframe.url}}">SteadyFrame {{steadyframe.version}}</a>，放进 <code>mods</code> 文件夹。这是我们自己写的小模组，支持 26.2 的 Fabric。</p>
+<p class="t-en" lang="en">Download <a href="{{steadyframe.url}}">SteadyFrame {{steadyframe.version}}</a> and put it in the <code>mods</code> folder. It is a small mod we wrote ourselves, for Fabric on 26.2.</p>
+<p class="t-zh">这个冲突已经<a href="https://github.com/zannagh/armor-hider/issues/412">向 Armor Hider 的作者报告</a>。</p>
+<p class="t-en" lang="en">The conflict has been <a href="https://github.com/zannagh/armor-hider/issues/412">reported to the author of Armor Hider</a>.</p>
+</li>
+<li>
+<h3><span class="t-zh">重启游戏，进服之前调好窗口大小</span><span class="t-en" lang="en">Restart, and set the window size before joining</span></h3>
+<p class="t-zh"><b>避免进服以后再掉帧。每个人都需要。</b>在标题界面调好窗口大小再进服。进服以后再改，站定时会从 {{resize.before}} 帧掉到 {{resize.after.0}} 到 {{resize.after.1}} 帧，重新加载光影也一样。</p>
+<p class="t-zh">想确认 Vulkan 生效了，在 <code>logs/latest.log</code> 里找 <code>Created Vulkan presentation swapchain</code>。</p>
+<p class="t-en" lang="en"><b>Keeps the frame rate from dropping again. Needed by everyone.</b> Set the window size on the title screen, then join. Resizing after joining drops standing still from {{resize.before}} to between {{resize.after.0}} and {{resize.after.1}} fps, and so does reloading the shaders.</p>
+<p class="t-en" lang="en">To check that Vulkan is in use, look for <code>Created Vulkan presentation swapchain</code> in <code>logs/latest.log</code>.</p>
+</li>
+</ol>
+<p class="t-zh">要改回去，把 <code>"VULKAN"</code> 换回 <code>"OPENGL"</code>，删掉 FramePace 和 SteadyFrame 的 jar 文件，再重启。</p>
+<p class="t-en" lang="en">To undo it, set <code>"VULKAN"</code> back to <code>"OPENGL"</code>, delete the FramePace and SteadyFrame jar files and restart.</p>
+</section>
+
+<section>
+<h2><span class="t-zh">测试数据</span><span class="t-en" lang="en">Test data</span></h2>
+<p class="t-zh">改前和改后是同一台电脑、同一套客户端，地点、路线和画质设置都相同。「不再互相等」是装上 FramePace、改由 Vulkan 送画面以后，「再修好模组冲突」是又装上 SteadyFrame 以后。</p>
+<p class="t-en" lang="en">Before and after are the same client on the same computer, with the same place, route and quality settings. “No more waiting” is with FramePace and Vulkan presenting the picture. “Conflict fixed too” adds SteadyFrame.</p>
+<div class="wide">{{fig table}}</div>
+<p class="t-zh">1% 低是最慢的那 1% 的帧折合成的帧数，它离平均帧越近，画面越平稳。显卡利用率是显卡在工作的时间占比。</p>
+<p class="t-en" lang="en">The 1% low is the frame rate of the slowest 1% of frames; the closer it is to the average, the smoother the picture. GPU usage is the share of time the GPU is working.</p>
+<p class="t-zh">走动在三种情况下各走了 {{runs.walkBefore}}、{{runs.walkAfter}}、{{runs.walkFixed}} 趟，站定和转视角来自 {{runs.before}}、{{runs.after}}、{{runs.fixed}} 次启动，表里是平均值。转视角的第三列，录的时候游戏还在重建区块，1% 低因此偏低。</p>
+<p class="t-en" lang="en">The three columns come from {{runs.walkBefore}}, {{runs.walkAfter}} and {{runs.walkFixed}} walks, and from {{runs.before}}, {{runs.after}} and {{runs.fixed}} launches for standing and turning. The table shows averages. In the third column, turning was recorded while the game was still rebuilding chunks, which lowers its 1% low.</p>
+<h3><span class="t-zh">走动</span><span class="t-en" lang="en">Walking</span></h3>
+<figure class="wide">
+{{fig walk}}
+<figcaption><span class="t-zh">沿同一条录好的路线自动走一趟，{{walk.seconds}} 秒，{{walk.blocks}} 格。线是每四分之一秒的平均帧数，每种情况各取一趟。</span><span class="t-en" lang="en">One automatic walk along the same recorded route: {{walk.seconds}} seconds, {{walk.blocks}} blocks. Each line is the average over each quarter second, from one walk each.</span></figcaption>
+</figure>
+<p class="t-zh">第 {{walk.slow.at.0}} 到 {{walk.slow.at.1}} 秒附近生物多。不再互相等以后，这里是 {{walk.slow.after.0}} 到 {{walk.slow.after.1}} 帧；再修好模组冲突，是 {{walk.slow.fixed.0}} 到 {{walk.slow.fixed.1}} 帧。</p>
+<p class="t-en" lang="en">From {{walk.slow.at.0}} to {{walk.slow.at.1}} seconds there are many mobs nearby. With no more waiting this stretch runs at {{walk.slow.after.0}} to {{walk.slow.after.1}} fps, and with the conflict fixed too at {{walk.slow.fixed.0}} to {{walk.slow.fixed.1}} fps.</p>
+<p class="t-zh">一帧超过 50 毫秒，算一次卡顿。改前每趟有 {{walk.spikesBefore.0}} 到 {{walk.spikesBefore.1}} 次，改好后的 {{runs.walkFixed}} 趟里一次也没有。</p>
+<p class="t-en" lang="en">A frame longer than 50 ms counts as a stutter. There were {{walk.spikesBefore.0}} to {{walk.spikesBefore.1}} per walk before the change, and none in the {{runs.walkFixed}} walks after it.</p>
+<h3><span class="t-zh">只做一半会怎样</span><span class="t-en" lang="en">Doing only half of it</span></h3>
+<p class="t-zh">站定时，FramePace 和 Vulkan 送画面的四种组合。只装 FramePace，帧数没有变化；两样都做，才到 {{combos.3.fps}} 帧。</p>
+<p class="t-en" lang="en">The four combinations of FramePace and Vulkan presenting the picture, standing still. FramePace alone made no difference; only both together reached {{combos.3.fps}} fps.</p>
+<figure class="wide">
+{{fig combos}}
+<figcaption><span class="t-zh">划掉的是没有用上的。</span><span class="t-en" lang="en">Crossed out means not used.</span></figcaption>
+</figure>
+<h3><span class="t-zh">模组很少的客户端</span><span class="t-en" lang="en">A client with few mods</span></h3>
+<p class="t-zh">只装 Sodium 0.9.2、Iris 1.11.4 和光影，处理器和显卡也在互相等，但每帧只等 1 毫秒左右，所以涨得少。只让 Vulkan 送画面，站定时 Eclipse 从 {{clean.eclipse.0}} 帧到 {{clean.eclipse.1}} 帧，另一款光影 Complementary 从 {{clean.complementary.0}} 帧到 {{clean.complementary.1}} 帧，显卡利用率都到了 99%。这是在单人世界里量的，每种情况启动一次。</p>
+<p class="t-en" lang="en">With only Sodium 0.9.2, Iris 1.11.4 and shaders, the CPU and the GPU still wait for each other, but only for about 1 ms per frame, so there is less to gain. With Vulkan presenting the picture and nothing else changed, standing still went from {{clean.eclipse.0}} to {{clean.eclipse.1}} fps with Eclipse, and from {{clean.complementary.0}} to {{clean.complementary.1}} fps with Complementary, another shader pack. GPU usage reached 99% with both. Measured in a single-player world, one launch each.</p>
+<h3><span class="t-zh">显卡本来能跑多少</span><span class="t-en" lang="en">What the GPU alone could reach</span></h3>
+<p class="t-zh">1000 除以显卡每帧忙的毫秒数，就是只看显卡能跑到的帧数。实际帧数比它低很多，差的那一段就是等掉的。毫秒数可以用测帧工具 <a href="https://github.com/GameTechDev/PresentMon">PresentMon</a> 看，是 GPUBusy 一项。</p>
+<p class="t-en" lang="en">Divide 1000 by the milliseconds the GPU is busy per frame, and you get the frame rate the GPU alone could reach. If the real frame rate is far below it, the difference was spent waiting. <a href="https://github.com/GameTechDev/PresentMon">PresentMon</a> reports this time as GPUBusy.</p>
+<figure class="wide">
+{{fig budget}}
+<figcaption><span class="t-zh">站定时的平均值。实心是实际帧数，斜纹画到只看显卡能跑到的帧数，右边依次是这两个数。</span><span class="t-en" lang="en">Averages while standing still. Solid is the real frame rate, and the hatching extends to what the GPU alone could reach; both numbers are on the right.</span></figcaption>
+</figure>
+<h3><span class="t-zh">电脑、版本和场景</span><span class="t-en" lang="en">Computer, versions and scene</span></h3>
+<dl class="spec wide">
+<div><dt><span class="t-zh">电脑</span><span class="t-en" lang="en">Computer</span></dt><dd><span class="t-zh">Ryzen 7 9700X，RTX 5070（驱动 621.14），32 GB 内存；2560×1440 全屏，关闭垂直同步</span><span class="t-en" lang="en">Ryzen 7 9700X, RTX 5070 (driver 621.14), 32 GB of memory; 2560×1440 full screen, V-Sync off</span></dd></div>
+<div><dt><span class="t-zh">版本</span><span class="t-en" lang="en">Versions</span></dt><dd><span class="t-zh">Minecraft 26.2，Fabric，Sodium 0.9.1，Iris 1.11.2，Voxy 0.2.19，FramePace 1.0.1，Super Resolution 0.9.3-alpha.2，SteadyFrame {{steadyframe.tested}}（测试用的版本，修复内容和公开的 {{steadyframe.version}} 相同），GraalVM 25.0.2</span><span class="t-en" lang="en">Minecraft 26.2, Fabric, Sodium 0.9.1, Iris 1.11.2, Voxy 0.2.19, FramePace 1.0.1, Super Resolution 0.9.3-alpha.2, SteadyFrame {{steadyframe.tested}} (the test version, with the same fix as the public {{steadyframe.version}}), GraalVM 25.0.2</span></dd></div>
+<div><dt><span class="t-zh">场景</span><span class="t-en" lang="en">Scene</span></dt><dd><span class="t-zh">多人服务器里的一处庭院，固定在晴天的上午。约 {{client.entities}} 个实体，主要是生物；{{client.blockEntities}} 个方块实体，例如箱子；约 {{client.particles}} 个粒子。</span><span class="t-en" lang="en">A garden on a multiplayer server, fixed to a clear morning. About {{client.entities}} entities, mostly mobs, {{client.blockEntities}} block entities such as chests, and about {{client.particles}} particles.</span></dd></div>
+<div><dt><span class="t-zh">材质</span><span class="t-en" lang="en">Textures</span></dt><dd><span class="t-zh">方块另有 {{client.normals}} 张记录凹凸的法线贴图和 {{client.materials}} 张记录反光的材质贴图。颜色、法线、材质各拼成一张 {{client.atlas}} 的大图。</span><span class="t-en" lang="en">Blocks also have {{client.normals}} normal maps for relief and {{client.materials}} material maps for reflection. Colour, normal and material textures each fill one {{client.atlas}} sheet.</span></dd></div>
+</dl>
+</section>
+
+<section>
+<h2><span class="t-zh">怎么查出来的</span><span class="t-en" lang="en">How it was found</span></h2>
+<p class="t-zh">先试的是常见的设置，站定时的帧数都离 {{results.stand.before.avg}} 不远。图里最后两行是后来找到的改法。</p>
+<p class="t-en" lang="en">The usual settings were tried first. Standing still, the results all stayed close to {{results.stand.before.avg}} fps. The last two rows are what was found later.</p>
+<figure class="wide">
+{{fig tries}}
+<figcaption><span class="t-zh">各种改法站定时的平均帧数，竖线是改前的平均值。有范围的是多次测量的最低和最高。</span><span class="t-en" lang="en">Average fps while standing still for each attempt; the vertical line is the average before the change. Ranges show the lowest and highest of several measurements.</span></figcaption>
+</figure>
+<ol class="steps trail">
+<li><h3><span class="t-zh">怀疑驱动设置</span><span class="t-en" lang="en">Suspecting the driver settings</span></h3>
+<p class="t-zh">最先怀疑的是驱动里的两项设置：低延迟模式，和 OpenGL 送画面的方式。在游戏里没有测成：驱动自带一份 Minecraft 配置，单独给 Java 建的配置不起作用。放到一个小程序上测，关掉低延迟是 {{probe.lowLatencyOff}} 毫秒一帧，换一种送画面的方式是 {{probe.nativePresent}} 毫秒，都不改是 {{probe.control}} 毫秒，没有实质差别。</p>
+<p class="t-en" lang="en">Low latency mode and the OpenGL present method were the first suspects. They could not be tested in the game itself: the driver ships its own Minecraft profile, and a separate profile for Java had no effect. In a small test program a frame took {{probe.lowLatencyOff}} ms with low latency off, {{probe.nativePresent}} ms with the other present method and {{probe.control}} ms with neither, so there was no real difference.</p></li>
+<li><h3><span class="t-zh">用小程序对照</span><span class="t-en" lang="en">Comparing with a small program</span></h3>
+<p class="t-zh">这个小程序用同一份 Java 和同一套窗口库，让处理器和显卡各忙 {{probe.work}} 毫秒。它一帧只要 {{probe.frame}} 毫秒左右，两边能同时干活。那么问题在游戏里面，不在 Java，也不在驱动设置。</p>
+<p class="t-en" lang="en">The program used the same Java and the same window library, and kept the CPU and the GPU busy for {{probe.work}} ms each. A frame took about {{probe.frame}} ms, so the two could work at the same time. The problem was therefore inside the game, not in Java or the driver settings.</p></li>
+<li><h3><span class="t-zh">给显卡记时刻</span><span class="t-en" lang="en">Timestamping the GPU</span></h3>
+<p class="t-zh">让显卡记下每一步做完的时刻，就看出来了：把画面送到屏幕这一步，要等当前这一帧画完才算完成。临时去掉这一步再测，也只到 {{probe.noSwap}} 帧，等待挪到了下一帧的第一次绘制。所以停顿的地方不止一个。</p>
+<p class="t-en" lang="en">Having the GPU note the time at which each step finished showed it: sending the picture to the screen only completed once the current frame was finished. With that step removed for a test, the game still only reached {{probe.noSwap}} fps: the wait had moved to the first draw of the next frame. There was more than one place where it stopped.</p></li>
+<li><h3><span class="t-zh">看驱动的性能消息</span><span class="t-en" lang="en">Reading the driver's performance messages</span></h3>
+<p class="t-zh">驱动每一帧都在报告，有缓冲区正从显存搬回内存。顺着它找到了 MC-307596 和 FramePace。装上之后帧数没有变，因为处理器接着又停在送画面那一步；两个停顿同时去掉，到了 {{probe.noSwapFramepace}} 帧。</p>
+<p class="t-en" lang="en">In every frame the driver reported a buffer being moved from video memory to system memory. That led to MC-307596 and FramePace. Installing it changed nothing, because the CPU then stopped at presenting the picture instead; with both stops removed, the game reached {{probe.noSwapFramepace}} fps.</p></li>
+<li><h3><span class="t-zh">换一条路送画面</span><span class="t-en" lang="en">Presenting another way</span></h3>
+<p class="t-zh">不送画面，屏幕就不会更新，不能真的这样用。已经装着的 Super Resolution 正好有一个由 Vulkan 送画面的选项，打开后，站定时是 {{results.stand.after.avg}} 帧，画面正常。</p>
+<p class="t-en" lang="en">Without that step the screen never updates, so that was no solution. Super Resolution, which was already installed, has an option to present through Vulkan. With it on, standing still gave {{results.stand.after.avg}} fps and the picture was correct.</p></li>
+<li><h3><span class="t-zh">再查走动</span><span class="t-en" lang="en">Looking at walking again</span></h3>
+<p class="t-zh">互相等解决以后，走动时的帧数仍然忽高忽低。分段计时显示，变慢的主要是处理器画生物的那几段。Java 自带的记录工具 JFR 统计到大量报错，几乎都来自 Armor Hider 的同一处。修好以后，这几段从每帧 {{stutter.mobsMs.0}} 毫秒降到 {{stutter.mobsMs.1}} 毫秒。</p>
+<p class="t-en" lang="en">With the waiting gone, the frame rate while walking still went up and down. Timing each part of the frame showed that the CPU’s work on mobs was what got slower. JFR, the recorder built into Java, counted a large number of errors, nearly all from one place in Armor Hider. With that fixed, this work went from {{stutter.mobsMs.0}} to {{stutter.mobsMs.1}} ms per frame.</p></li>
+</ol>
+<p class="t-zh">垃圾回收也查过。改前它只占约 {{gcShare}}% 的时间，不是主因。</p>
+<p class="t-en" lang="en">Garbage collection was checked as well. Before the change it took about {{gcShare}}% of the time, so it was not the main cause.</p>
+</section>
+
+<section>
+<h2><span class="t-zh" style="word-break: keep-all">可能的一些<br>不足<wbr>与<br>不全面之处</span><span class="t-en" lang="en">Possible shortcomings and gaps</span></h2>
+<ul class="open-list">
+<li class="t-zh">只在一台电脑上测过，没有试过 AMD 和 Intel 显卡。</li>
+<li class="t-en" lang="en">Tested on one computer only; AMD and Intel cards were not tried.</li>
+<li class="t-zh">用 OpenGL 送画面时，处理器为什么非要等显卡画完，没有查到底，现在是绕开了它。</li>
+<li class="t-en" lang="en">Why the CPU has to wait when OpenGL presents the picture was not resolved. It is avoided.</li>
+<li class="t-zh">每次启动游戏，第一次看到箱子、潜影盒时仍会卡一下，还没有解决。</li>
+<li class="t-en" lang="en">After each launch, the game still stutters once when a chest or shulker box is first seen. This is not solved yet.</li>
+<li class="t-zh">由 Vulkan 送画面时，长时间游玩和锁屏还没有测。</li>
+<li class="t-en" lang="en">Long sessions and locking the screen have not been tested with Vulkan presenting the picture.</li>
+<li class="t-zh">修好模组冲突的涨幅，是在 GraalVM 这种 Java 上量的。更常见的 HotSpot 处理报错更快，涨幅会小一些。</li>
+<li class="t-en" lang="en">The gain from fixing the mod conflict was measured on the GraalVM build of Java. The more common HotSpot handles such errors faster, so the gain is smaller there.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="t-zh">作品和出处</span><span class="t-en" lang="en">Credits and sources</span></h2>
+<ul class="credits">
+<li><a href="https://modrinth.com/mod/framepace">FramePace</a><span>Lap2ka</span></li>
+<li><a href="https://modrinth.com/mod/superresolution">Super Resolution</a><span>187J3X1-114514</span></li>
+<li><a href="https://modrinth.com/mod/sodium">Sodium</a><span><span class="t-zh">jellysquid3 与 CaffeineMC</span><span class="t-en" lang="en">jellysquid3 and CaffeineMC</span></span></li>
+<li><a href="https://modrinth.com/mod/iris">Iris</a><span><span class="t-zh">coderbot、IMS</span><span class="t-en" lang="en">coderbot, IMS</span></span></li>
+<li><a href="https://modrinth.com/mod/voxy">Voxy</a><span>cortex</span></li>
+<li><a href="https://github.com/Merlin1809/Eclipse-Shader">Eclipse</a><span><span class="t-zh">Merlin1809，改自 Xonk 的 Bliss 和 Chocapic13 的光影</span><span class="t-en" lang="en">Merlin1809, based on Bliss by Xonk and on Chocapic13's shaders</span></span></li>
+<li><a href="https://fishbai.cloud/zh/">江原绘景</a><span><span class="t-zh">G2F1SH；矿石发光和森罗厨房两个包的作者是 LITANGDR</span><span class="t-en" lang="en">G2F1SH; the glowing ore and Kaleidoscope Cookery packs are by LITANGDR</span></span></li>
+<li><a href="https://modrinth.com/mod/zannaghs-armor-hider">Armor Hider</a><span>zannagh</span></li>
+<li><a href="https://modrinth.com/mod/entity-model-features">EMF</a><span>Traben</span></li>
+<li><a href="https://mojira.dev/MC-307596">MC-307596</a><span><span class="t-zh">Mojang 的问题记录，由 Lolo 报告</span><span class="t-en" lang="en">Mojang issue, reported by Lolo</span></span></li>
+</ul>
+<p class="t-zh">图中的数据在 <a href="data.json">data.json</a>。</p>
+<p class="t-en" lang="en">The data behind the charts is in <a href="data.json">data.json</a>.</p>
+</section>
+</main>
+<footer class="foot"><a href="../#shader-fps">mydosu</a><time datetime="{{date}}">{{date}}</time></footer>

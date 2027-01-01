@@ -17,7 +17,7 @@ window.SceneGL = (function () {
     var aniso = gl.getExtension('EXT_texture_filter_anisotropic'), par = gl.getExtension('KHR_parallel_shader_compile');
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
     box.appendChild(canvas);
-    var off = new AbortController(), on = { signal: off.signal }, progs = [];
+    var off = new AbortController(), on = { signal: off.signal }, progs = [], from = api.from || 0, words = api.text;  // from：这个场景从页面第几屏开始（mount 以前设），滚到那里以前当作没滚
     var phone = matchMedia('(max-width: 760px)').matches || matchMedia('(pointer: coarse)').matches;
     // W H 是 CSS 像素，K 是每个 CSS 像素画几个点；v 是滚到第二屏的进度（0～1），more 是再往下滚的屏数；mx my 是鼠标（-1～1，慢慢跟上）
     var G = { gl: gl, canvas: canvas, phone: phone, W: 0, H: 0, K: 1, t: 0, dt: 0, v: 0, more: 0, mx: 0, my: 0, onresize: null, frame: null };
@@ -124,14 +124,14 @@ window.SceneGL = (function () {
     // —— 一帧接一帧 ——
     var raf = 0, last = 0, tx = 0, ty = 0;
     function read(k) {  // k：这一帧跟上多少
-      var s = Math.max(0, scrollY / G.H), a = Math.min(1, s), b = Math.max(0, s - 1);
+      var s = Math.max(0, scrollY / G.H - from), a = Math.min(1, s), b = Math.max(0, s - 1);
       G.v += (a - G.v) * k; if (Math.abs(a - G.v) < 1e-4) G.v = a;
       G.more += (b - G.more) * k; if (Math.abs(b - G.more) < 1e-4) G.more = b;
     }
     // 字块在页面上的位置（名字加题词一块、目录一块），给着色器的 calm() 用；每半秒量一次，滚动时只减 scrollY。换场景的途中不量：字正从旧位置滑过来，旧画面也还照着旧排版压暗
     var spots = [], tick2 = 0, begun = false, live = new Float32Array(8);
     function measure() {
-      spots = api.text.map(function (g) {
+      spots = words.map(function (g) {
         var r = g.map(function (q) { var a = document.createRange(); a.selectNodeContents(document.querySelector(q)); return a.getBoundingClientRect(); });
         var l = Math.min.apply(0, r.map(function (b) { return b.left; })), t = Math.min.apply(0, r.map(function (b) { return b.top; })), x = Math.max.apply(0, r.map(function (b) { return b.right; })), y = Math.max.apply(0, r.map(function (b) { return b.bottom; }));
         return [(l + x) / 2, (t + y) / 2 + scrollY, (x - l) / 2, (y - t) / 2];

@@ -193,7 +193,7 @@ html[lang="en"] .is-live .project .t-zh, html:not([lang="en"]) .is-live .project
 .rule::after { transform: scaleX(-1); }
 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 4vw, 64px); }
 .list .project { align-content: center; }
-.list .project:only-child { grid-column: 1 / -1; }
+.list .project:first-child:nth-last-child(odd) { grid-column: 1 / -1; }  /* 项目是单数个：第一个独占一行，后面的两两并排，不留空格 */
 .posts { list-style: none; margin: 0; padding: 0; }
 .post { position: relative; display: grid; grid-template-columns: 88px minmax(0, 1fr) 28px; column-gap: 26px; align-items: baseline; padding: 11px 4px 12px; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .26); }
 .post time { font: 400 15px/1.5 var(--serif); letter-spacing: .08em; color: rgba(255, 255, 255, .86); }
