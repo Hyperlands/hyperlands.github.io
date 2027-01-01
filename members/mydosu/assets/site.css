@@ -41,8 +41,11 @@ html:not(.js) [data-lang-toggle] { display: none; }
 .top :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 2px; }
 /* 手机放不下一行：路径和语言在上，去处在下 */
 @media (max-width: 760px) {
-  .top { flex-wrap: wrap; padding: calc(12px + env(safe-area-inset-top)) var(--side) 0; font-size: 13px; letter-spacing: .08em; line-height: 36px; }
+  .top { flex-wrap: wrap; column-gap: 8px; padding: calc(12px + env(safe-area-inset-top)) var(--side) 0; font-size: 13px; letter-spacing: .08em; line-height: 36px; }
   .top nav:first-child { gap: 6px; } .top .go-to { order: 1; flex-basis: 100%; gap: 24px; line-height: 36px; }
+  /* 英文路径长，收紧到 360 宽也放得下；链接往两边各伸 4px，点按宽度不变小 */
+  html[lang="en"] .top nav:first-child { gap: 2px; letter-spacing: .03em; }
+  html[lang="en"] .top nav:first-child a { padding-inline: 4px; margin-inline: -4px; } html[lang="en"] .top nav:first-child a::after { inset-inline: 4px; }
 }
 
 /* ================= 入口和清单标题：同一个字号、同一条左边线，换页时只挪位置 ================= */
