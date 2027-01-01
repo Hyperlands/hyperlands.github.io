@@ -1,0 +1,22 @@
+/* 文章清单和项目清单：主页夜晚那幅风景隔着一层磨砂，字直接写在上面 */
+* { box-sizing: border-box; }
+html { background: var(--dark); color: #fff; scrollbar-width: none; } ::-webkit-scrollbar { display: none; }
+body { margin: 0; font: 17px/1.7 var(--ui); -webkit-font-smoothing: antialiased; text-shadow: 0 1px 3px rgba(var(--deep), .45); }
+.frost { position: fixed; inset: -60px -60px auto; height: calc(100lvh + 120px); z-index: -1; background: linear-gradient(rgb(from var(--dark) r g b / .42) 0 0), var(--night); filter: blur(20px); }
+main { max-width: calc(var(--side) * 2 + 860px); min-height: 100svh; padding: clamp(150px, 23svh, 420px) var(--side) max(7svh, env(safe-area-inset-bottom) + 24px); }
+h1, h2 { margin: 0; font-weight: 300; }
+h2 { margin-top: 2.2em; font: italic 500 23px/1 var(--italic); font-variant-numeric: lining-nums; opacity: .8; }
+.rows { margin: clamp(26px, 4svh, 56px) 0 0; padding: 0; list-style: none; } h2 + .rows { margin-top: 8px; }
+.rows a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 2em; padding: 15px 0; color: inherit; text-decoration: none; }
+.rows b { font: 400 26px/1.45 var(--kai); letter-spacing: .03em; }
+.rows b > span { background: linear-gradient(currentColor 0 0) 0 100% / 0 1px no-repeat; transition: background-size 420ms var(--enter); }
+.rows a:is(:hover, :focus-visible) b > span { background-size: 100% 1px; }
+.rows small { grid-row: 2; font-size: inherit; opacity: .84; }
+.rows time { font: italic 500 20px/1 var(--italic); font-variant-numeric: lining-nums tabular-nums; opacity: .84; }
+.home { display: inline-flex; align-items: center; gap: .5em; margin-top: clamp(30px, 5svh, 64px); color: inherit; text-decoration: none; font-size: 16px; opacity: .84; transition: opacity 240ms; } .home:hover { opacity: 1; }
+.home svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: translate 420ms var(--enter); } .home:hover svg { translate: -3px 0; }
+a:focus-visible { outline: 2px solid #fff; outline-offset: 5px; border-radius: 2px; }
+@media (max-width: 760px) {
+  body { font-size: 16px; } main { padding-top: 150px; }
+  .rows b { font-size: 23px; } .rows a { grid-template-columns: minmax(0, 1fr); } .rows small { grid-row: auto; } .rows time { order: 1; font-size: 18px; margin-top: 6px; }
+}

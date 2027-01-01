@@ -1,20 +1,6 @@
-// 语言切换（同站点其他页，记进 wtfml-lang）、一秒钟的重放与计数、走动图的读数
+// 一秒钟的重放与计数、走动图的读数
 (function () {
   var R = document.documentElement, $ = function (s, e) { return [].slice.call((e || document).querySelectorAll(s)); };
-
-  function sync() {
-    var en = R.lang === 'en', tip = en ? '切换到中文' : 'Switch to English';
-    document.title = R.dataset[en ? 'titleEn' : 'titleZh'];
-    $('[data-lang-toggle]').forEach(function (b) { b.title = tip; b.setAttribute('aria-label', tip); });
-  }
-  sync();
-  $('[data-lang-toggle]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      R.lang = R.lang === 'en' ? 'zh-CN' : 'en';
-      try { localStorage.setItem('wtfml-lang', R.lang === 'en' ? 'en' : 'zh'); } catch (e) {}
-      sync();
-    });
-  });
 
   // 一秒钟放慢四倍：遮罩和计数共用一个时钟，走到哪一帧就数到哪一帧
   $('[data-sweep]').forEach(function (box) {

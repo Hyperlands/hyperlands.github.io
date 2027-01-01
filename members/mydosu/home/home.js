@@ -1,13 +1,10 @@
-// mydosu 主页：装上清晨和夜晚两个场景，画名字的倒影和庭院的花瓣，跟着滚动换景
+// mydosu 主页：装上清晨和夜晚两个场景，画名字的倒影，跟着滚动从清晨换到夜晚
 (function () {
   var R = document.documentElement, $ = function (q) { return document.querySelector(q); };
-  var dawnBox = $('.dawn'), garden = $('.garden'), nightBox = $('.night'), dusk = $('.dusk');
+  var dawnBox = $('.dawn'), nightBox = $('.night');
   var clamp = function (x) { return Math.max(0, Math.min(1, x)); }, ease = function (x) { x = clamp(x); return x * x * (3 - 2 * x); };
-  var made = $('.made'), post = $('.post'), dawn = null, night = null;
-
-  // —— 语言（规则同全站） ——
-  function tip() { var b = $('[data-lang-toggle]'), t = R.lang === 'en' ? '切换到中文' : 'Switch to English'; b.title = t; b.setAttribute('aria-label', t); }
-  tip(); $('[data-lang-toggle]').addEventListener('click', function () { var en = R.lang !== 'en'; R.lang = en ? 'en' : 'zh-CN'; tip(); try { localStorage.setItem('wtfml-lang', en ? 'en' : 'zh'); } catch (e) {} });
+  var made = $('.made'), dawn = null, night = null, seen = R.classList.contains('seen');
+  if (myDay.back) scrollTo({ top: myDay.back * innerHeight, behavior: 'instant' });
 
   // —— 场景 ——
   function put(u) { return new Promise(function (ok, no) { var css = /css$/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = '../../' + u; } else { e.src = '../../' + u; e.async = false; } e.onload = ok; e.onerror = no; document.head.appendChild(e); }); }
@@ -16,16 +13,19 @@
     return Promise.all([put('scenes/' + name + '/scene.css'), put('scenes/' + name + '/scene.js')]).then(function () {
       SceneGL.from = from; SceneGL.text = text;
       var s = homeScenes[name].mount(box, { intro: intro });
-      return s.ready.then(function () { return s; });
+      return s.ready.then(function () { box.classList.add('on'); return s; });
     });
   }
-  var work = ['.works b', '.works li:nth-child(2) small', '.works li:last-child small'];   // 压暗只圈字，不圈右边的箭头：矮窗口里箭头挨着月亮
   window.homeScenes = {};
-  var first = put('scenes/gl.js').then(function () { return mount(myDay.dawn, dawnBox, 0, [['.name h1'], ['.name h1']], true); }).then(function (s) { dawn = s; });
+  function dawnIn() { return mount(myDay.dawn, dawnBox, 0, [['.name h1'], ['.name h1']], !seen).then(function (s) { dawn = s; }); }
+  function nightIn() { return mount(myDay.night, nightBox, made.offsetTop / innerHeight, [['.doors'], ['.doors']], false).then(function (s) { night = s; }); }
+  function oops(e) { console.error(e); }
   function ready() { if (R.classList.contains('is-ready')) return; R.classList.add('is-ready'); tick(); }
-  Promise.all([first, document.fonts.load('italic 500 40px "Cormorant Garamond"', 'mydosu')]).then(ready, function (e) { console.error(e); ready(); });
+  // 先装眼前这一屏的，再装另一屏的
+  var low = scrollY > innerHeight / 2, first = put('scenes/gl.js').then(low ? nightIn : dawnIn);
+  first.catch(oops).then(low ? dawnIn : nightIn).catch(oops);
+  Promise.all([first, document.fonts.load('italic 500 40px "Cormorant Garamond"', 'mydosu')]).then(ready, ready);
   setTimeout(ready, 3000);
-  first.catch(function () {}).then(function () { return mount(myDay.night, nightBox, made.offsetTop / innerHeight, [work, work], false); }).then(function (s) { night = s; }).catch(function (e) { console.error(e); });
 
   // —— 名字的倒影：把字翻过来，一行一行错开画，越往下波纹越宽 ——
   var mir = $('.mirror'), mx = mir.getContext('2d'), ink = document.createElement('canvas'), fs = 0, K = 1;
@@ -47,42 +47,24 @@
     }
   }
 
-  // —— 庭院的花瓣 ——
-  var air = $('.garden canvas'), ax = air.getContext('2d'), bits = [];
-  for (var i = 0; i < 46; i++) { var z = Math.pow(Math.random(), 2); bits.push({ x: Math.random(), y: Math.random(), z: z, p: Math.random() * 9, s: .6 + Math.random() * .8, c: ['#F9CFE0', '#F4B6D2', '#FCE3EC'][i % 3] }); }
-  function petals(t, dt) {
-    var W = innerWidth, H = innerHeight, k = Math.min(devicePixelRatio || 1, 2); if (air.width !== Math.round(W * k)) { air.width = Math.round(W * k); air.height = Math.round(H * k); }
-    ax.setTransform(k, 0, 0, k, 0, 0); ax.clearRect(0, 0, W, H); var u = Math.min(W, H) / 1080 + .25;
-    bits.forEach(function (b) {
-      b.y += dt * (.022 + .05 * b.z) * b.s; b.x -= dt * (.018 + .03 * b.z + .012 * Math.sin(t * .7 + b.p)) * b.s;
-      if (b.y > 1.05) { b.y = -.05; b.x = Math.random() * 1.3; } if (b.x < -.05) b.x = 1.05;
-      var r = (4.2 + 11 * b.z) * u;
-      ax.save(); ax.translate(b.x * W + Math.sin(t * .9 + b.p) * 14 * u, b.y * H); ax.rotate(t * .5 * b.s + b.p); ax.scale(1, .35 + .65 * Math.abs(Math.cos(t * .8 * b.s + b.p)));
-      ax.globalAlpha = b.z > .7 ? .55 : .9; ax.filter = b.z > .7 ? 'blur(' + 2.2 * u + 'px)' : 'none'; ax.fillStyle = b.c;
-      ax.beginPath(); ax.moveTo(0, r * .5); ax.bezierCurveTo(-r * .72, r * .1, -r * .5, -r * .62, -r * .1, -r * .56); ax.lineTo(0, -r * .42); ax.lineTo(r * .1, -r * .56); ax.bezierCurveTo(r * .5, -r * .62, r * .72, r * .1, 0, r * .5); ax.fill(); ax.restore();
-    });
-  }
-
   // —— 每一帧：滚到哪儿，就是一天里的什么时候 ——
-  var raf = 0, last = 0, T = 0, y = scrollY, tx = 0, ty = 0, cx = 0, cy = 0, on = {};
+  var raf = 0, last = 0, T = 0, y = scrollY, on = {};
   function run(name, s, go) { if (!s || on[name] === go) return; on[name] = go; go ? s.start() : s.stop(); }
   function tick(now) {
     raf = requestAnimationFrame(tick); now = now || performance.now(); var dt = Math.min(.05, (now - (last || now)) / 1000); last = now; T += dt;
-    var H = innerHeight, k = 1 - Math.exp(-dt / .07); y += (scrollY - y) * k; if (Math.abs(scrollY - y) < .3) y = scrollY;
-    cx += (tx - cx) * k * .12; cy += (ty - cy) * k * .12;
-    var a = post.offsetTop, b = made.offsetTop, p = ease((y - a + H * 1.12) / (H * .86)), q = ease((y - b + H * 1.12) / (H * .86));
-    garden.style.cssText = '--p:' + p.toFixed(4) + ';--mx:' + cx.toFixed(3) + ';--my:' + cy.toFixed(3) + ';visibility:' + (p > 0 && q < 1 ? 'visible' : 'hidden');
-    nightBox.style.cssText = '--p:' + q.toFixed(4) + ';visibility:' + (q > 0 ? 'visible' : 'hidden'); dusk.style.opacity = clamp(q * 2.2);
+    var H = innerHeight; y += (scrollY - y) * (1 - Math.exp(-dt / .07)); if (Math.abs(scrollY - y) < .3) y = scrollY;
+    var p = ease((y - made.offsetTop + H * .88) / (H * .8));
+    nightBox.style.cssText = '--p:' + p.toFixed(4) + ';visibility:' + (p > 0 ? 'visible' : 'hidden');
     dawnBox.style.visibility = p < 1 ? 'visible' : 'hidden';
-    run('dawn', dawn, p < 1); run('night', night, q > 0);
-    if (p < 1 && y < H) ripple(T); if (p > 0 && q < 1) petals(T, dt);
+    run('dawn', dawn, p < 1); run('night', night, p > 0);
+    if (p < 1 && y < H && fs) ripple(T);
   }
-  // 指到一行作品，花枝一颤、抖落雪粉（各场景自己的一阵风）
-  document.querySelectorAll('.works a').forEach(function (a) { a.addEventListener('pointerenter', function () { if (night && night.gust) night.gust(); }); });
+  // 换页前后：记下离开时在哪一屏；浏览器恢复滚动位置以后直接到位，不从清晨滑过去
+  addEventListener('pagehide', function () { try { sessionStorage.setItem('mydosu-screen', (scrollY / innerHeight).toFixed(3)); } catch (e) {} });
+  addEventListener('pagereveal', function () { y = scrollY; if (raf) { cancelAnimationFrame(raf); tick(); } });
+  // 指到一个入口，花枝一颤、抖落雪粉（各场景自己的一阵风）
+  document.querySelectorAll('.doors a').forEach(function (a) { a.addEventListener('pointerenter', function () { if (night && night.gust) night.gust(); }); });
   addEventListener('resize', fit); document.fonts.ready.then(fit);
-  addEventListener('pointermove', function (e) { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-  // 从文章页回来直接落在庭院：不拉幕，也不等清晨的场景
-  if (location.hash) post.scrollIntoView();
-  if (scrollY > innerHeight * .8) { y = scrollY; $('.curtain').remove(); ready(); }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); last = 0; run('dawn', dawn, false); run('night', night, false); } else tick(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); last = 0; run('dawn', dawn, false); run('night', night, false); } else if (R.classList.contains('is-ready')) { cancelAnimationFrame(raf); tick(); } });
+  if (seen || low) { $('.curtain').remove(); ready(); }
 })();

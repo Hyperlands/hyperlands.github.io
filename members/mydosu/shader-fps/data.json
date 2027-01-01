@@ -1,4 +1,6 @@
 {
+  "title": { "zh": "处理器等显卡，显卡等处理器", "en": "The CPU waits for the GPU, the GPU waits for the CPU" },
+  "summary": { "zh": "Minecraft 开着光影时显卡有一半时间闲着的原因，以及改法。", "en": "Why the GPU sat half idle in Minecraft with shaders on, and how to fix it." },
   "date": "2027-01-01",
   "headline": "walk",
   "results": {

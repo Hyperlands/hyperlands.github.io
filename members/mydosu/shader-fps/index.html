@@ -26,23 +26,19 @@
 <link rel="icon" href="../avatar.webp" type="image/webp">
 <link rel="preload" href="fonts/wenkai-light.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../../fonts/home/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add('js');try{var p=localStorage.getItem('wtfml-lang'),n=(navigator.languages&&navigator.languages[0])||navigator.language||'';if(p==='en'||(p!=='zh'&&!/^zh/i.test(n)))document.documentElement.lang='en'}catch(e){}
-['pageswap','pagereveal'].forEach(function(n){addEventListener(n,function(e){if(!e.viewTransition)return;var c=document.documentElement.classList;c.toggle('far',scrollY>innerHeight/2);if(n==='pagereveal')c.add('via')})})  // 和主页之间的转场，样式在 style.css；读到下面再离开的，标题和数字不飞回去
-</script>
+<script src="../assets/site.js"></script>
+<link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="style.css">
 <script src="page.js" defer></script>
 </head>
 <body>
 <!-- 由 src/build.py 生成，请改 data.json 或 src/ 下的模板 -->
 <header class="hero">
-<div class="scene" aria-hidden="true"><picture><source media="(max-width: 700px) and (orientation: portrait)" srcset="img/garden-tall.webp"><img src="img/garden.webp" srcset="img/garden-1920.webp 1920w, img/garden.webp 3840w" sizes="100vw" width="3840" height="2160" fetchpriority="high" alt=""></picture></div>
-<div class="top">
-<nav aria-label="Breadcrumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5-5-5 5 5 5"/></svg><a href="../../../">Hyperlands</a><span aria-hidden="true">/</span><a href="../../"><span class="t-zh">成员</span><span class="t-en" lang="en">Members</span></a><span aria-hidden="true">/</span><a class="name" href="../#shader-fps">mydosu</a></nav>
-<button type="button" data-lang-toggle title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg><span class="t-zh">中文</span><span class="t-en" lang="en">EN</span></button>
-</div>
+<div class="scene" aria-hidden="true"><picture><source media="(max-width: 700px) and (orientation: portrait)" srcset="img/garden-tall.webp"><img src="img/garden.webp" srcset="img/garden-1920.webp 1920w, img/garden.webp 3840w" sizes="100vw" width="3840" height="2160" fetchpriority="high" decoding="async" alt=""></picture></div>
+<header class="top" data-vt="top"><nav aria-label="Breadcrumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5-5-5 5 5 5"/></svg><a href="../../../">Hyperlands</a><i aria-hidden="true">/</i><a href="../../"><span class="t-zh">成员</span><span class="t-en" lang="en">Members</span></a><i aria-hidden="true">/</i><a class="me" href="../">mydosu</a></nav><nav class="go-to" aria-label="mydosu"><a href="../articles/" data-pre aria-current="true"><span class="t-zh">文章</span><span class="t-en" lang="en">Article</span></a><a href="../projects/" data-pre><span class="t-zh">项目</span><span class="t-en" lang="en">Project</span></a><a class="ui" href="https://github.com/mydosu">GitHub</a></nav><button type="button" data-lang-toggle><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg><span class="t-zh">中文</span><span class="t-en" lang="en">EN</span></button></header>
 <div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="open">
-<h1><span class="t-zh">处理器等显卡，<br>显卡等处理器</span><span class="t-en" lang="en">The CPU waits for the GPU, the GPU waits for the CPU</span></h1>
+<h1 data-vt="a-shader-fps"><span class="t-zh">处理器等显卡，<br>显卡等处理器</span><span class="t-en" lang="en">The CPU waits for the GPU, the GPU waits for the CPU</span></h1>
 <div class="versus" style="--k:0.476"><p class="fps"><b class="from">40</b><svg class="ar" viewBox="0 0 60 20" aria-hidden="true"><path d="M1 10h56M48 2.5 57.5 10 48 17.5"/></svg><span class="sr"><span class="t-zh">到</span><span class="t-en" lang="en">to</span></span><b class="now">85</b><span class="unit"><small><span class="t-zh">走动平均</span><span class="t-en" lang="en">walking</span></small><span class="t-zh">帧</span><span class="t-en" lang="en">fps</span></span></p><p class="usage"><span class="t-zh">显卡利用率</span><span class="t-en" lang="en">GPU usage</span> <b>46%</b><svg class="ar" viewBox="0 0 60 20" aria-hidden="true"><path d="M1 10h56M48 2.5 57.5 10 48 17.5"/></svg><span class="sr"><span class="t-zh">到</span><span class="t-en" lang="en">to</span></span><b>96%</b></p></div>
 <div class="intro">
 <p class="t-zh">这个 Minecraft 装了 87 个模组和 9 个江原绘景材质包，开着 Eclipse 光影，以 2560×1440 运行。走动时只有 40 帧，显卡却有一半时间闲着。原因是处理器和显卡在互相等。让两边同时工作，再修好两个模组之间的冲突，走动时到了 85 帧。没有超分，没有插帧，材质、光影和模组一样没减。</p>
@@ -280,6 +276,9 @@
 <p class="t-en" lang="en">The data behind the charts is in <a href="data.json">data.json</a>.</p>
 </section>
 </main>
-<footer class="foot"><a href="../#shader-fps">mydosu</a><time datetime="2027-01-01">2027-01-01</time></footer>
+<footer class="foot">
+<!--pager--><!--/pager-->
+<a class="all" href="../articles/" data-pre><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5-5-5 5 5 5"/></svg><span class="t-zh">文章清单</span><span class="t-en" lang="en">All articles</span></a><time datetime="2027-01-01">2027-01-01</time>
+</footer>
 </body>
 </html>

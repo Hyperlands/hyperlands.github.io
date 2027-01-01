@@ -1,0 +1,5 @@
+[
+  { "link": "../../../wtfml/", "title": { "zh": "WTFML", "en": "WTFML" }, "summary": { "zh": "Minecraft 启动器", "en": "Minecraft launcher" } },
+  { "link": "https://github.com/Hyperlands/WTFML-Bridge", "title": { "zh": "WTFML Bridge", "en": "WTFML Bridge" }, "summary": { "zh": "在游戏里向启动器提问的客户端模组", "en": "Client mod for asking the launcher questions in game" } },
+  { "link": "../rxlogix/", "title": { "zh": "RxLogix 官网概念稿", "en": "RxLogix website concept" }, "summary": { "zh": "设计竞赛作品，非官方网站", "en": "Contest design, not the official site" } }
+]

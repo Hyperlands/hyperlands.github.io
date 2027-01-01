@@ -1,25 +1,20 @@
-"""生成这篇文章的页面，和主页（主页上的前后数字取自这里的 data.json）。改完 data.json、src/page.html 或 ../src/home.html 后运行一次：
+"""生成这篇文章的页面，再由 ../src/pages.py 更新主页和两张清单。改完 data.json 或 src/page.html 后运行一次：
 
 python shader-fps/src/build.py
 
 只用标准库；标题字体里缺字时才需要 fontTools（见 fonts()）。分享图另由 cards.py 出。
-data.json 的 headline 决定主页和文章首屏的大数字用哪一组：walk 走动，stand 站定。results 里 before 是改前，after 是不再互相等，fixed 是再修好模组冲突；有 fixed 的，大数字用 fixed。首屏、主页和分享图取整，表格用原数。
+data.json 的 headline 决定文章首屏的大数字用哪一组：walk 走动，stand 站定。results 里 before 是改前，after 是不再互相等，fixed 是再修好模组冲突；有 fixed 的，大数字用 fixed。首屏和分享图取整，表格用原数。
 首屏的刻度图固定取走动的一秒，headline 换成 stand 时，它和图注也要跟着换。
 """
 import html, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-URL = "https://hyperlands.github.io/members/mydosu/shader-fps/"
-TITLE = {"zh": "处理器等显卡，显卡等处理器", "en": "The CPU waits for the GPU, the GPU waits for the CPU"}
+sys.path.insert(0, str(ROOT.parent / "src"))
+import pages
+from pages import t, tt
 
-
-def t(zh, en):
-    return f'<span class="t-zh">{zh}</span><span class="t-en" lang="en">{en}</span>'
-
-
-def tt(d):
-    return t(html.escape(d["zh"]), html.escape(d["en"]))
+URL = f"{pages.URL}{ROOT.name}/"
 
 
 def num(v):
@@ -197,7 +192,7 @@ def fill(text, d):
 def page(d, body):
     a, b = d["top"]["before"], d["top"]["after"]
     versus = f'{d["top"]["from"]} 帧到 {d["top"]["to"]} 帧，显卡利用率从 {a["gpu"]} 到 {b["gpu"]}'
-    zh, en = html.escape(TITLE["zh"]), html.escape(TITLE["en"])
+    zh, en = html.escape(d["title"]["zh"]), html.escape(d["title"]["en"])
     desc = f"Minecraft 开光影，同一台电脑、同样画质，{d["top"]["zh"]}时从 {versus}。原因和改法。"
     return fill((SRC / "head.html").read_text("utf-8"), {"zh": zh, "en": en, "desc": desc, "alt": f'{d["top"]["zh"]}时从 {versus}', "url": URL}) + body + "</body>\n</html>\n"
 
@@ -223,15 +218,14 @@ def load():
     r = d["results"][d["headline"]]
     d["top"] = r | {"after": r.get("fixed", r["after"])}
     d["top"] |= {"from": round(d["top"]["before"]["avg"]), "to": round(d["top"]["after"]["avg"])}
+    d["nav"] = pages.nav("articles")
     return d
 
 
 if __name__ == "__main__":
     d = load()
     out = page(d, fill((SRC / "page.html").read_text("utf-8"), d))
-    fonts("".join(re.findall(r"<(?:h[1-3]|em|a class=\"go\"|span class=\"unit\"|th scope=\"row\")\b.*?</(?:h[1-3]|em|a|span|th)>", out, re.S)) + "改前改后帧成员")
+    fonts("".join(re.findall(r"<(?:h[1-3]|em|a class=\"go\"|span class=\"unit\"|th scope=\"row\")\b.*?</(?:h[1-3]|em|a|span|th)>", out, re.S)) + "改前改后帧文章项目")
     (ROOT / "index.html").write_text(out, "utf-8", newline="\n")
     print("index.html", len(out))
-    home = ROOT.parent
-    (home / "index.html").write_text(fill((home / "src/home.html").read_text("utf-8"), d), "utf-8", newline="\n")
-    print("../index.html")
+    pages.main()

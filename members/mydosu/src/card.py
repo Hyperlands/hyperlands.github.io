@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     p = pw.chromium.launch(channel="msedge", args=["--enable-gpu", "--ignore-gpu-blocklist"]).new_page(viewport={"width": 1200, "height": 630}, device_scale_factor=2)
     p.clock.set_fixed_time(datetime(2027, 1, 1, 12))
     p.goto(f"http://127.0.0.1:{srv.server_port}/members/mydosu/")
-    p.add_style_tag(content=".top, .hint { display: none !important; } .dawn::after { display: none; } .name { --fs: 270px !important; }")
+    p.add_style_tag(content=".top { display: none !important; } .dawn::after { display: none; } .name { --fs: 270px !important; }")
     p.evaluate("dispatchEvent(new Event('resize'))")
     p.wait_for_timeout(9000)
     p.screenshot(path=ROOT / "assets/card.jpg", quality=90, scale="css")
